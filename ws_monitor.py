@@ -1,0 +1,679 @@
+"""
+Real-time position monitoring via Kite's WebSocket ticker (KiteTicker) - the
+fast path that replaces REST polling for stop-loss/take-profit checks.
+Reacts on every incoming tick instead of waiting for a poll interval, and
+doesn't touch Kite's REST rate limits at all once connected.
+
+Design:
+
+- The WebSocket is a PRICE FEED ONLY. It never invents position state.
+  refresh_positions() is the one place that reads the broker's actual
+  positions (via REST) and updates the local cache + subscriptions - called
+  on connect, right after this bot opens or closes a position (see main.py),
+  and on a slow periodic timer as a safety net for anything else (a missed
+  message, a manual square-off from the Kite app, assignment).
+
+- Every tick recomputes aggregate P&L across every leg in the strategy.
+  Stops and targets close the whole spread/condor/straddle, with short legs
+  submitted first, rather than independently removing a protective hedge.
+
+- If the WebSocket drops and can't reconnect, real-time protection is gone
+  until it's back. The periodic safety timer refreshes broker positions and
+  evaluates the same strategy-level P&L from REST prices, so a socket outage
+  means slower protection, not zero protection. (Live mode only.)
+
+- In paper mode, there is nothing on the broker to read via REST at all -
+  a paper "fill" never reaches Zerodha. register_strategy_fill() registers
+  the simulated strategy directly into the same grouped cache and tick
+  handler used for live positions, using real quotes for entry prices. This means paper mode gets
+  genuine tick-by-tick stop-loss/take-profit checking against live prices,
+  not just simulated entries - but it also means paper mode has no REST
+  fallback if the WebSocket drops, since there's no broker-side state to
+  fall back to. That's an accepted gap for a simulation mode; it would not
+  be accepted for live trading, which is why live mode keeps the REST
+  safety net described above.
+"""
+import threading
+import logging
+import json
+import time
+import datetime
+import uuid
+import config
+import risk_settings
+from kiteconnect import KiteTicker
+from alerts import send_alert
+from order_execution import place_order_leg
+from trade_ledger import log_trade
+from position_monitor import get_live_positions
+
+POSITIONS_SNAPSHOT_FILE = "positions_snapshot.json"
+_SNAPSHOT_WRITE_MIN_INTERVAL = 1.0  # throttle tick-triggered writes to at most once/second
+
+
+def write_empty_positions_snapshot(reason="no active position monitor"):
+    """Replace stale positions left by an earlier process."""
+    try:
+        with open(POSITIONS_SNAPSHOT_FILE, "w") as f:
+            json.dump({
+                "mode": config.MODE,
+                "updated_at": datetime.datetime.now(
+                    config.MARKET_TIMEZONE
+                ).isoformat(timespec="seconds"),
+                "positions": [],
+                "reason": reason,
+            }, f)
+    except Exception as e:
+        logging.error(f"Failed to reset positions snapshot: {e}")
+
+
+class PositionMonitor:
+    def __init__(self, api_key, access_token, kite_rest, risk_manager):
+        self.kite_rest = kite_rest          # REST client, used for reconciliation + square-off orders
+        self.risk_manager = risk_manager
+        self.kws = KiteTicker(api_key, access_token)
+
+        self.lock = threading.Lock()        # guards self.positions / self.subscribed_tokens
+        self.positions = {}                 # instrument_token -> {tradingsymbol, quantity, buy_value, sell_value, last_price}
+        self.strategies = {}                # strategy_id -> {underlying, tokens, lots}
+        self.subscribed_tokens = set()
+        self.exits_in_progress = set()       # strategy IDs currently being closed
+        self._last_snapshot_write = 0.0
+
+        self._safety_timer = None
+        self._stopped = threading.Event()
+
+        self.kws.on_ticks = self._on_ticks
+        self.kws.on_connect = self._on_connect
+        self.kws.on_close = self._on_close
+        self.kws.on_error = self._on_error
+        self.kws.on_reconnect = self._on_reconnect
+        self.kws.on_noreconnect = self._on_noreconnect
+
+    # --- lifecycle ---
+
+    def start(self):
+        # Paper positions are in-memory and cannot survive a process restart.
+        # Publish the new process's empty state before ticks/fills arrive so
+        # the dashboard never displays an earlier run's positions as current.
+        self._write_snapshot()
+        self.kws.connect(threaded=True)  # non-blocking - runs the socket on its own thread
+        self._schedule_safety_check()
+
+    def stop(self):
+        self._stopped.set()
+        if self._safety_timer:
+            self._safety_timer.cancel()
+        try:
+            self.kws.close()
+        except Exception:
+            pass
+
+    # --- WebSocket callbacks ---
+
+    def _on_connect(self, ws, response):
+        logging.info("Position-monitor WebSocket connected.")
+        self.refresh_positions()
+        # Paper fills can be registered while KiteTicker is still connecting.
+        # Their first subscribe() attempt then fails because no WebSocket
+        # transport exists yet. Always subscribe every tracked token here so
+        # those positions begin receiving ticks as soon as the socket is ready.
+        with self.lock:
+            tracked_tokens = set(self.positions)
+        self._subscribe_tokens(tracked_tokens)
+
+    def _on_close(self, ws, code, reason):
+        logging.warning(f"Position-monitor WebSocket closed: {code} {reason}")
+
+    def _on_error(self, ws, code, reason):
+        logging.error(f"Position-monitor WebSocket error: {code} {reason}")
+
+    def _on_reconnect(self, ws, attempts_count):
+        fallback_note = "relying on the REST fallback until it's back" if config.MODE == "live" else "no fallback in paper mode - stop-loss/take-profit checks are paused until it's back"
+        send_alert(f"Position-monitor WebSocket reconnecting (attempt {attempts_count}) - {fallback_note}.")
+
+    def _on_noreconnect(self, ws):
+        if config.MODE == "live":
+            send_alert("Position-monitor WebSocket gave up reconnecting. Real-time protection is DOWN - REST fallback only. Check the server.")
+        else:
+            send_alert("Position-monitor WebSocket gave up reconnecting. Paper-mode stop-loss/take-profit checking is DOWN with no fallback. Check the server.")
+
+    def _on_ticks(self, ws, ticks):
+        for tick in ticks:
+            self._check_tick(tick)
+
+    def _subscribe_tokens(self, tokens):
+        tokens = set(tokens)
+        if not tokens:
+            return True
+        try:
+            token_list = list(tokens)
+            self.kws.subscribe(token_list)
+            self.kws.set_mode(self.kws.MODE_LTP, token_list)
+        except Exception as e:
+            logging.error(f"WebSocket subscribe failed for tokens {sorted(tokens)}: {e}")
+            return False
+        with self.lock:
+            self.subscribed_tokens.update(tokens)
+        return True
+
+    # --- core logic: the fast path ---
+
+    def _check_tick(self, tick):
+        token = tick.get("instrument_token")
+        ltp = tick.get("last_price")
+        if ltp is None:
+            return
+
+        with self.lock:
+            pos = self.positions.get(token)
+        if not pos:
+            return  # a tick for something we're no longer holding
+
+        with self.lock:
+            pos["last_price"] = ltp
+            strategy_id = pos.get("strategy_id")
+        if not strategy_id:
+            return  # broker position not opened/grouped by this bot process
+
+        with self.lock:
+            strategy = self.strategies.get(strategy_id)
+            exit_pending = strategy and strategy.get("exit_pending")
+            requires_sync = strategy and strategy.get("requires_broker_sync")
+            exit_due = strategy and time.time() >= strategy.get("next_retry_at", 0)
+        if exit_pending:
+            if not requires_sync and exit_due:
+                self._square_off_strategy(strategy_id)
+            return
+
+        metrics = self._strategy_metrics(strategy_id)
+        if metrics is None:
+            return
+        unrealised, pnl_pct = metrics
+
+        now = time.time()
+        if now - self._last_snapshot_write >= _SNAPSHOT_WRITE_MIN_INTERVAL:
+            self._write_snapshot()
+            self._last_snapshot_write = now
+
+        # Read through risk_settings (not config.py) so a change saved from
+        # the dashboard applies on the next tick, without restarting the bot.
+        stop_loss_pct = risk_settings.get("STOP_LOSS_PCT")
+        take_profit_pct = risk_settings.get("TAKE_PROFIT_PCT")
+
+        if pnl_pct <= -stop_loss_pct:
+            send_alert(f"[WS] Strategy stop-loss hit: {pnl_pct:.1f}% - closing all legs.")
+            self._square_off_strategy(strategy_id)
+        elif pnl_pct >= take_profit_pct:
+            send_alert(f"[WS] Strategy take-profit hit: {pnl_pct:.1f}% - closing all legs.")
+            self._square_off_strategy(strategy_id)
+
+    def _strategy_metrics(self, strategy_id):
+        """Return aggregate (unrealised rupees, P&L %) for one complete
+        strategy. Stops and targets must never be evaluated per leg because
+        closing a hedge alone can turn a spread into a naked position."""
+        with self.lock:
+            strategy = self.strategies.get(strategy_id)
+            if not strategy:
+                return None
+            if any(token not in self.positions for token in strategy["tokens"]):
+                return None
+            positions = [
+                dict(self.positions[token])
+                for token in strategy["tokens"]
+            ]
+        if not positions or any(pos.get("last_price") is None for pos in positions):
+            return None
+
+        net_entry_value = sum(
+            pos["buy_value"] - pos["sell_value"] for pos in positions
+        )
+        entry_basis = abs(net_entry_value)
+        if entry_basis == 0:
+            # Zero-cost structures still need protection. Gross premium is
+            # a conservative fallback denominator when net premium is zero.
+            entry_basis = sum(
+                pos["buy_value"] + pos["sell_value"] for pos in positions
+            )
+        if entry_basis == 0:
+            return None
+        unrealised = sum(
+            (pos["sell_value"] - pos["buy_value"]) + pos["quantity"] * pos["last_price"]
+            for pos in positions
+        )
+        return unrealised, (unrealised / entry_basis) * 100
+
+    def _square_off_strategy(self, strategy_id):
+        with self.lock:
+            strategy = self.strategies.get(strategy_id)
+            if not strategy or strategy_id in self.exits_in_progress:
+                return
+            self.exits_in_progress.add(strategy_id)
+            positions = [
+                (token, dict(self.positions[token]))
+                for token in strategy["tokens"]
+                if token in self.positions
+            ]
+            # Remove short legs before their hedges so the exit sequence
+            # reduces risk rather than briefly creating a naked short.
+            positions.sort(key=lambda item: item[1]["quantity"] >= 0)
+            strategy_meta = dict(strategy)
+
+        failed_symbols = []
+        closed_tokens = []
+        requires_broker_sync = False
+        for token, pos in positions:
+            side = "SELL" if pos["quantity"] > 0 else "BUY"
+            leg = {"symbol": pos["tradingsymbol"], "side": side, "qty": abs(pos["quantity"])}
+            exit_price = pos.get("last_price")
+            realized_pnl = None
+            if exit_price is not None:
+                realized_pnl = (
+                    (pos["sell_value"] - pos["buy_value"])
+                    + pos["quantity"] * exit_price
+                )
+            result = place_order_leg(self.kite_rest, leg, tag="risk-exit-ws")
+            fill_price = result.get("average_price") or exit_price
+            requested_qty = abs(pos["quantity"])
+            if result["status"] in ("live", "paper"):
+                confirmed_qty = requested_qty
+            else:
+                confirmed_qty = min(
+                    requested_qty, result.get("filled_quantity") or 0
+                )
+            remaining_qty = requested_qty - confirmed_qty
+
+            realized_pnl = None
+            if fill_price is not None and confirmed_qty:
+                if pos["quantity"] > 0:
+                    entry_price = pos["buy_value"] / requested_qty
+                    realized_pnl = (fill_price - entry_price) * confirmed_qty
+                else:
+                    entry_price = pos["sell_value"] / requested_qty
+                    realized_pnl = (entry_price - fill_price) * confirmed_qty
+            log_trade(
+                config.MODE, strategy_meta["underlying"], "risk-exit-ws", leg, result,
+                price=fill_price, pnl=realized_pnl,
+            )
+            if remaining_qty:
+                if confirmed_qty:
+                    remaining_ratio = remaining_qty / requested_qty
+                    with self.lock:
+                        current_pos = self.positions.get(token)
+                        if current_pos:
+                            current_pos["quantity"] = (
+                                remaining_qty if pos["quantity"] > 0 else -remaining_qty
+                            )
+                            current_pos["buy_value"] = pos["buy_value"] * remaining_ratio
+                            current_pos["sell_value"] = pos["sell_value"] * remaining_ratio
+                    if realized_pnl is not None:
+                        self.risk_manager.update_pnl(realized_pnl)
+                failed_symbols.append(pos["tradingsymbol"])
+                if (
+                    config.MODE == "live"
+                    and result["status"] in {"error", "unknown"}
+                ):
+                    requires_broker_sync = True
+                continue
+
+            with self.lock:
+                self.positions.pop(token, None)
+                current = self.strategies.get(strategy_id)
+                if current:
+                    current["tokens"].discard(token)
+            closed_tokens.append(token)
+            if realized_pnl is not None:
+                self.risk_manager.update_pnl(realized_pnl)
+
+        if closed_tokens:
+            try:
+                self.kws.unsubscribe(closed_tokens)
+            except Exception:
+                pass
+            self.subscribed_tokens.difference_update(closed_tokens)
+
+        fully_closed = False
+        with self.lock:
+            current = self.strategies.get(strategy_id)
+            if current is not None and not current["tokens"]:
+                del self.strategies[strategy_id]
+                fully_closed = True
+            elif current is not None and failed_symbols:
+                current["exit_pending"] = True
+                current["next_retry_at"] = time.time() + config.EXIT_RETRY_SECONDS
+                current["requires_broker_sync"] = requires_broker_sync
+            self.exits_in_progress.discard(strategy_id)
+
+        if fully_closed:
+            self.risk_manager.register_close(
+                strategy_meta["underlying"], strategy_meta["lots"]
+            )
+        elif failed_symbols:
+            send_alert(
+                "[WS] Strategy exit incomplete; these legs remain monitored "
+                f"and will be retried: {', '.join(failed_symbols)}"
+            )
+
+        self._write_snapshot()
+
+    def square_off_all(self):
+        """Request and retry closure of every strategy opened by this bot.
+
+        Existing per-strategy backoff and broker-reconciliation guards remain
+        in force, so a timed-out exit is never blindly duplicated.
+        """
+        if config.MODE == "live":
+            with self.lock:
+                needs_sync = any(
+                    strategy.get("requires_broker_sync")
+                    for strategy in self.strategies.values()
+                )
+            if needs_sync:
+                self.refresh_positions()
+
+        now = time.time()
+        with self.lock:
+            for strategy in self.strategies.values():
+                if not strategy.get("exit_pending"):
+                    strategy["exit_pending"] = True
+                    strategy["next_retry_at"] = 0
+                    strategy["requires_broker_sync"] = False
+            due_ids = [
+                strategy_id
+                for strategy_id, strategy in self.strategies.items()
+                if not strategy.get("requires_broker_sync")
+                and now >= strategy.get("next_retry_at", 0)
+            ]
+
+        for strategy_id in due_ids:
+            self._square_off_strategy(strategy_id)
+        return self.open_strategy_count()
+
+    def open_strategy_count(self):
+        with self.lock:
+            return len(self.strategies)
+
+    def _write_snapshot(self):
+        """Dumps current positions (with live P&L, where known) to a JSON
+        file so the dashboard can see them without sharing this worker's
+        mutable state. Best-effort: a failed write here should never
+        interrupt actual monitoring."""
+        with self.lock:
+            snapshot = []
+            for token, pos in self.positions.items():
+                entry_value = pos["buy_value"] - pos["sell_value"]
+                ltp = pos.get("last_price")
+                unrealised = pnl_pct = None
+                if ltp is not None and entry_value != 0:
+                    unrealised = (pos["sell_value"] - pos["buy_value"]) + pos["quantity"] * ltp
+                    pnl_pct = (unrealised / abs(entry_value)) * 100
+                snapshot.append({
+                    "instrument_token": token,
+                    "strategy_id": pos.get("strategy_id"),
+                    "tradingsymbol": pos["tradingsymbol"],
+                    "quantity": pos["quantity"],
+                    "buy_value": pos["buy_value"],
+                    "sell_value": pos["sell_value"],
+                    "last_price": ltp,
+                    "unrealised": unrealised,
+                    "pnl_pct": pnl_pct,
+                })
+
+        try:
+            with open(POSITIONS_SNAPSHOT_FILE, "w") as f:
+                json.dump({
+                    "mode": config.MODE,
+                    "updated_at": datetime.datetime.now(
+                        config.MARKET_TIMEZONE
+                    ).isoformat(timespec="seconds"),
+                    "positions": snapshot,
+                }, f)
+        except Exception as e:
+            logging.error(f"Failed to write positions snapshot: {e}")
+
+    def register_strategy_fill(self, underlying, legs, results, lot_size):
+        """Register all confirmed legs as one strategy-level position."""
+        strategy_id = uuid.uuid4().hex
+        registrations = []
+        for leg, result in zip(legs, results):
+            token = leg.get("instrument_token")
+            quote = None
+            try:
+                quote_key = f"NFO:{leg['symbol']}"
+                quote = self.kite_rest.quote([quote_key])[quote_key]
+            except Exception as e:
+                if token is None or config.MODE == "paper":
+                    send_alert(
+                        f"CRITICAL: filled leg {leg['symbol']} could not be registered "
+                        f"for monitoring: {e}"
+                    )
+                    if config.MODE == "live":
+                        self._unwind_unregistered_strategy(underlying, legs)
+                    return False
+
+            token = token or quote["instrument_token"]
+            entry_price = result.get("average_price") or (
+                quote["last_price"] if quote is not None else None
+            )
+            if entry_price is None:
+                send_alert(
+                    f"CRITICAL: no confirmed entry price for {leg['symbol']}; "
+                    "strategy was not registered."
+                )
+                if config.MODE == "live":
+                    self._unwind_unregistered_strategy(underlying, legs)
+                return False
+            last_price = quote["last_price"] if quote is not None else None
+            qty = leg["qty"]
+            registrations.append((token, leg, entry_price, last_price, qty))
+
+        tokens = {item[0] for item in registrations}
+        with self.lock:
+            overlap = tokens.intersection(self.positions)
+        if overlap:
+            send_alert(
+                "CRITICAL: newly filled strategy overlaps an existing broker "
+                "position and cannot be grouped safely. Check Kite immediately."
+            )
+            if config.MODE == "live":
+                self._unwind_unregistered_strategy(underlying, legs)
+            return False
+
+        with self.lock:
+            for token, leg, entry_price, last_price, qty in registrations:
+                self.positions[token] = {
+                    "tradingsymbol": leg["symbol"],
+                    "quantity": qty if leg["side"] == "BUY" else -qty,
+                    "buy_value": entry_price * qty if leg["side"] == "BUY" else 0,
+                    "sell_value": entry_price * qty if leg["side"] == "SELL" else 0,
+                    "last_price": last_price,
+                    "strategy_id": strategy_id,
+                }
+            self.strategies[strategy_id] = {
+                "underlying": underlying,
+                "tokens": tokens,
+                "lots": max(leg["qty"] for leg in legs) / lot_size,
+                "exit_pending": False,
+                "next_retry_at": 0,
+                "requires_broker_sync": False,
+            }
+
+        # This can legitimately fail if fills are registered before the
+        # asynchronous WebSocket connection is ready. _on_connect retries all
+        # tracked tokens, so do not claim they are subscribed on failure.
+        self._subscribe_tokens(tokens)
+        self.risk_manager.register_fill(underlying, legs, lot_size)
+
+        self._write_snapshot()
+        return True
+
+    def _unwind_unregistered_strategy(self, underlying, legs):
+        """Emergency cleanup when confirmed fills cannot be grouped safely."""
+        for leg in sorted(legs, key=lambda item: item["side"] != "SELL"):
+            reverse_leg = {
+                "symbol": leg["symbol"],
+                "side": "BUY" if leg["side"] == "SELL" else "SELL",
+                "qty": leg["qty"],
+            }
+            result = place_order_leg(
+                self.kite_rest, reverse_leg, tag="registration-unwind"
+            )
+            log_trade(
+                config.MODE, underlying, "registration-unwind", reverse_leg, result
+            )
+            if result["status"] not in ("live", "paper"):
+                send_alert(
+                    f"CRITICAL: registration unwind failed for {leg['symbol']}. "
+                    "Check Kite immediately."
+                )
+
+    def has_token_overlap(self, legs):
+        tokens = {
+            leg.get("instrument_token")
+            for leg in legs
+            if leg.get("instrument_token") is not None
+        }
+        with self.lock:
+            reserved_tokens = set(self.positions)
+            for strategy in self.strategies.values():
+                reserved_tokens.update(strategy["tokens"])
+            return bool(tokens.intersection(reserved_tokens))
+
+    # --- keeping the cache and subscriptions in sync with reality (live mode) ---
+
+    def refresh_positions(self):
+        """Pulls current open positions via REST, updates the local cache,
+        and adjusts WebSocket subscriptions to match exactly what's open.
+        Call this right after opening OR closing a LIVE position for
+        near-instant pickup, in addition to the periodic safety-net timer
+        below.
+
+        No-op in paper mode: there's nothing on the broker to sync from
+        (paper fills never reach Zerodha), and calling this would wrongly
+        wipe out the locally-tracked paper positions with an empty REST
+        result. See register_paper_fill() for how paper positions get into
+        the cache instead.
+        """
+        if config.MODE == "paper":
+            return
+
+        try:
+            net = get_live_positions(self.kite_rest)
+        except Exception as e:
+            logging.error(f"refresh_positions REST call failed: {e}")
+            return
+
+        externally_changed = []
+        closed_strategies = []
+        broker_quantity = {
+            pos["instrument_token"]: pos["quantity"]
+            for pos in net
+        }
+        with self.lock:
+            if self.exits_in_progress:
+                # Do not replace local state with a broker snapshot taken
+                # midway through a multi-leg exit.
+                return
+            previous_positions = self.positions
+            token_strategy = {
+                token: strategy_id
+                for strategy_id, strategy in self.strategies.items()
+                for token in strategy["tokens"]
+            }
+            self.positions = {
+                pos["instrument_token"]: {
+                    "tradingsymbol": pos["tradingsymbol"],
+                    "quantity": pos["quantity"],
+                    "buy_value": pos["buy_value"],
+                    "sell_value": pos["sell_value"],
+                    "last_price": pos.get("last_price"),
+                    "strategy_id": previous_positions.get(
+                        pos["instrument_token"], {}
+                    ).get("strategy_id") or token_strategy.get(pos["instrument_token"]),
+                }
+                for pos in net if pos["quantity"] != 0
+            }
+            new_tokens = set(self.positions.keys())
+            for strategy_id, strategy in list(self.strategies.items()):
+                confirmed_closed = {
+                    token
+                    for token in strategy["tokens"]
+                    if token in broker_quantity and broker_quantity[token] == 0
+                }
+                if confirmed_closed:
+                    strategy["tokens"].difference_update(confirmed_closed)
+                    externally_changed.append((strategy_id, confirmed_closed))
+                    strategy["exit_pending"] = bool(strategy["tokens"])
+                    strategy["next_retry_at"] = 0
+                strategy["requires_broker_sync"] = False
+                if not strategy["tokens"]:
+                    closed_strategies.append(dict(strategy))
+                    del self.strategies[strategy_id]
+
+        to_add = new_tokens - self.subscribed_tokens
+        to_remove = self.subscribed_tokens - new_tokens
+        try:
+            if to_remove:
+                self.kws.unsubscribe(list(to_remove))
+            if to_add:
+                self._subscribe_tokens(to_add)
+        except Exception as e:
+            logging.error(f"WebSocket subscribe/unsubscribe failed: {e}")
+        with self.lock:
+            self.subscribed_tokens.intersection_update(new_tokens)
+
+        for strategy_id, tokens in externally_changed:
+            send_alert(
+                f"Broker reports {len(tokens)} leg(s) of strategy {strategy_id} "
+                "already closed; remaining legs will be squared off."
+            )
+        for strategy in closed_strategies:
+            self.risk_manager.register_close(
+                strategy["underlying"], strategy["lots"]
+            )
+
+        self._write_snapshot()
+
+    # --- REST safety net, runs regardless of WebSocket health ---
+
+    def _schedule_safety_check(self):
+        if self._stopped.is_set():
+            return
+        self._safety_timer = threading.Timer(config.POSITION_SYNC_INTERVAL_SECONDS, self._safety_check)
+        self._safety_timer.daemon = True
+        self._safety_timer.start()
+
+    def _safety_check(self):
+        """Runs every POSITION_SYNC_INTERVAL_SECONDS no matter what the
+        WebSocket is doing: resyncs the cache/subscriptions, and (live mode
+        only) runs a REST-based stop-loss/take-profit check as a fallback
+        in case a tick was missed or the socket was disconnected."""
+        try:
+            self.refresh_positions()
+            self._write_snapshot()
+            if config.MODE == "live":
+                for strategy_id in list(self.strategies):
+                    with self.lock:
+                        strategy = self.strategies.get(strategy_id)
+                        exit_pending = strategy and strategy.get("exit_pending")
+                        requires_sync = strategy and strategy.get("requires_broker_sync")
+                        exit_due = (
+                            strategy
+                            and time.time() >= strategy.get("next_retry_at", 0)
+                        )
+                    if exit_pending:
+                        if not requires_sync and exit_due:
+                            self._square_off_strategy(strategy_id)
+                        continue
+                    metrics = self._strategy_metrics(strategy_id)
+                    if metrics is None:
+                        continue
+                    _, pnl_pct = metrics
+                    if (
+                        pnl_pct <= -risk_settings.get("STOP_LOSS_PCT")
+                        or pnl_pct >= risk_settings.get("TAKE_PROFIT_PCT")
+                    ):
+                        self._square_off_strategy(strategy_id)
+        except Exception as e:
+            logging.error(f"Safety-net check failed (will retry): {e}")
+        self._schedule_safety_check()

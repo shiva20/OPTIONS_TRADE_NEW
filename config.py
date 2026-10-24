@@ -1,0 +1,109 @@
+"""
+Central configuration for the trading bot.
+NEVER commit real API keys to source control - use environment variables.
+"""
+import os
+import datetime
+from zoneinfo import ZoneInfo
+from dotenv import load_dotenv
+
+# Loads variables from a .env file in this directory if one exists - makes
+# local runs easy (no OS-specific export/set commands needed). On the VPS,
+# systemd's EnvironmentFile= sets these before Python even starts, so this
+# is a no-op there if no .env file is present (load_dotenv never overrides
+# variables that are already set).
+load_dotenv()
+
+# --- Exchange clock ---
+# Never rely on the VPS local timezone. Most servers default to UTC, while
+# NSE schedules and the daily trading date are defined in India time.
+MARKET_TIMEZONE = ZoneInfo("Asia/Kolkata")
+
+# --- Telegram alerts (optional but recommended - see alerts.py) ---
+TELEGRAM_BOT_TOKEN = os.environ.get("TELEGRAM_BOT_TOKEN", "")
+TELEGRAM_CHAT_ID = os.environ.get("TELEGRAM_CHAT_ID", "")
+
+# --- Zerodha Kite Connect credentials (set as environment variables) ---
+KITE_API_KEY = os.environ.get("KITE_API_KEY", "")
+KITE_API_SECRET = os.environ.get("KITE_API_SECRET", "")
+KITE_ACCESS_TOKEN_FILE = "access_token.txt"  # refreshed daily by auth.py
+
+# --- Mode ---
+# ALWAYS start in "paper" mode. Only switch to "live" after backtesting AND
+# paper trading has validated the system for weeks, and after you've read
+# SEBI's retail algo rules (static IP whitelisting, 10 orders/sec cap - see
+# README). Set via environment variable so it's never accidentally hardcoded.
+MODE = os.environ.get("BOT_MODE", "paper")  # "paper" or "live"
+
+# --- Instruments ---
+# Lot sizes and expiry structure are revised by NSE periodically - these are
+# current as of early 2026, but ALWAYS verify against kite.instruments("NFO")
+# at runtime rather than trusting this file. See data_feed.get_lot_size().
+UNDERLYINGS = {
+    "NIFTY": {"lot_size": 65, "weekly_expiry": True},
+    "BANKNIFTY": {"lot_size": 30, "weekly_expiry": False},  # monthly only
+}
+
+# --- Risk limits (tune these to your own capital and risk tolerance) ---
+STARTING_CAPITAL = 100000          # used for drawdown calculation - set to your real capital
+MAX_DAILY_LOSS_RUPEES = 5000
+MAX_DRAWDOWN_PCT = 10              # halt trading entirely if equity draws down this % from its peak
+MAX_LOTS_PER_TRADE = 1
+MAX_LOTS_PER_UNDERLYING = 2        # cap total exposure per underlying across all open positions
+MAX_OPEN_POSITIONS = 2
+KILL_SWITCH_FILE = "KILL_SWITCH"   # create this empty file to force-stop the bot
+
+# --- Position-level exits (independent of what the strategy/regime says) ---
+STOP_LOSS_PCT = 50                 # close a position after losing 50% of entry premium
+TAKE_PROFIT_PCT = 50               # close a position after capturing 50% of max profit
+POSITION_SYNC_INTERVAL_SECONDS = 30  # REST safety-net cadence (see ws_monitor.py) - real-time
+                                      # stop-loss/take-profit checks now happen on every
+                                      # WebSocket tick, not on this timer. This just resyncs
+                                      # the position cache and covers a dropped WebSocket.
+ORDER_FILL_TIMEOUT_SECONDS = 30       # market orders should settle quickly; cancel if they do not
+ORDER_STATUS_POLL_SECONDS = 0.5
+ORDER_CANCEL_CONFIRM_TIMEOUT_SECONDS = 10
+EXIT_RETRY_SECONDS = 5
+UNWIND_RETRY_ATTEMPTS = 3
+
+# --- Entry filters ---
+MAX_BID_ASK_SPREAD_PCT = 5         # reject strikes with a wider spread than this - illiquid
+VIX_SPIKE_HALT_PCT = 15            # halt new entries if India VIX jumps this % intraday
+NO_NEW_ENTRY_AFTER = datetime.time(14, 45)  # no new positions in the last ~45 min of trading
+INTRADAY_SQUARE_OFF_AT = datetime.time(15, 15)
+INTRADAY_EXIT_DEADLINE = datetime.time(15, 25)
+
+# --- Regime classifier thresholds ---
+# Starting points only - backtest and tune on your own historical data before
+# trusting these. See regime_classifier.py.
+ADX_TREND_THRESHOLD = 25
+IV_RANK_HIGH = 70  # percentile of India VIX vs its own trailing history
+IV_RANK_LOW = 30
+VIX_PERCENTILE_LOOKBACK_DAYS = 252  # ~1 trading year of history to rank the current VIX level against
+BACKTEST_LOOKBACK_DAYS = 500  # ~2 trading years for backtest.py
+
+# --- Iron condor (neutral regime) strike selection ---
+# Starting points, not backtested. Short strikes are placed this % away from
+# spot; wings are placed this % further out again to cap max loss. Both are
+# expressed as % of spot rather than fixed points, so the same config works
+# for Nifty and Bank Nifty despite their very different index levels.
+IRON_CONDOR_SHORT_STRIKE_OTM_PCT = 0.02  # ~2% OTM for the short put/call
+IRON_CONDOR_WING_WIDTH_PCT = 0.01        # long strikes ~1% further OTM again
+
+# --- Bull put spread (bullish regime) strike selection ---
+# Separate constants from the iron condor's, even though the starting values
+# match - this is a directional bet, not one side of a symmetric structure,
+# and you'll likely want to tune it independently once backtested.
+BULL_PUT_SHORT_STRIKE_OTM_PCT = 0.02  # ~2% OTM for the short put
+BULL_PUT_WING_WIDTH_PCT = 0.01        # long put ~1% further OTM again
+
+# --- Bear call spread (bearish regime) strike selection ---
+BEAR_CALL_SHORT_STRIKE_OTM_PCT = 0.02  # ~2% OTM for the short call
+BEAR_CALL_WING_WIDTH_PCT = 0.01        # long call ~1% further OTM again
+
+# --- Long straddle (volatile regime) sanity check ---
+# Buying ATM options is a debit, not a credit - there's a real cost to being
+# wrong. This isn't a real volatility model, just a ceiling that skips the
+# trade if the straddle is already pricing in an unreasonably large move
+# (as a % of spot) before you've even entered.
+MAX_STRADDLE_PREMIUM_PCT = 0.03  # skip if ATM call + put together cost >3% of spot

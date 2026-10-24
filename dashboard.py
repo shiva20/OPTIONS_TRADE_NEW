@@ -1,0 +1,236 @@
+"""
+Local dashboard for the trading bot - trades, logs, live positions, and the
+live option chain, viewable at http://localhost:5000 while testing.
+
+Normally started by main.py in the same process as the background trading
+worker. It still reads the files the bot writes (trades.csv, trades.log,
+positions_snapshot.json, bot_status.json) rather than reaching into the
+worker's memory directly, so the dashboard remains loosely coupled and
+degrades gracefully if trading is not running yet.
+
+The one thing this needs its own Kite session for is the live option chain,
+since that's live market data the bot doesn't otherwise expose to a file.
+
+Built on FastAPI + uvicorn (an ASGI server - FastAPI has no built-in dev
+server the way Flask does, so uvicorn.run() is how this actually starts
+listening).
+"""
+import csv
+import json
+import os
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse, Response
+from fastapi.templating import Jinja2Templates
+from pydantic import BaseModel, StrictBool
+
+import config
+import risk_settings
+from data_feed import get_spot_price, get_nearest_expiry, get_option_chain
+
+app = FastAPI()
+templates = Jinja2Templates(directory="templates")
+
+TRADES_FILE = "trades.csv"
+LOG_FILE = "trades.log"
+POSITIONS_FILE = "positions_snapshot.json"
+STATUS_FILE = "bot_status.json"
+
+# Established once at startup, reused across requests. None if unavailable -
+# every route that needs it checks for this rather than assuming it worked,
+# so the rest of the dashboard (trades/logs/positions) still works without it.
+_kite = None
+
+
+def set_kite_session(kite):
+    """Share the session established by main.py with the dashboard."""
+    global _kite
+    _kite = kite
+
+
+class RiskSettingsUpdate(BaseModel):
+    values: dict[str, object]
+
+
+class KillSwitchUpdate(BaseModel):
+    active: StrictBool
+
+
+def _try_connect_kite():
+    global _kite
+    try:
+        from auth import get_kite_session
+        _kite = get_kite_session()
+        print("Dashboard: Kite session ready - live option chain available.")
+    except Exception as e:
+        _kite = None
+        print(f"Dashboard: no Kite session available ({e}). "
+              f"Trades/logs/positions still work; option chain will not. "
+              f"Log in via main.py first, then restart the dashboard, to enable it.")
+
+
+@app.get("/")
+def index(request: Request):
+    underlyings = list(config.UNDERLYINGS.keys())
+    return templates.TemplateResponse("dashboard.html", {
+        "request": request,
+        "underlyings_json": json.dumps(underlyings),
+    })
+
+
+@app.get("/favicon.ico", include_in_schema=False)
+@app.get("/apple-touch-icon.png", include_in_schema=False)
+@app.get("/apple-touch-icon-precomposed.png", include_in_schema=False)
+def dashboard_icon():
+    # Browsers request these automatically even when the dashboard does not
+    # provide branded artwork. An empty successful response avoids noisy 404s.
+    return Response(status_code=204)
+
+
+@app.get("/api/status")
+def api_status():
+    if not os.path.exists(STATUS_FILE):
+        return {"available": False}
+    with open(STATUS_FILE) as f:
+        data = json.load(f)
+    data["available"] = True
+    return data
+
+
+@app.get("/api/positions")
+def api_positions():
+    if not os.path.exists(POSITIONS_FILE):
+        return {"available": False, "positions": []}
+    with open(POSITIONS_FILE) as f:
+        data = json.load(f)
+    data["available"] = True
+    return data
+
+
+@app.get("/api/trades")
+def api_trades():
+    if not os.path.exists(TRADES_FILE):
+        return {"trades": []}
+    with open(TRADES_FILE, newline="") as f:
+        rows = list(csv.DictReader(f))
+    rows.reverse()  # most recent first
+    return {"trades": rows[:100]}
+
+
+@app.get("/api/logs")
+def api_logs():
+    if not os.path.exists(LOG_FILE):
+        return {"lines": []}
+    with open(LOG_FILE) as f:
+        lines = f.readlines()[-200:]
+    return {"lines": [line.rstrip() for line in lines]}
+
+
+@app.get("/api/risk-settings")
+def api_risk_settings():
+    return {
+        "settings": risk_settings.describe(),
+        "history": risk_settings.recent_history(),
+        "kill_switch": risk_settings.kill_switch_active(),
+    }
+
+
+@app.post("/api/risk-settings")
+def api_update_risk_settings(payload: RiskSettingsUpdate):
+    before = risk_settings.current()
+    try:
+        after = risk_settings.update(payload.values)
+    except risk_settings.ValidationError as e:
+        return JSONResponse(
+            {"saved": False, "errors": e.errors, "changes": []},
+            status_code=400,
+        )
+
+    labels = {
+        setting["key"]: setting["label"]
+        for setting in risk_settings.SETTINGS
+    }
+    changes = [
+        {
+            "key": key,
+            "label": labels.get(key, key),
+            "old": before.get(key),
+            "new": after.get(key),
+        }
+        for key in payload.values
+        if before.get(key) != after.get(key)
+    ]
+    return {"saved": True, "errors": {}, "changes": changes}
+
+
+@app.get("/api/kill-switch")
+def api_kill_switch():
+    return {"active": risk_settings.kill_switch_active()}
+
+
+@app.post("/api/kill-switch")
+def api_update_kill_switch(payload: KillSwitchUpdate):
+    changed = risk_settings.set_kill_switch(payload.active)
+    return {
+        "active": risk_settings.kill_switch_active(),
+        "changed": changed,
+    }
+
+
+@app.get("/api/option-chain/{underlying}")
+def api_option_chain(underlying: str):
+    if _kite is None:
+        return {
+            "available": False,
+            "message": "No Kite session. Run main.py to log in first, then restart the dashboard.",
+        }
+    if underlying not in config.UNDERLYINGS:
+        return JSONResponse(
+            {"available": False, "message": f"Unknown underlying: {underlying}"},
+            status_code=404,
+        )
+
+    try:
+        spot = get_spot_price(_kite, underlying)
+        expiry = get_nearest_expiry(_kite, underlying)
+        chain = get_option_chain(_kite, underlying, expiry)
+
+        strikes = sorted({inst["strike"] for inst in chain})
+        atm = min(strikes, key=lambda s: abs(s - spot))
+        atm_index = strikes.index(atm)
+        # A window of strikes around spot rather than the whole chain - both
+        # for a readable table and to keep the batched quote() call small.
+        window = strikes[max(0, atm_index - 15): atm_index + 16]
+
+        symbol_by_strike = {}
+        for inst in chain:
+            if inst["strike"] in window:
+                symbol_by_strike.setdefault(inst["strike"], {})[inst["instrument_type"]] = inst["tradingsymbol"]
+
+        quote_symbols = [f"NFO:{sym}" for strikes_dict in symbol_by_strike.values() for sym in strikes_dict.values()]
+        quotes = _kite.quote(quote_symbols) if quote_symbols else {}
+
+        rows = []
+        for strike in window:
+            leg = symbol_by_strike.get(strike, {})
+            ce_symbol, pe_symbol = leg.get("CE"), leg.get("PE")
+            ce_ltp = quotes.get(f"NFO:{ce_symbol}", {}).get("last_price") if ce_symbol else None
+            pe_ltp = quotes.get(f"NFO:{pe_symbol}", {}).get("last_price") if pe_symbol else None
+            rows.append({
+                "strike": strike, "is_atm": strike == atm,
+                "ce_symbol": ce_symbol, "ce_ltp": ce_ltp,
+                "pe_symbol": pe_symbol, "pe_ltp": pe_ltp,
+            })
+
+        return {
+            "available": True, "underlying": underlying, "spot": spot,
+            "expiry": expiry.isoformat() if hasattr(expiry, "isoformat") else str(expiry),
+            "rows": rows,
+        }
+    except Exception as e:
+        return {"available": False, "message": f"Option chain fetch failed: {e}"}
+
+
+if __name__ == "__main__":
+    import uvicorn
+    _try_connect_kite()
+    uvicorn.run(app, host="127.0.0.1", port=5000)

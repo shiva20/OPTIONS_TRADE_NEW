@@ -1,0 +1,707 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trading Bot Dashboard</title>
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0b0e14;
+    --panel: #12161f;
+    --panel-2: #161b26;
+    --border: #232838;
+    --text: #e6e9f0;
+    --muted: #7c8496;
+    --green: #3ecf8e;
+    --red: #ef5f5f;
+    --amber: #e8a944;
+    --accent: #5b8def;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'IBM Plex Sans', sans-serif;
+    margin: 0;
+    padding: 0;
+  }
+  .mono { font-family: 'IBM Plex Mono', monospace; }
+  .up { color: var(--green); }
+  .down { color: var(--red); }
+  .muted { color: var(--muted); }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 16px 24px;
+    border-bottom: 1px solid var(--border);
+    flex-wrap: wrap;
+  }
+  header h1 {
+    font-size: 16px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 0.2px;
+  }
+  .badge {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 3px 9px;
+    border-radius: 3px;
+    font-weight: 600;
+  }
+  .badge.paper { background: rgba(91,141,239,0.15); color: var(--accent); border: 1px solid rgba(91,141,239,0.35); }
+  .badge.live { background: rgba(239,95,95,0.15); color: var(--red); border: 1px solid rgba(239,95,95,0.35); }
+  .badge.off { background: rgba(124,132,150,0.15); color: var(--muted); border: 1px solid var(--border); }
+
+  .stat { display: flex; flex-direction: column; gap: 2px; }
+  .stat .label { font-size: 11px; color: var(--muted); text-transform: lowercase; }
+  .stat .value { font-family: 'IBM Plex Mono', monospace; font-size: 15px; font-weight: 500; }
+  .stat.grow { margin-left: auto; }
+  .updated { font-size: 11px; color: var(--muted); font-family: 'IBM Plex Mono', monospace; }
+
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 16px;
+    padding: 20px 24px;
+  }
+  @media (max-width: 980px) {
+    .dashboard-grid { grid-template-columns: 1fr; }
+  }
+  .page-tabs {
+    display: flex;
+    gap: 4px;
+    padding: 10px 24px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .page-tab {
+    font-family: 'IBM Plex Sans', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    padding: 9px 14px;
+    margin-bottom: -1px;
+    border: 1px solid transparent;
+    border-bottom-color: var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .page-tab.active {
+    color: var(--accent);
+    border-color: var(--border);
+    border-bottom-color: var(--bg);
+    border-radius: 5px 5px 0 0;
+  }
+  .page-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .dashboard-view[hidden], .risk-view[hidden] { display: none; }
+  .risk-view { padding: 20px 24px; }
+
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .panel-head {
+    padding: 11px 16px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .panel-head h2 { font-size: 13px; font-weight: 600; margin: 0; }
+  .panel-body { padding: 0; max-height: 380px; overflow-y: auto; }
+  .panel-body.pad { padding: 14px 16px; }
+
+  .tabs { display: flex; gap: 4px; }
+  .tab {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px;
+    padding: 4px 10px;
+    border-radius: 3px;
+    border: 1px solid var(--border);
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+  }
+  .tab.active { background: rgba(91,141,239,0.15); color: var(--accent); border-color: rgba(91,141,239,0.35); }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+  th {
+    text-align: left;
+    font-weight: 500;
+    color: var(--muted);
+    font-size: 10.5px;
+    text-transform: lowercase;
+    padding: 8px 14px;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    background: var(--panel);
+  }
+  td {
+    padding: 7px 14px;
+    font-family: 'IBM Plex Mono', monospace;
+    border-bottom: 1px solid rgba(35,40,56,0.6);
+    white-space: nowrap;
+  }
+  tr.atm td { background: rgba(232,169,68,0.08); }
+  tr:hover td { background: var(--panel-2); }
+
+  .empty {
+    padding: 28px 16px;
+    text-align: center;
+    color: var(--muted);
+    font-size: 12.5px;
+  }
+
+  #logbox {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 11.5px;
+    line-height: 1.6;
+    padding: 12px 16px;
+    white-space: pre-wrap;
+    word-break: break-word;
+  }
+  .logline.error { color: var(--red); }
+  .logline.warning { color: var(--amber); }
+
+  .side-buy { color: var(--accent); }
+  .side-sell { color: var(--amber); }
+
+  /* ---- risk management panel ---- */
+  .panel.wide { grid-column: 1 / -1; }
+  .panel-body.free { max-height: none; }
+  .kill { display: flex; align-items: center; gap: 10px; }
+  .note { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin: 0 0 10px; max-width: 80ch; }
+  fieldset.group { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
+  fieldset.group legend { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 0 10px; }
+  .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px 22px; }
+  .field { display: flex; flex-direction: column; gap: 5px; }
+  .field label { font-size: 12.5px; font-weight: 500; }
+  .field input {
+    background: var(--bg); color: var(--text);
+    border: 1px solid var(--border); border-radius: 4px;
+    padding: 7px 9px; font-size: 13px; width: 100%;
+  }
+  .field input.dirty { border-color: var(--amber); }
+  .field input.invalid { border-color: var(--red); }
+  .field input:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .field .help { color: var(--muted); font-size: 11.5px; line-height: 1.45; }
+  .field .meta { color: var(--muted); font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
+  .field .err { color: var(--red); font-size: 11.5px; }
+  .form-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-top: 4px; }
+  .btn {
+    font-family: 'IBM Plex Sans', sans-serif; font-size: 12.5px; font-weight: 500;
+    padding: 7px 14px; border-radius: 4px; cursor: pointer;
+    border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
+  }
+  .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #0b0e14; font-weight: 600; }
+  .btn.danger { border-color: rgba(239,95,95,0.5); color: var(--red); }
+  .msg { font-size: 12.5px; }
+  .msg.ok { color: var(--green); }
+  .msg.bad { color: var(--red); }
+  .history { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
+  h3.sub { font-size: 12px; font-weight: 600; margin: 22px 0 8px; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>Nifty / Bank Nifty Bot</h1>
+  <span id="modeBadge" class="badge off">no data</span>
+  <div class="stat"><span class="label">india vix</span><span id="vixValue" class="value mono">-</span></div>
+  <div class="stat"><span class="label">regime</span><span id="regimeValue" class="value mono">-</span></div>
+  <div class="stat"><span class="label">open positions</span><span id="openPosValue" class="value mono">-</span></div>
+  <div class="stat"><span class="label">daily p&amp;l</span><span id="pnlValue" class="value mono">-</span></div>
+  <div class="stat grow"><span class="label">last updated</span><span id="updatedValue" class="updated">-</span></div>
+</header>
+
+<nav class="page-tabs" aria-label="Dashboard sections">
+  <button id="dashboardTab" class="page-tab active" type="button"
+          role="tab" aria-selected="true" aria-controls="dashboardView">
+    Dashboard
+  </button>
+  <button id="riskTab" class="page-tab" type="button"
+          role="tab" aria-selected="false" aria-controls="riskView">
+    Risk management
+  </button>
+</nav>
+
+<main>
+<div id="dashboardView" class="dashboard-grid dashboard-view" role="tabpanel"
+     aria-labelledby="dashboardTab">
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Open positions</h2>
+    </div>
+    <div class="panel-body">
+      <table>
+        <thead><tr>
+          <th>symbol</th><th>qty</th><th>ltp</th><th>p&amp;l</th><th>p&amp;l %</th>
+        </tr></thead>
+        <tbody id="positionsBody"></tbody>
+      </table>
+      <div id="positionsEmpty" class="empty" style="display:none;">No open positions.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head">
+      <h2>Option chain</h2>
+      <div class="tabs" id="chainTabs"></div>
+    </div>
+    <div class="panel-body">
+      <table>
+        <thead><tr>
+          <th>ce ltp</th><th>ce symbol</th><th>strike</th><th>pe symbol</th><th>pe ltp</th>
+        </tr></thead>
+        <tbody id="chainBody"></tbody>
+      </table>
+      <div id="chainEmpty" class="empty">Loading...</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Recent trades</h2></div>
+    <div class="panel-body">
+      <table>
+        <thead><tr>
+          <th>time</th><th>symbol</th><th>side</th><th>qty</th><th>status</th><th>price</th><th>p&amp;l</th>
+        </tr></thead>
+        <tbody id="tradesBody"></tbody>
+      </table>
+      <div id="tradesEmpty" class="empty" style="display:none;">No trades logged yet.</div>
+    </div>
+  </section>
+
+  <section class="panel">
+    <div class="panel-head"><h2>Live log</h2></div>
+    <div class="panel-body">
+      <div id="logbox">Waiting for trades.log...</div>
+    </div>
+  </section>
+
+</div>
+
+<div id="riskView" class="risk-view" role="tabpanel"
+     aria-labelledby="riskTab" hidden>
+  <section class="panel wide" id="riskPanel">
+    <div class="panel-head">
+      <h2>Risk management</h2>
+      <div class="kill">
+        <span id="killBadge" class="badge off">kill switch off</span>
+        <button id="killBtn" class="btn danger" type="button">Stop new trades</button>
+      </div>
+    </div>
+    <div class="panel-body free pad">
+      <p class="note">Saved changes go to risk_settings.json and are picked up by a running bot the next time it checks a limit: stop-loss and take-profit on the next price tick, the other limits before its next trade attempt. Values saved here override config.py. Starting capital and paper/live mode are not editable here.</p>
+      <p class="note">Stop new trades blocks any new order from being placed. Open positions are still watched for stop-loss and take-profit.</p>
+      <form id="riskForm" novalidate>
+        <div id="riskFields"></div>
+        <div class="form-actions">
+          <button id="riskSave" class="btn primary" type="submit" disabled>Save changes</button>
+          <button id="riskRevert" class="btn" type="button" disabled>Discard edits</button>
+          <span id="riskMsg" class="msg" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+      <h3 class="sub">Recent changes</h3>
+      <div id="riskHistory" class="history"></div>
+    </div>
+  </section>
+</div>
+
+</main>
+
+<script>
+const UNDERLYINGS = {{ underlyings_json | safe }};
+let activeUnderlying = UNDERLYINGS[0];
+
+function fmtNum(n, digits = 2) {
+  if (n === null || n === undefined || n === "") return "-";
+  return Number(n).toFixed(digits);
+}
+function pnlClass(n) {
+  if (n === null || n === undefined || n === "") return "";
+  return Number(n) >= 0 ? "up" : "down";
+}
+function pnlSign(n) {
+  if (n === null || n === undefined || n === "") return "-";
+  const v = Number(n);
+  return (v >= 0 ? "+" : "") + v.toFixed(2);
+}
+
+async function refreshStatus() {
+  const res = await fetch("/api/status");
+  const data = await res.json();
+  const modeBadge = document.getElementById("modeBadge");
+
+  if (!data.available) {
+    modeBadge.textContent = "bot not running";
+    modeBadge.className = "badge off";
+    document.getElementById("vixValue").textContent = "-";
+    document.getElementById("regimeValue").textContent = "-";
+    document.getElementById("openPosValue").textContent = "-";
+    document.getElementById("pnlValue").textContent = "-";
+    return;
+  }
+
+  modeBadge.textContent = data.mode;
+  modeBadge.className = "badge " + (data.mode === "live" ? "live" : "paper");
+  document.getElementById("vixValue").textContent = fmtNum(data.current_vix, 2);
+
+  const regimes = data.regimes || {};
+  const regimeText = Object.entries(regimes).map(([u, r]) => `${u}: ${r}`).join("  ");
+  document.getElementById("regimeValue").textContent = regimeText || "-";
+
+  document.getElementById("openPosValue").textContent = data.open_positions ?? "-";
+
+  const pnlEl = document.getElementById("pnlValue");
+  pnlEl.textContent = pnlSign(data.daily_pnl);
+  pnlEl.className = "value mono " + pnlClass(data.daily_pnl);
+
+  document.getElementById("updatedValue").textContent = data.updated_at || "-";
+}
+
+async function refreshPositions() {
+  const res = await fetch("/api/positions");
+  const data = await res.json();
+  const body = document.getElementById("positionsBody");
+  const empty = document.getElementById("positionsEmpty");
+  const positions = data.positions || [];
+
+  if (positions.length === 0) {
+    body.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  body.innerHTML = positions.map(p => `
+    <tr>
+      <td>${p.tradingsymbol}</td>
+      <td class="${p.quantity >= 0 ? 'side-buy' : 'side-sell'}">${p.quantity}</td>
+      <td>${fmtNum(p.last_price)}</td>
+      <td class="${pnlClass(p.unrealised)}">${pnlSign(p.unrealised)}</td>
+      <td class="${pnlClass(p.pnl_pct)}">${p.pnl_pct !== null ? fmtNum(p.pnl_pct, 1) + '%' : '-'}</td>
+    </tr>
+  `).join("");
+}
+
+async function refreshTrades() {
+  const res = await fetch("/api/trades");
+  const data = await res.json();
+  const body = document.getElementById("tradesBody");
+  const empty = document.getElementById("tradesEmpty");
+  const trades = data.trades || [];
+
+  if (trades.length === 0) {
+    body.innerHTML = "";
+    empty.style.display = "block";
+    return;
+  }
+  empty.style.display = "none";
+
+  body.innerHTML = trades.map(t => `
+    <tr>
+      <td class="muted">${(t.timestamp || "").replace("T", " ")}</td>
+      <td>${t.symbol}</td>
+      <td class="${t.side === 'BUY' ? 'side-buy' : 'side-sell'}">${t.side}</td>
+      <td>${t.qty}</td>
+      <td class="muted">${t.status}</td>
+      <td>${t.price || "-"}</td>
+      <td class="${pnlClass(t.pnl)}">${t.pnl ? pnlSign(t.pnl) : "-"}</td>
+    </tr>
+  `).join("");
+}
+
+async function refreshLogs() {
+  const res = await fetch("/api/logs");
+  const data = await res.json();
+  const box = document.getElementById("logbox");
+  const lines = (data.lines || []).slice().reverse();
+  if (lines.length === 0) return;
+
+  box.innerHTML = lines.map(line => {
+    let cls = "logline";
+    if (line.includes(" ERROR ")) cls += " error";
+    else if (line.includes(" WARNING ")) cls += " warning";
+    return `<div class="${cls}">${line.replace(/</g, "&lt;")}</div>`;
+  }).join("");
+  box.scrollTop = 0;
+}
+
+async function refreshChain() {
+  const empty = document.getElementById("chainEmpty");
+  const body = document.getElementById("chainBody");
+  try {
+    const res = await fetch(`/api/option-chain/${activeUnderlying}`);
+    const data = await res.json();
+
+    if (!data.available) {
+      body.innerHTML = "";
+      empty.textContent = data.message || "Option chain unavailable.";
+      empty.style.display = "block";
+      return;
+    }
+    empty.style.display = "none";
+
+    body.innerHTML = data.rows.map(r => `
+      <tr class="${r.is_atm ? 'atm' : ''}">
+        <td>${fmtNum(r.ce_ltp)}</td>
+        <td class="muted">${r.ce_symbol || "-"}</td>
+        <td>${r.strike}</td>
+        <td class="muted">${r.pe_symbol || "-"}</td>
+        <td>${fmtNum(r.pe_ltp)}</td>
+      </tr>
+    `).join("");
+  } catch (e) {
+    empty.textContent = "Option chain request failed.";
+    empty.style.display = "block";
+  }
+}
+
+function buildTabs() {
+  const container = document.getElementById("chainTabs");
+  container.innerHTML = UNDERLYINGS.map(u =>
+    `<button class="tab ${u === activeUnderlying ? 'active' : ''}" data-underlying="${u}">${u}</button>`
+  ).join("");
+  container.querySelectorAll(".tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      activeUnderlying = btn.dataset.underlying;
+      container.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      refreshChain();
+    });
+  });
+}
+
+function showPageTab(name, updateHash = true) {
+  const showRisk = name === "risk";
+  const dashboardTab = document.getElementById("dashboardTab");
+  const riskTab = document.getElementById("riskTab");
+  document.getElementById("dashboardView").hidden = showRisk;
+  document.getElementById("riskView").hidden = !showRisk;
+  dashboardTab.classList.toggle("active", !showRisk);
+  riskTab.classList.toggle("active", showRisk);
+  dashboardTab.setAttribute("aria-selected", String(!showRisk));
+  riskTab.setAttribute("aria-selected", String(showRisk));
+  if (updateHash) history.replaceState(null, "", showRisk ? "#risk" : "#dashboard");
+}
+
+document.getElementById("dashboardTab").addEventListener("click", () => showPageTab("dashboard"));
+document.getElementById("riskTab").addEventListener("click", () => showPageTab("risk"));
+
+// ---------- risk management panel ----------
+let riskSaved = {};
+let killActive = false;
+
+function mk(tag, props = {}, text) {
+  const node = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) node.setAttribute(k, v);
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+
+function setRiskMsg(text, kind) {
+  const m = document.getElementById("riskMsg");
+  m.textContent = text || "";
+  m.className = "msg" + (kind ? " " + kind : "");
+}
+
+function clearFieldError(input) {
+  input.classList.remove("invalid");
+  input.removeAttribute("aria-invalid");
+  const err = document.getElementById(input.id + "_err");
+  if (err) err.textContent = "";
+}
+
+function updateRiskDirty() {
+  let dirty = 0;
+  document.querySelectorAll("#riskFields input").forEach(inp => {
+    const isDirty = inp.value !== riskSaved[inp.name];
+    inp.classList.toggle("dirty", isDirty);
+    if (isDirty) dirty++;
+  });
+  document.getElementById("riskSave").disabled = dirty === 0;
+  document.getElementById("riskRevert").disabled = dirty === 0;
+  if (dirty) setRiskMsg("");
+}
+
+function renderRiskHistory(items) {
+  const box = document.getElementById("riskHistory");
+  box.replaceChildren();
+  if (!items.length) { box.append(mk("div", {}, "No changes yet.")); return; }
+  items.forEach(h => {
+    box.append(mk("div", {}, (h.timestamp || "").replace("T", " ") + "  " + h.label + ": " + h.old + " \u2192 " + h.new));
+  });
+}
+
+function renderRisk(data) {
+  const host = document.getElementById("riskFields");
+  host.replaceChildren();
+  riskSaved = {};
+
+  const groups = [];
+  data.settings.forEach(s => {
+    let g = groups.find(x => x.name === s.group);
+    if (!g) { g = { name: s.group, items: [] }; groups.push(g); }
+    g.items.push(s);
+  });
+
+  groups.forEach(g => {
+    const fs = mk("fieldset", { class: "group" });
+    fs.append(mk("legend", {}, g.name));
+    const grid = mk("div", { class: "fields" });
+    g.items.forEach(s => {
+      riskSaved[s.key] = String(s.value);
+      const id = "risk_" + s.key;
+      const field = mk("div", { class: "field" });
+      const label = mk("label", { for: id }, s.label + (s.unit ? " (" + s.unit + ")" : ""));
+      const input = mk("input", { id, name: s.key, class: "mono", "aria-describedby": id + "_help " + id + "_err" });
+      if (s.kind === "time") {
+        input.type = "time";
+      } else {
+        input.type = "number";
+        input.min = s.min;
+        input.max = s.max;
+        input.step = s.kind === "int" ? "1" : "any";
+      }
+      input.value = s.value;
+      input.addEventListener("input", () => { clearFieldError(input); updateRiskDirty(); });
+      field.append(label, input,
+        mk("small", { id: id + "_help", class: "help" }, s.help),
+        mk("small", { class: "meta" }, "config.py default: " + s.default),
+        mk("small", { id: id + "_err", class: "err" }));
+      grid.append(field);
+    });
+    fs.append(grid);
+    host.append(fs);
+  });
+
+  renderRiskHistory(data.history || []);
+  setKill(data.kill_switch);
+  updateRiskDirty();
+}
+
+async function loadRisk() {
+  try {
+    const res = await fetch("/api/risk-settings");
+    renderRisk(await res.json());
+  } catch (e) {
+    setRiskMsg("Could not load risk settings.", "bad");
+  }
+}
+
+async function refreshRiskHistory() {
+  try {
+    const res = await fetch("/api/risk-settings");
+    renderRiskHistory((await res.json()).history || []);
+  } catch (e) { /* the history list is informational */ }
+}
+
+function showRiskErrors(errors) {
+  Object.entries(errors).forEach(([key, message]) => {
+    const input = document.getElementById("risk_" + key);
+    if (!input) { setRiskMsg(message, "bad"); return; }
+    input.classList.add("invalid");
+    input.setAttribute("aria-invalid", "true");
+    document.getElementById(input.id + "_err").textContent = message;
+  });
+}
+
+document.getElementById("riskForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const values = {};
+  document.querySelectorAll("#riskFields input").forEach(inp => {
+    if (inp.value !== riskSaved[inp.name]) values[inp.name] = inp.value;
+  });
+  if (!Object.keys(values).length) return;
+
+  document.querySelectorAll("#riskFields input").forEach(clearFieldError);
+  setRiskMsg("Saving...");
+  try {
+    const res = await fetch("/api/risk-settings", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ values }),
+    });
+    const data = await res.json();
+    if (!data.saved) {
+      showRiskErrors(data.errors || {});
+      setRiskMsg("Nothing was saved. Fix the highlighted fields.", "bad");
+      return;
+    }
+    await loadRisk();
+    setRiskMsg(data.changes.length
+      ? "Saved. " + data.changes.map(c => c.label + ": " + c.old + " \u2192 " + c.new).join("; ")
+      : "Nothing changed.", "ok");
+  } catch (err) {
+    setRiskMsg("Could not reach the dashboard server.", "bad");
+  }
+});
+
+document.getElementById("riskRevert").addEventListener("click", () => {
+  document.querySelectorAll("#riskFields input").forEach(inp => {
+    inp.value = riskSaved[inp.name];
+    clearFieldError(inp);
+  });
+  updateRiskDirty();
+  setRiskMsg("");
+});
+
+function setKill(active) {
+  killActive = active;
+  const badge = document.getElementById("killBadge");
+  const btn = document.getElementById("killBtn");
+  badge.textContent = active ? "new trades stopped" : "kill switch off";
+  badge.className = "badge " + (active ? "live" : "off");
+  btn.textContent = active ? "Resume trading" : "Stop new trades";
+  btn.className = "btn" + (active ? "" : " danger");
+}
+
+async function refreshKill() {
+  try {
+    const res = await fetch("/api/kill-switch");
+    setKill((await res.json()).active);
+  } catch (e) { /* keep showing the last known state */ }
+}
+
+document.getElementById("killBtn").addEventListener("click", async () => {
+  if (killActive && !confirm("Resume new trades?")) return;
+  try {
+    const res = await fetch("/api/kill-switch", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ active: !killActive }),
+    });
+    setKill((await res.json()).active);
+    refreshRiskHistory();
+  } catch (e) {
+    setRiskMsg("Could not change the kill switch.", "bad");
+  }
+});
+
+buildTabs();
+showPageTab(location.hash === "#risk" ? "risk" : "dashboard", false);
+refreshStatus(); refreshPositions(); refreshTrades(); refreshLogs(); refreshChain(); loadRisk();
+
+setInterval(refreshStatus, 3000);
+setInterval(refreshPositions, 2000);
+setInterval(refreshTrades, 5000);
+setInterval(refreshLogs, 3000);
+setInterval(refreshChain, 5000);
+setInterval(refreshKill, 5000);
+</script>
+
+</body>
+</html>

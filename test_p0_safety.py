@@ -1,0 +1,369 @@
+import threading
+import time
+import unittest
+from unittest.mock import Mock, patch
+
+import config
+import order_execution
+import risk_manager
+from risk_manager import RiskManager
+from ws_monitor import PositionMonitor
+
+
+class FakeTicker:
+    MODE_LTP = "ltp"
+
+    def __init__(self):
+        self.unsubscribed = []
+        self.subscribed = []
+        self.modes = []
+
+    def unsubscribe(self, tokens):
+        self.unsubscribed.extend(tokens)
+
+    def subscribe(self, tokens):
+        self.subscribed.extend(tokens)
+
+    def set_mode(self, mode, tokens):
+        self.modes.append((mode, list(tokens)))
+
+
+class OrderFillTests(unittest.TestCase):
+    def test_waits_for_complete_status(self):
+        class Kite:
+            def __init__(self):
+                self.calls = 0
+
+            def order_history(self, order_id):
+                self.calls += 1
+                status = "OPEN" if self.calls == 1 else "COMPLETE"
+                return [{
+                    "status": status,
+                    "average_price": 42.5,
+                    "filled_quantity": 10,
+                }]
+
+        with patch.object(order_execution.time, "sleep"):
+            result = order_execution._wait_for_fill(Kite(), "order-1")
+
+        self.assertEqual(result["status"], "live")
+        self.assertEqual(result["average_price"], 42.5)
+
+    def test_reports_cancelled_partial_fill(self):
+        class Kite:
+            def order_history(self, order_id):
+                return [{
+                    "status": "CANCELLED",
+                    "status_message": "cancelled",
+                    "average_price": 40,
+                    "filled_quantity": 3,
+                }]
+
+        result = order_execution._wait_for_fill(Kite(), "order-2")
+
+        self.assertEqual(result["status"], "partial")
+        self.assertEqual(result["filled_quantity"], 3)
+
+    def test_partial_entry_is_unwound_at_filled_quantity(self):
+        calls = []
+
+        def place(_kite, leg, tag=None):
+            calls.append(dict(leg))
+            if len(calls) == 1:
+                return {"status": "partial", "filled_quantity": 3, "error": "cancelled"}
+            return {"status": "live"}
+
+        leg = {"symbol": "NIFTY-CE", "side": "SELL", "qty": 10}
+        with (
+            patch.object(order_execution, "place_order_leg", side_effect=place),
+            patch.object(order_execution, "log_trade"),
+        ):
+            order_execution.execute_legs(object(), [leg], "NIFTY", "bearish")
+
+        self.assertEqual(calls[1], {"symbol": "NIFTY-CE", "side": "BUY", "qty": 3})
+
+
+class StrategyRiskTests(unittest.TestCase):
+    def setUp(self):
+        self.risk = RiskManager(starting_capital=100_000)
+        self.monitor = PositionMonitor.__new__(PositionMonitor)
+        self.monitor.lock = threading.Lock()
+        self.monitor.risk_manager = self.risk
+        self.monitor.kite_rest = object()
+        self.monitor.kws = FakeTicker()
+        self.monitor.positions = {
+            1: {
+                "tradingsymbol": "SHORT-CE",
+                "quantity": -1,
+                "buy_value": 0,
+                "sell_value": 100,
+                "last_price": 80,
+                "strategy_id": "strategy-1",
+            },
+            2: {
+                "tradingsymbol": "LONG-CE",
+                "quantity": 1,
+                "buy_value": 50,
+                "sell_value": 0,
+                "last_price": 40,
+                "strategy_id": "strategy-1",
+            },
+        }
+        self.monitor.strategies = {
+            "strategy-1": {
+                "underlying": "NIFTY",
+                "tokens": {1, 2},
+                "lots": 1,
+            }
+        }
+        self.monitor.subscribed_tokens = {1, 2}
+        self.monitor.exits_in_progress = set()
+        self.monitor._write_snapshot = lambda: None
+        self.risk.open_positions = 1
+        self.risk.per_underlying_lots = {"NIFTY": 1}
+
+    def test_metrics_are_aggregated_across_all_legs(self):
+        unrealised, pnl_pct = self.monitor._strategy_metrics("strategy-1")
+
+        self.assertEqual(unrealised, 10)
+        self.assertEqual(pnl_pct, 20)
+
+    def test_websocket_connect_resubscribes_tracked_paper_positions(self):
+        self.monitor.refresh_positions = lambda: None
+        self.monitor.subscribed_tokens.clear()
+
+        self.monitor._on_connect(None, None)
+
+        self.assertEqual(set(self.monitor.kws.subscribed), {1, 2})
+        self.assertEqual(self.monitor.subscribed_tokens, {1, 2})
+        self.assertEqual(len(self.monitor.kws.modes), 1)
+        self.assertEqual(self.monitor.kws.modes[0][0], "ltp")
+        self.assertEqual(set(self.monitor.kws.modes[0][1]), {1, 2})
+
+    def test_monitor_start_replaces_stale_snapshot_before_connecting(self):
+        self.monitor.kws.connect = Mock()
+        self.monitor._schedule_safety_check = Mock()
+        self.monitor._write_snapshot = Mock()
+
+        self.monitor.start()
+
+        self.monitor._write_snapshot.assert_called_once_with()
+        self.monitor.kws.connect.assert_called_once_with(threaded=True)
+
+    def test_failed_leg_stays_monitored_and_retries(self):
+        submitted = []
+
+        def first_attempt(_kite, leg, tag):
+            submitted.append(leg["symbol"])
+            if leg["symbol"] == "LONG-CE":
+                return {"status": "error", "error": "rejected"}
+            return {"status": "paper"}
+
+        with (
+            patch("ws_monitor.place_order_leg", side_effect=first_attempt),
+            patch("ws_monitor.log_trade"),
+            patch("ws_monitor.send_alert"),
+        ):
+            self.monitor._square_off_strategy("strategy-1")
+
+        self.assertEqual(submitted, ["SHORT-CE", "LONG-CE"])
+        self.assertNotIn(1, self.monitor.positions)
+        self.assertIn(2, self.monitor.positions)
+        self.assertEqual(self.risk.open_positions, 1)
+        self.assertEqual(self.risk.per_underlying_lots["NIFTY"], 1)
+
+        self.monitor.strategies["strategy-1"]["next_retry_at"] = time.time() + 60
+        with (
+            patch("ws_monitor.place_order_leg") as place,
+            patch("ws_monitor.risk_settings.get", return_value=1),
+        ):
+            self.monitor._check_tick({"instrument_token": 2, "last_price": 100})
+        place.assert_not_called()
+
+        self.monitor.strategies["strategy-1"]["next_retry_at"] = 0
+        with (
+            patch("ws_monitor.place_order_leg", return_value={"status": "paper"}),
+            patch("ws_monitor.log_trade"),
+            patch("ws_monitor.send_alert"),
+            patch("ws_monitor.risk_settings.get", return_value=50),
+        ):
+            self.monitor._check_tick({"instrument_token": 2, "last_price": 40})
+
+        self.assertNotIn("strategy-1", self.monitor.strategies)
+        self.assertEqual(self.risk.open_positions, 0)
+        self.assertNotIn("NIFTY", self.risk.per_underlying_lots)
+
+    def test_intraday_square_off_closes_every_strategy_short_leg_first(self):
+        submitted = []
+
+        def close_leg(_kite, leg, tag=None):
+            submitted.append(leg["symbol"])
+            return {"status": "paper"}
+
+        with (
+            patch("ws_monitor.place_order_leg", side_effect=close_leg),
+            patch("ws_monitor.log_trade"),
+            patch("ws_monitor.send_alert"),
+        ):
+            remaining = self.monitor.square_off_all()
+
+        self.assertEqual(submitted, ["SHORT-CE", "LONG-CE"])
+        self.assertEqual(remaining, 0)
+        self.assertEqual(self.monitor.open_strategy_count(), 0)
+        self.assertEqual(self.risk.open_positions, 0)
+
+    def test_multi_leg_strategy_counts_as_one_lot(self):
+        risk = RiskManager(starting_capital=100_000)
+        legs = [
+            {"symbol": f"LEG-{number}", "side": "BUY", "qty": 65}
+            for number in range(4)
+        ]
+
+        risk.register_fill("NIFTY", legs, lot_size=65)
+
+        self.assertEqual(risk.open_positions, 1)
+        self.assertEqual(risk.per_underlying_lots["NIFTY"], 1)
+        self.assertTrue(risk.validate_order_legs(legs, 65, "NIFTY"))
+        risk.register_close("NIFTY", 1)
+        self.assertEqual(risk.open_positions, 0)
+        self.assertNotIn("NIFTY", risk.per_underlying_lots)
+
+    def test_pretrade_checks_use_runtime_risk_settings(self):
+        values = {
+            "MAX_DAILY_LOSS_RUPEES": 100,
+            "MAX_DRAWDOWN_PCT": 50,
+            "MAX_OPEN_POSITIONS": 5,
+            "MAX_LOTS_PER_TRADE": 1,
+            "MAX_LOTS_PER_UNDERLYING": 2,
+            "MAX_BID_ASK_SPREAD_PCT": 5,
+            "VIX_SPIKE_HALT_PCT": 10,
+        }
+        dynamic_risk = RiskManager(starting_capital=100_000)
+
+        with (
+            patch.object(
+                risk_manager.risk_settings,
+                "get",
+                side_effect=lambda key: values[key],
+            ),
+            patch.object(dynamic_risk, "kill_switch_active", return_value=False),
+            patch.object(dynamic_risk, "past_entry_cutoff", return_value=False),
+            patch.object(risk_manager, "send_alert"),
+        ):
+            dynamic_risk.daily_pnl = -101
+            self.assertFalse(dynamic_risk.can_trade())
+
+            values["MAX_DAILY_LOSS_RUPEES"] = 200
+            self.assertTrue(dynamic_risk.can_trade())
+
+            two_lot_leg = [{"symbol": "TEST", "side": "BUY", "qty": 130}]
+            self.assertFalse(dynamic_risk.validate_order_legs(
+                two_lot_leg, lot_size=65, underlying="NIFTY",
+            ))
+            values["MAX_LOTS_PER_TRADE"] = 2
+            self.assertTrue(dynamic_risk.validate_order_legs(
+                two_lot_leg, lot_size=65, underlying="NIFTY",
+            ))
+
+            self.assertTrue(dynamic_risk.vix_spike_halt(111, 100))
+            values["VIX_SPIKE_HALT_PCT"] = 20
+            self.assertFalse(dynamic_risk.vix_spike_halt(111, 100))
+
+            class Kite:
+                def quote(self, symbols):
+                    return {
+                        symbols[0]: {
+                            "depth": {
+                                "buy": [{"price": 94}],
+                                "sell": [{"price": 100}],
+                            }
+                        }
+                    }
+
+            self.assertFalse(dynamic_risk.check_liquidity(Kite(), "TEST"))
+            values["MAX_BID_ASK_SPREAD_PCT"] = 6
+            self.assertTrue(dynamic_risk.check_liquidity(Kite(), "TEST"))
+
+    def test_partial_exit_retries_only_remaining_quantity(self):
+        self.monitor.positions[1].update({
+            "quantity": -10,
+            "sell_value": 1000,
+            "last_price": 90,
+        })
+        submitted = []
+
+        def partial_exit(_kite, leg, tag=None):
+            submitted.append(dict(leg))
+            if leg["symbol"] == "SHORT-CE":
+                return {
+                    "status": "partial",
+                    "filled_quantity": 4,
+                    "average_price": 90,
+                    "error": "cancelled",
+                }
+            return {"status": "error", "error": "rejected"}
+
+        with (
+            patch("ws_monitor.place_order_leg", side_effect=partial_exit),
+            patch("ws_monitor.log_trade"),
+            patch("ws_monitor.send_alert"),
+        ):
+            self.monitor._square_off_strategy("strategy-1")
+
+        self.assertEqual(submitted[0]["qty"], 10)
+        self.assertEqual(self.monitor.positions[1]["quantity"], -6)
+        self.assertEqual(self.monitor.positions[1]["sell_value"], 600)
+        self.assertEqual(self.risk.daily_pnl, 40)
+
+        self.monitor.strategies["strategy-1"]["next_retry_at"] = 0
+        retried = []
+
+        def complete_exit(_kite, leg, tag=None):
+            retried.append(dict(leg))
+            return {"status": "paper"}
+
+        with (
+            patch("ws_monitor.place_order_leg", side_effect=complete_exit),
+            patch("ws_monitor.log_trade"),
+            patch("ws_monitor.send_alert"),
+            patch("ws_monitor.risk_settings.get", return_value=50),
+        ):
+            self.monitor._check_tick({"instrument_token": 1, "last_price": 90})
+
+        self.assertEqual(retried[0]["qty"], 6)
+
+    def test_broker_closed_leg_forces_remaining_strategy_exit(self):
+        broker_positions = [
+            {
+                "instrument_token": 1,
+                "tradingsymbol": "SHORT-CE",
+                "quantity": 0,
+                "buy_value": 100,
+                "sell_value": 100,
+                "last_price": 100,
+            },
+            {
+                "instrument_token": 2,
+                "tradingsymbol": "LONG-CE",
+                "quantity": 1,
+                "buy_value": 50,
+                "sell_value": 0,
+                "last_price": 40,
+            },
+        ]
+
+        with (
+            patch("ws_monitor.config.MODE", "live"),
+            patch("ws_monitor.get_live_positions", return_value=broker_positions),
+            patch("ws_monitor.send_alert"),
+        ):
+            self.monitor.refresh_positions()
+
+        strategy = self.monitor.strategies["strategy-1"]
+        self.assertEqual(strategy["tokens"], {2})
+        self.assertTrue(strategy["exit_pending"])
+        self.assertEqual(strategy["next_retry_at"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,269 @@
+# Nifty/BankNifty regime-based options bot (skeleton)
+
+A starting scaffold, not a finished trading system. It runs end-to-end in
+**paper mode** out of the box; every strategy function currently returns no
+trades until you fill in real strike-selection logic.
+
+## What's here
+
+- `config.py` - all settings: mode, risk limits, regime thresholds
+- `auth.py` - Kite Connect daily login (manual token paste - safest option)
+- `data_feed.py` - India VIX, historical candles, live lot-size/option-chain lookups
+- `regime_classifier.py` - rule-based bullish/bearish/neutral/volatile classifier
+- `strategies.py` - one function per regime, currently structural placeholders
+- `risk_manager.py` - pre-trade checks: kill switch, daily loss limit, max
+  drawdown, per-underlying exposure caps, margin check, liquidity filter,
+  VIX-spike and time-of-day entry halts
+- `position_monitor.py` - broker-position retrieval for the periodic REST
+  safety net in `ws_monitor.py`
+- `ws_monitor.py` - real-time position monitoring via Kite's WebSocket
+  ticker (`KiteTicker`). Reacts to stop-loss/take-profit on every live
+  tick instead of polling - see "Position monitoring" below.
+- `order_execution.py` - places orders (or logs them, in paper mode); if one
+  leg of a multi-leg strategy fails after another already filled, automatically
+  unwinds the confirmed fill rather than leaving a naked position
+- `alerts.py` - sends risk events to Telegram so you're not relying on
+  watching a console (optional - degrades to console/log only if unset)
+- `trade_ledger.py` - writes every order attempt to a structured `trades.csv`
+- `summary.py` - sends an end-of-day digest to Telegram
+- `tradingbot.service` / `.env.example` - systemd deployment files (see below)
+- `backtest.py` / `pricing.py` - regime classifier backtest and Black-Scholes-based strategy P&L estimation (see "Backtesting" below - important caveats)
+- `dashboard.py` / `templates/dashboard.html` - local web dashboard (see "Dashboard" below)
+- `main.py` - the loop that ties it all together
+
+## Setup
+
+```bash
+pip install -r requirements.txt
+export KITE_API_KEY=your_key
+export KITE_API_SECRET=your_secret
+export BOT_MODE=paper   # keep this until you've backtested + paper traded
+
+# Optional but recommended - risk alerts sent to Telegram instead of only
+# console/log output. Create a bot via @BotFather to get a token, message it
+# once, then get your chat_id from https://api.telegram.org/bot<token>/getUpdates
+export TELEGRAM_BOT_TOKEN=your_bot_token
+export TELEGRAM_CHAT_ID=your_chat_id
+
+python main.py
+```
+
+Before going live, review every value in the "Risk limits" and "Position-level
+exits" sections of `config.py` against your actual capital - the defaults
+(₹1L starting capital, ₹5k daily loss cap, 50% stop-loss/take-profit) are
+placeholders, not recommendations.
+
+This bot follows an explicit intraday policy: new entries stop at 14:45 IST,
+all bot-managed strategies begin square-off at 15:15 IST, and failed or
+partial exits are retried with broker reconciliation. If anything remains
+open at 15:25 IST, the bot sends a critical alert. It does not intentionally
+carry positions overnight.
+
+Directional entries use two-stage confirmation. The broad bullish/bearish
+bias is calculated from completed daily candles only; today's forming daily
+candle is excluded. An entry then requires the latest two completed
+15-minute candles to agree through close/EMA20/EMA50 alignment and RSI
+(above 55 for bullish, below 45 for bearish). Conflicting or unconfirmed
+signals are skipped. A neutral daily regime may open an iron condor only when
+both latest completed 15-minute candles have ADX below 20 and RSI between
+45 and 55. Volatile daily regimes do not open trades.
+
+You'll need a Kite Connect (paid, ~500/month) subscription for live/historical
+market data - the free Personal API only covers order placement.
+
+## Deployment
+
+Run this on a small VPS in an Indian region (DigitalOcean Bangalore, or AWS
+ap-south-1/Mumbai), not a home PC - Kite Connect's mandatory IP whitelist
+needs a fixed IP, which most home internet connections don't have.
+
+1. Provision the smallest Ubuntu box available, note its static IP.
+2. Whitelist that IP in your Kite Connect developer dashboard.
+3. Copy the project over, `pip install -r requirements.txt` inside a venv.
+4. Copy `.env.example` to `.env`, fill in real values, `chmod 600 .env`.
+5. Copy `tradingbot.service` to `/etc/systemd/system/`, edit the `User` and
+   path fields, then `systemctl daemon-reload && systemctl enable --now tradingbot`.
+6. Restrict SSH to key-based auth only - this box holds your API credentials.
+
+Running it under systemd (rather than a raw `python main.py` in an SSH
+session) means it survives disconnects, restarts automatically if it
+crashes, and its output is captured centrally instead of vanishing when the
+terminal closes.
+
+## Viewing logs
+
+There are three different things you might want to see, in increasing order
+of convenience:
+
+- **`journalctl -u tradingbot -f`** - live-follow everything the bot prints,
+  same idea as `tail -f`. Needs an SSH session.
+- **`trades.csv`** (via `trade_ledger.py`) - a clean, structured row per
+  order attempt: timestamp, underlying, regime, symbol, status. Open it
+  directly on the server, or `scp` it down to view in Excel/Sheets.
+- **Telegram** - risk events arrive immediately (via `alerts.py`), and an
+  end-of-day summary (via `summary.py`) lands automatically after market
+  close, so routine days don't require checking anything at all.
+
+For what actually executed on the exchange, always cross-check against
+**Zerodha's own records** - the Orders/Positions tabs in Kite, or the full
+Tradebook under Console (console.zerodha.com) > Reports. That's the broker's
+ground truth; `trades.csv` is the bot's own record and additionally shows
+paper trades and failed/unwound attempts that never reached the exchange.
+
+## Backtesting
+
+**Read this before trusting any numbers `backtest.py` produces.** Kite
+Connect does not provide historical price data for expired option
+contracts - confirmed directly by Zerodha's own team on their developer
+forum. That means there's no way to backtest these strategies against real
+historical option prices through this API; Zerodha's own suggestion is to
+use a paid, exchange-registered data vendor instead.
+
+Given that, `backtest.py` does two things with two different confidence
+levels:
+
+1. **Backtests the regime classifier for real**, using actual historical
+   Nifty/Bank Nifty and India VIX data. No data gap here.
+2. **Estimates strategy P&L** using Black-Scholes (`pricing.py`), fed by
+   historical spot price and India VIX as a volatility proxy, instead of
+   real option premiums. Treat this as a sanity check on the strategy logic
+   and regime alignment - not a return estimate. It doesn't model
+   volatility skew, doesn't model the live bot's intraday stop-loss/
+   take-profit exits (positions are held to a fixed horizon), and ignores
+   transaction costs. Full list of simplifications is in the module
+   docstring.
+
+It deliberately reuses the real strike-selection functions from
+`strategies.py` rather than reimplementing that logic, so it's testing
+exactly what the live bot would do.
+
+Run it with:
+
+```bash
+python backtest.py
+```
+
+## Dashboard
+
+A local web dashboard at `http://localhost:5000` shows open positions
+(live P&L), the live option chain, recent trades, and a live log tail.
+Built on FastAPI + uvicorn.
+
+```bash
+python main.py
+```
+
+`main.py` is the single entry point: it validates or prompts for the daily
+Kite token, starts the trading worker, and serves the dashboard. The server
+stays available outside market hours; the trading worker waits for the next
+market session. Market scheduling always uses `Asia/Kolkata`, independent of
+the VPS operating-system timezone. It reads the same files the bot writes:
+
+- `trades.csv` - recent trades table
+- `trades.log` - live log tail
+- `positions_snapshot.json` - open positions with live P&L (written by
+  `ws_monitor.py` on every tick, throttled to once/second)
+- `bot_status.json` - mode, VIX, current regime per underlying, daily P&L
+  (written by `main.py` once per loop cycle)
+
+If none of these files exist yet (bot never run), the dashboard still
+starts - panels just show empty states instead of crashing.
+
+The option-chain panel uses the same authenticated Kite session established
+by `main.py`. If `access_token.txt` is missing or expired, the terminal shows
+one login URL and asks for one `request_token` before the server starts.
+
+## Checking profit and loss
+
+- **`trades.csv`** now has `price` and `pnl` columns. Entries are usually
+  blank on `price`/`pnl` (a fill's exact price isn't always known
+  synchronously, and P&L doesn't exist until a position closes) - exit rows
+  (`risk-exit-ws`, `risk-exit`) show the real exit price and the realized
+  P&L that triggered the exit.
+- **Telegram's daily summary** (`summary.py`) reports `risk_manager.daily_pnl`
+  - the running total of realized P&L for the day, updated every time a
+  position closes via stop-loss or take-profit.
+- **Currently open positions' unrealized P&L** isn't surfaced anywhere on
+  demand yet - it's computed internally on every tick to decide whether to
+  exit, but only persisted at the moment of exit. Real positions can always
+  be checked directly in the Kite app in the meantime; paper positions have
+  no such view outside the bot's own memory. Worth adding a periodic
+  snapshot if you want to check on an open paper position mid-day.
+
+Historical note: `daily_pnl` was silently stuck at 0 for a while before this
+was fixed - the P&L was being calculated correctly to decide exits, but
+never fed back into `risk_manager`, which also meant the daily-loss-limit
+safety check could never actually trigger. Fixed by passing the computed
+P&L into `risk_manager.update_pnl()` at the moment of exit, in both
+`ws_monitor.py` (WebSocket path) and `position_monitor.py` (REST fallback).
+
+## Before this touches real money
+
+1. **Backtest** every strategy across multiple full market cycles (trending,
+   ranging, and volatile years) - not just recent months.
+2. **Paper trade** for several weeks and watch how often the regime
+   classifier disagrees with what you'd have called by eye.
+3. Fill in the `TODO`s in `strategies.py` and `main.py` (strike selection,
+   option chain fetching, VIX percentile calculation, expiry selection).
+4. Add a way to trigger the kill switch remotely (e.g. a Telegram bot that
+   creates the `KILL_SWITCH` file on command) so you can stop the bot without
+   SSH access if something looks wrong.
+
+## Regulatory notes (current as of 2026 - verify on Zerodha/NSE's sites, this evolves)
+
+- **Static IP whitelisting is mandatory** for all API order placement,
+  regardless of trade frequency. Set this in your Kite Connect developer
+  dashboard, matching your VPS's IP.
+- **10 orders/second (per exchange) rate limit** - stay under this and you do
+  not need to register your strategy with the exchange. This covers
+  effectively all retail-paced strategies.
+- Orders should carry a `tag` (see `order_execution.py`) - exchanges are
+  moving toward requiring traceable algo IDs on every order.
+- Lot sizes get revised periodically (Nifty and Bank Nifty both changed in
+  Jan 2026) - `data_feed.get_lot_size()` always pulls the live value rather
+  than trusting `config.py`.
+- Bank Nifty currently has **no weekly options** - monthly expiry only.
+
+## Position monitoring
+
+Stop-loss/take-profit exits are handled by `ws_monitor.py` via Kite's
+WebSocket ticker (`KiteTicker`), not REST polling:
+
+- On connect, and right after this bot opens or closes a **live** position,
+  it pulls your current positions via REST once, then subscribes to live
+  ticks for exactly those instrument tokens.
+- Every incoming tick recomputes aggregate P&L across the complete strategy.
+  A threshold closes all legs, short legs first, instead of independently
+  closing a hedge and potentially leaving naked risk.
+- Every `POSITION_SYNC_INTERVAL_SECONDS` (default 30s), `ws_monitor.py`
+  refreshes positions through REST and evaluates the same grouped P&L as a
+  **live-mode** fallback. A WebSocket outage therefore gives slower
+  protection instead of none.
+
+**Paper mode gets the same real-time protection, with one real gap.** A
+paper "fill" never reaches Zerodha, so there's nothing to poll via REST -
+`register_strategy_fill()` registers the simulated strategy directly into
+the same grouped cache and tick handler live positions use, priced at a genuine
+live quote at the moment of the paper fill (only order routing is
+simulated, not the price). This means paper mode gets true tick-by-tick
+stop-loss/take-profit checking against real live prices, not just simulated
+entries. The gap: since there's no broker-side state for a paper position,
+there's no REST fallback if the WebSocket drops - protection pauses until it
+reconnects, with a Telegram alert either way. That's an accepted trade-off
+for a mode with no real money on the line; it's why live mode keeps the REST
+safety net and paper mode doesn't.
+
+## Honest limitations of this design
+
+Regime misclassification - not bad strategy logic - is the most common way
+these systems lose money: the classifier calls "bullish" right before a
+reversal, or "neutral" right before a breakout, and fires the wrong options
+structure. Treat the thresholds in `config.py` as a first draft, and expect
+to spend more time on the classifier and its backtest than on the strategies
+themselves.
+
+The WebSocket monitor's own reconnect logic can only do so much - if the
+server loses its network connection entirely (not just the Kite socket),
+both the fast path and the REST fallback are down simultaneously. There's
+no substitute for occasionally checking the Telegram alerts or the server
+itself, even on a system built for "no human intervention."

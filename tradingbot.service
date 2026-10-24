@@ -1,0 +1,33 @@
+[Unit]
+Description=Nifty/BankNifty options trading bot
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+# Change youruser to your actual VPS username, and adjust paths to match
+# where you copied the project.
+User=youruser
+WorkingDirectory=/home/youruser/nifty_algo_bot
+EnvironmentFile=/home/youruser/nifty_algo_bot/.env
+ExecStart=/home/youruser/nifty_algo_bot/venv/bin/python main.py
+# main.py is a long-running dashboard + trading scheduler. Keep it available
+# after any unexpected process exit; an explicit systemctl stop is not restarted.
+Restart=always
+RestartSec=30
+StandardOutput=journal
+StandardError=journal
+
+[Install]
+WantedBy=multi-user.target
+
+# --- Setup ---
+# 1. Copy this file to /etc/systemd/system/tradingbot.service (edit User/paths first)
+# 2. sudo systemctl daemon-reload
+# 3. sudo systemctl enable tradingbot   (starts automatically on reboot)
+# 4. sudo systemctl start tradingbot
+#
+# --- Checking on it ---
+# sudo systemctl status tradingbot      -> is it running right now
+# journalctl -u tradingbot -f           -> live-follow everything it prints (like tail -f)
+# journalctl -u tradingbot --since today -> everything it's logged today

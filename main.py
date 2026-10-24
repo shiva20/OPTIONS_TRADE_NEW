@@ -1,0 +1,344 @@
+"""
+Main loop. Run during market hours (9:15-15:30 IST) on a server with a
+static, whitelisted IP (see README - this is mandatory under current SEBI/
+NSE rules regardless of how few orders you place).
+"""
+import time
+import datetime
+import json
+import logging
+import threading
+
+import config
+from auth import get_kite_session
+from data_feed import (
+    get_india_vix, get_historical, get_lot_size, get_nearest_expiry,
+    get_option_chain, get_vix_percentile, get_instrument_token,
+)
+from regime_classifier import (
+    completed_daily_regime_details,
+    classify_15minute_confirmation,
+    resolve_entry_regime,
+)
+from strategies import STRATEGY_MAP
+from risk_manager import RiskManager
+from order_execution import execute_legs
+from ws_monitor import PositionMonitor, write_empty_positions_snapshot
+from alerts import send_alert
+from summary import send_daily_summary
+
+STATUS_SNAPSHOT_FILE = "bot_status.json"
+
+
+def market_now():
+    return datetime.datetime.now(config.MARKET_TIMEZONE)
+
+
+def market_is_open(now=None):
+    """Return market-session state in Asia/Kolkata regardless of VPS clock."""
+    now = now or market_now()
+    if now.tzinfo is None:
+        raise ValueError("market_is_open() requires a timezone-aware datetime")
+    market_now_value = now.astimezone(config.MARKET_TIMEZONE)
+    if market_now_value.weekday() >= 5:
+        return False
+    market_time = market_now_value.time()
+    return datetime.time(9, 15) <= market_time <= datetime.time(15, 30)
+
+
+def _write_status_snapshot(
+    risk, opening_vix, current_vix, regimes, phase="trading"
+):
+    """Dumps the bot's current high-level state to a small JSON file, so the
+    dashboard can show what the trading worker is doing without sharing its
+    mutable objects. Best-effort - a failed write here should never interrupt
+    the actual trading loop."""
+    try:
+        with open(STATUS_SNAPSHOT_FILE, "w") as f:
+            json.dump({
+                "mode": config.MODE,
+                "opening_vix": opening_vix,
+                "current_vix": current_vix,
+                "regimes": regimes,
+                "daily_pnl": risk.daily_pnl,
+                "open_positions": risk.open_positions,
+                "phase": phase,
+                "updated_at": market_now().isoformat(timespec="seconds"),
+            }, f)
+    except Exception:
+        pass  # dashboard visibility is a nice-to-have, not worth crashing the bot over
+
+
+def run_trading_day(kite, kite_monitor):
+    """Run one market session using already-authenticated Kite clients."""
+    risk = RiskManager()
+    opening_vix = get_india_vix(kite)
+    index_symbols = {
+        "NIFTY": "NIFTY 50",
+        "BANKNIFTY": "NIFTY BANK",
+    }
+    index_tokens = {
+        underlying: get_instrument_token(kite, "NSE", symbol)
+        for underlying, symbol in index_symbols.items()
+    }
+
+    send_alert(f"Bot starting in {config.MODE.upper()} mode. Opening India VIX: {opening_vix}")
+
+    position_monitor = PositionMonitor(
+        config.KITE_API_KEY, kite_monitor.access_token, kite_monitor, risk
+    )
+    position_monitor.start()
+    square_off_started = False
+    exit_deadline_alerted = False
+
+    while market_is_open():
+        now = market_now()
+        current_vix = get_india_vix(kite)
+
+        if now.time() >= config.INTRADAY_SQUARE_OFF_AT:
+            if not square_off_started:
+                square_off_started = True
+                send_alert(
+                    "Intraday square-off started. No new entries will be "
+                    "placed; all open strategies are being closed."
+                )
+
+            remaining = position_monitor.square_off_all()
+            _write_status_snapshot(
+                risk, opening_vix, current_vix, regimes={},
+                phase="square-off" if remaining else "flat",
+            )
+
+            if (
+                remaining
+                and now.time() >= config.INTRADAY_EXIT_DEADLINE
+                and not exit_deadline_alerted
+            ):
+                exit_deadline_alerted = True
+                send_alert(
+                    f"CRITICAL: {remaining} strategy/strategies remain open "
+                    f"after {config.INTRADAY_EXIT_DEADLINE.strftime('%H:%M')} IST. "
+                    "Check Kite immediately."
+                )
+            time.sleep(30)
+            continue
+
+        if not risk.can_trade(current_vix, opening_vix):
+            _write_status_snapshot(risk, opening_vix, current_vix, regimes={})
+            time.sleep(60)
+            continue
+
+        vix_percentile = get_vix_percentile(kite)
+
+        regimes = {}
+        for underlying, meta in config.UNDERLYINGS.items():
+            # The previous underlying may have consumed the remaining risk
+            # capacity during this same loop cycle.
+            if not risk.can_trade(current_vix, opening_vix):
+                break
+
+            lot_size = get_lot_size(kite, underlying)
+            daily_candles = get_historical(
+                kite, instrument_token=index_tokens[underlying]
+            )
+            daily_details = completed_daily_regime_details(
+                daily_candles, vix_percentile, now=now
+            )
+            regime = daily_details["regime"]
+            if regime is None:
+                daily_signal = (
+                    f"{underlying}: daily signal unavailable; "
+                    f"{daily_details['reason']}."
+                )
+            else:
+                daily_signal = (
+                    f"{underlying}: daily signal candle={daily_details['candle_date']}, "
+                    f"close={daily_details['close']:.2f}, "
+                    f"MA20={daily_details['ma20']:.2f}, "
+                    f"MA50={daily_details['ma50']:.2f}, "
+                    f"ADX={daily_details['adx']:.2f} "
+                    f"(threshold={config.ADX_TREND_THRESHOLD}), "
+                    f"VIX percentile={daily_details['vix_percentile']:.1f}; "
+                    f"regime={regime} because {daily_details['reason']}."
+                )
+            logging.info(daily_signal)
+            print(daily_signal)
+
+            if regime == "volatile" or regime is None:
+                label = regime or "insufficient daily data"
+                regimes[underlying] = f"{label} (skipped)"
+                message = (
+                    f"{underlying}: daily regime={label}; entry skipped."
+                )
+                logging.info(message)
+                print(message)
+                continue
+
+            intraday_candles = get_historical(
+                kite,
+                instrument_token=index_tokens[underlying],
+                interval="15minute",
+                days=10,
+            )
+            confirmation = classify_15minute_confirmation(
+                intraday_candles, now=now
+            )
+            entry_regime = resolve_entry_regime(regime, confirmation)
+            if entry_regime is None:
+                intraday_label = confirmation or "unconfirmed"
+                regimes[underlying] = (
+                    f"{regime} (15m {intraday_label}; skipped)"
+                )
+                message = (
+                    f"{underlying}: regime calculation daily={regime}, "
+                    f"15m={intraday_label}; signals do not agree, entry skipped."
+                )
+                logging.info(message)
+                print(message)
+                continue
+
+            if entry_regime == "neutral" and regime != "neutral":
+                message = (
+                    f"{underlying}: daily={regime}, 15m={confirmation} "
+                    "directional conflict; using neutral strategy."
+                )
+            else:
+                message = (
+                    f"{underlying}: regime calculation daily={regime}, "
+                    f"15m={confirmation} confirmed; "
+                    f"strategy={entry_regime}, lot size={lot_size}."
+                )
+            logging.info(message)
+            print(message)
+            regimes[underlying] = (
+                f"{entry_regime} (daily {regime}, 15m {confirmation} conflict)"
+                if entry_regime == "neutral" and regime != "neutral"
+                else f"{entry_regime} (15m confirmed)"
+            )
+
+            expiry = get_nearest_expiry(kite, underlying)
+            option_chain = get_option_chain(kite, underlying, expiry)
+            legs = STRATEGY_MAP[entry_regime](
+                kite, underlying, option_chain, lot_size
+            )
+            token_by_symbol = {
+                inst["tradingsymbol"]: inst["instrument_token"]
+                for inst in option_chain
+            }
+            for leg in legs:
+                leg["instrument_token"] = token_by_symbol[leg["symbol"]]
+
+            if not risk.validate_order_legs(legs, lot_size, underlying):
+                continue
+            if position_monitor.has_token_overlap(legs):
+                send_alert(
+                    f"{underlying}: proposed strategy overlaps an already-open "
+                    "contract and was skipped to keep strategy P&L separable."
+                )
+                continue
+
+            if config.MODE == "live":
+                if not all(risk.check_liquidity(kite, leg["symbol"]) for leg in legs):
+                    print(f"{underlying}: rejected - one or more legs failed the liquidity check.")
+                    continue
+                if not risk.check_margin(kite, legs):
+                    send_alert(f"{underlying}: insufficient margin for proposed trade - skipped.")
+                    continue
+
+            results = execute_legs(kite, legs, underlying, entry_regime)
+            if results and all(r["status"] in ("live", "paper") for r in results):
+                registered = position_monitor.register_strategy_fill(
+                    underlying, legs, results, lot_size
+                )
+                if not registered:
+                    send_alert(
+                        f"CRITICAL: {underlying} filled strategy could not be "
+                        "registered for monitoring. Check Kite immediately."
+                    )
+
+        _write_status_snapshot(risk, opening_vix, current_vix, regimes)
+        seconds_to_square_off = (
+            datetime.datetime.combine(now.date(), config.INTRADAY_SQUARE_OFF_AT,
+                                      tzinfo=config.MARKET_TIMEZONE)
+            - market_now()
+        ).total_seconds()
+        time.sleep(max(1, min(300, seconds_to_square_off)))
+
+    remaining = position_monitor.square_off_all()
+    if remaining:
+        send_alert(
+            f"CRITICAL: market session ended with {remaining} strategy/strategies "
+            "still open. Check Kite immediately."
+        )
+    position_monitor.stop()
+
+    send_daily_summary(risk)
+    send_alert("Market closed. Trading worker finished; dashboard remains online.")
+
+
+def _trading_service(initial_kite, initial_kite_monitor):
+    """Keep the trading worker available for each market day while the
+    dashboard server remains alive."""
+    kite = initial_kite
+    kite_monitor = initial_kite_monitor
+    last_run_date = None
+
+    while True:
+        today = market_now().date()
+        if market_is_open() and last_run_date != today:
+            if kite is None or kite_monitor is None:
+                try:
+                    kite = get_kite_session()
+                    kite_monitor = get_kite_session()
+                    import dashboard
+                    dashboard.set_kite_session(kite)
+                except Exception as e:
+                    logging.exception("Kite login failed")
+                    send_alert(f"Kite login failed: {e}. Retrying in 60 seconds.")
+                    time.sleep(60)
+                    continue
+            try:
+                run_trading_day(kite, kite_monitor)
+                last_run_date = today
+                # Kite access tokens expire daily. Force validation/login
+                # before the next market session rather than reusing them.
+                kite = None
+                kite_monitor = None
+            except Exception as e:
+                logging.exception("Trading worker failed")
+                # Restarting with empty in-memory risk state could duplicate
+                # positions. Keep the dashboard alive, but halt entries for
+                # the rest of this session and require operator inspection.
+                last_run_date = today
+                send_alert(
+                    f"Trading worker failed: {e}. Trading is halted for today; "
+                    "the dashboard remains online. Check Kite and the logs."
+                )
+        time.sleep(30)
+
+
+def main():
+    # Login happens before either service starts, so an expired token produces
+    # one clear terminal prompt instead of competing prompts from two processes.
+    kite = get_kite_session()
+    kite_monitor = get_kite_session()
+    write_empty_positions_snapshot(reason="server restarted; waiting for trading worker")
+
+    import dashboard
+    dashboard.set_kite_session(kite)
+
+    worker = threading.Thread(
+        target=_trading_service,
+        args=(kite, kite_monitor),
+        name="trading-service",
+        daemon=True,
+    )
+    worker.start()
+
+    import uvicorn
+    print("Dashboard available at http://127.0.0.1:5000")
+    uvicorn.run(dashboard.app, host="127.0.0.1", port=5000)
+
+
+if __name__ == "__main__":
+    main()
