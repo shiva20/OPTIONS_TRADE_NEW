@@ -77,6 +77,9 @@ INTRADAY_EXIT_DEADLINE = datetime.time(15, 25)
 # Starting points only - backtest and tune on your own historical data before
 # trusting these. See regime_classifier.py.
 ADX_TREND_THRESHOLD = 25
+# Debit spreads (bull call / bear put) need a stronger trend than the
+# 25 ADX used to call direction. Below this, keep selling premium.
+ADX_DEBIT_THRESHOLD = 35
 IV_RANK_HIGH = 70  # percentile of India VIX vs its own trailing history
 IV_RANK_LOW = 30
 VIX_PERCENTILE_LOOKBACK_DAYS = 252  # ~1 trading year of history to rank the current VIX level against
@@ -100,6 +103,16 @@ BULL_PUT_WING_WIDTH_PCT = 0.01        # long put ~1% further OTM again
 # --- Bear call spread (bearish regime) strike selection ---
 BEAR_CALL_SHORT_STRIKE_OTM_PCT = 0.02  # ~2% OTM for the short call
 BEAR_CALL_WING_WIDTH_PCT = 0.01        # long call ~1% further OTM again
+
+# --- Bull call spread (strong bullish + VIX not high) ---
+# Buy a near-ATM call and sell a further OTM call. Same spot-distance
+# style as the credit spreads; tune independently once backtested.
+BULL_CALL_LONG_STRIKE_OTM_PCT = 0.0   # buy ATM (or nearest) call
+BULL_CALL_WING_WIDTH_PCT = 0.01       # sell call ~1% further OTM
+
+# --- Bear put spread (strong bearish + VIX not high) ---
+BEAR_PUT_LONG_STRIKE_OTM_PCT = 0.0    # buy ATM (or nearest) put
+BEAR_PUT_WING_WIDTH_PCT = 0.01        # sell put ~1% further OTM
 
 # --- Long straddle (volatile regime) sanity check ---
 # Buying ATM options is a debit, not a credit - there's a real cost to being

@@ -7,12 +7,14 @@ One function per regime. Each returns a list of order legs, e.g.:
 or [] if no valid setup is found for the current option chain (e.g. spreads
 too wide, insufficient premium, no liquid strikes at the target delta).
 
-All four strategy functions are implemented: neutral() (iron condor),
-bullish() (bull put spread), bearish() (bear call spread), and volatile()
-(long straddle). None are backtested yet - see README for what's still
-needed before any of this touches real money. Liquidity and margin checks
-happen centrally in risk_manager.py after a strategy returns legs, so these
-functions only need to decide WHICH strikes, not whether they're tradeable.
+Strategy functions: bullish() (bull put credit), bull_call() (bull call
+debit), bearish() (bear call credit), bear_put() (bear put debit),
+neutral() (iron condor), and volatile() (long straddle). Directional debit
+vs credit is chosen in regime_classifier.select_directional_strategy().
+None are backtested yet - see README for what's still needed before any of
+this touches real money. Liquidity and margin checks happen centrally in
+risk_manager.py after a strategy returns legs, so these functions only
+need to decide WHICH strikes, not whether they're tradeable.
 """
 import config
 from data_feed import get_spot_price
@@ -99,6 +101,70 @@ def bearish(kite, underlying, option_chain, lot_size):
         ]
     except KeyError:
         return []  # one of the two target strikes has no CE listing
+
+
+def bull_call(kite, underlying, option_chain, lot_size):
+    """Bull call spread (debit): buy a near-ATM call, sell a further OTM
+    call. Defined-risk long; profits only if the underlying rises enough
+    to cover the net premium paid.
+    """
+    if not option_chain:
+        return []
+
+    strike_map = _build_strike_map(option_chain)
+    strikes = sorted(strike_map.keys())
+    if len(strikes) < 2:
+        return []
+
+    spot = get_spot_price(kite, underlying)
+    long_call_strike = _nearest_strike(
+        strikes, spot * (1 + config.BULL_CALL_LONG_STRIKE_OTM_PCT)
+    )
+    wing_points = spot * config.BULL_CALL_WING_WIDTH_PCT
+    short_call_strike = _nearest_strike(strikes, long_call_strike + wing_points)
+
+    if short_call_strike <= long_call_strike:
+        return []
+
+    try:
+        return [
+            {"symbol": strike_map[long_call_strike]["CE"], "side": "BUY", "qty": lot_size},
+            {"symbol": strike_map[short_call_strike]["CE"], "side": "SELL", "qty": lot_size},
+        ]
+    except KeyError:
+        return []
+
+
+def bear_put(kite, underlying, option_chain, lot_size):
+    """Bear put spread (debit): buy a near-ATM put, sell a further OTM put.
+    Defined-risk long; profits only if the underlying falls enough to cover
+    the net premium paid. Mirror of bull_call() on the put side.
+    """
+    if not option_chain:
+        return []
+
+    strike_map = _build_strike_map(option_chain)
+    strikes = sorted(strike_map.keys())
+    if len(strikes) < 2:
+        return []
+
+    spot = get_spot_price(kite, underlying)
+    long_put_strike = _nearest_strike(
+        strikes, spot * (1 - config.BEAR_PUT_LONG_STRIKE_OTM_PCT)
+    )
+    wing_points = spot * config.BEAR_PUT_WING_WIDTH_PCT
+    short_put_strike = _nearest_strike(strikes, long_put_strike - wing_points)
+
+    if short_put_strike >= long_put_strike:
+        return []
+
+    try:
+        return [
+            {"symbol": strike_map[long_put_strike]["PE"], "side": "BUY", "qty": lot_size},
+            {"symbol": strike_map[short_put_strike]["PE"], "side": "SELL", "qty": lot_size},
+        ]
+    except KeyError:
+        return []
 
 
 def neutral(kite, underlying, option_chain, lot_size):
@@ -232,8 +298,10 @@ def volatile(kite, underlying, option_chain, lot_size):
 
 
 STRATEGY_MAP = {
-    "bullish": bullish,
-    "bearish": bearish,
+    "bullish": bullish,      # bull put credit
+    "bull_call": bull_call,  # bull call debit
+    "bearish": bearish,      # bear call credit
+    "bear_put": bear_put,    # bear put debit
     "neutral": neutral,
     "volatile": volatile,
 }

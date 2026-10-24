@@ -43,7 +43,7 @@ Known simplifications on top of the Black-Scholes approximation itself:
 import datetime
 import config
 from data_feed import get_instrument_token, get_lot_size
-from regime_classifier import classify_regime
+from regime_classifier import regime_details, select_directional_strategy
 from strategies import STRATEGY_MAP
 from pricing import bs_price
 
@@ -143,11 +143,17 @@ def run_backtest(kite, underlying, lookback_days=None):
             continue
         vix_percentile = (sum(1 for v in vix_history if v <= current_vix) / len(vix_history)) * 100
 
-        regime = classify_regime(window, vix_percentile)
+        details = regime_details(window, vix_percentile)
+        regime = details["regime"]
+        strategy = select_directional_strategy(
+            regime, details["adx"], details["vix_percentile"]
+        )
 
         expiry_label = entry_date.strftime("%y%b").upper()
         chain, symbol_lookup = _build_synthetic_chain(underlying, entry_spot, expiry_label)
-        legs = STRATEGY_MAP[regime](_SyntheticKite(entry_spot), underlying, chain, lot_size)
+        legs = STRATEGY_MAP[strategy](
+            _SyntheticKite(entry_spot), underlying, chain, lot_size
+        )
 
         if legs:
             time_to_expiry_years = HOLDING_PERIOD_TRADING_DAYS / 252
@@ -158,7 +164,7 @@ def run_backtest(kite, underlying, lookback_days=None):
             pnl = None  # strategy declined to trade this period
 
         results.append({
-            "entry_date": entry_date, "regime": regime,
+            "entry_date": entry_date, "regime": regime, "strategy": strategy,
             "entry_spot": entry_spot, "expiry_spot": expiry_spot, "pnl": pnl,
         })
 

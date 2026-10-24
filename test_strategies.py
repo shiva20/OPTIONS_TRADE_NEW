@@ -88,5 +88,61 @@ class VolatilePremiumCheckTests(unittest.TestCase):
         self.assertEqual(config.MAX_STRADDLE_PREMIUM_PCT, 0.03)
 
 
+def spread_chain(spot=25000, step=50, wings=20):
+    chain = []
+    for offset in range(-wings, wings + 1):
+        strike = spot + offset * step
+        chain.append({
+            "strike": strike,
+            "instrument_type": "CE",
+            "tradingsymbol": f"NIFTY{strike}CE",
+        })
+        chain.append({
+            "strike": strike,
+            "instrument_type": "PE",
+            "tradingsymbol": f"NIFTY{strike}PE",
+        })
+    return chain
+
+
+class DebitSpreadTests(unittest.TestCase):
+    def test_bull_call_buys_atm_call_and_sells_higher_call(self):
+        with patch.object(strategies, "get_spot_price", return_value=25000):
+            legs = strategies.bull_call(object(), "NIFTY", spread_chain(), 65)
+
+        self.assertEqual(
+            legs,
+            [
+                {"symbol": "NIFTY25000CE", "side": "BUY", "qty": 65},
+                {"symbol": "NIFTY25250CE", "side": "SELL", "qty": 65},
+            ],
+        )
+
+    def test_bear_put_buys_atm_put_and_sells_lower_put(self):
+        with patch.object(strategies, "get_spot_price", return_value=25000):
+            legs = strategies.bear_put(object(), "NIFTY", spread_chain(), 65)
+
+        self.assertEqual(
+            legs,
+            [
+                {"symbol": "NIFTY25000PE", "side": "BUY", "qty": 65},
+                {"symbol": "NIFTY24750PE", "side": "SELL", "qty": 65},
+            ],
+        )
+
+    def test_debit_spreads_are_in_strategy_map(self):
+        self.assertIs(strategies.STRATEGY_MAP["bull_call"], strategies.bull_call)
+        self.assertIs(strategies.STRATEGY_MAP["bear_put"], strategies.bear_put)
+
+    def test_collapsed_wing_is_rejected(self):
+        tiny = [
+            {"strike": 25000, "instrument_type": "CE", "tradingsymbol": "NIFTY25000CE"},
+            {"strike": 25000, "instrument_type": "PE", "tradingsymbol": "NIFTY25000PE"},
+        ]
+        with patch.object(strategies, "get_spot_price", return_value=25000):
+            self.assertEqual(strategies.bull_call(object(), "NIFTY", tiny, 65), [])
+            self.assertEqual(strategies.bear_put(object(), "NIFTY", tiny, 65), [])
+
+
 if __name__ == "__main__":
     unittest.main()

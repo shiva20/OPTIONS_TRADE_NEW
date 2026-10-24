@@ -228,6 +228,40 @@ class RegimeClassifierTests(unittest.TestCase):
                     regime,
                 )
 
+    def test_strong_bullish_low_vix_selects_bull_call(self):
+        self.assertEqual(
+            regime_classifier.select_directional_strategy("bullish", 35, 40),
+            "bull_call",
+        )
+
+    def test_weak_bullish_keeps_credit_put_spread(self):
+        self.assertEqual(
+            regime_classifier.select_directional_strategy("bullish", 30, 40),
+            "bullish",
+        )
+
+    def test_strong_bullish_high_vix_keeps_credit_put_spread(self):
+        self.assertEqual(
+            regime_classifier.select_directional_strategy("bullish", 40, 70),
+            "bullish",
+        )
+
+    def test_strong_bearish_low_vix_selects_bear_put(self):
+        self.assertEqual(
+            regime_classifier.select_directional_strategy("bearish", 35, 20),
+            "bear_put",
+        )
+
+    def test_neutral_and_volatile_are_unchanged(self):
+        self.assertEqual(
+            regime_classifier.select_directional_strategy("neutral", 40, 20),
+            "neutral",
+        )
+        self.assertEqual(
+            regime_classifier.select_directional_strategy("volatile", 40, 80),
+            "volatile",
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

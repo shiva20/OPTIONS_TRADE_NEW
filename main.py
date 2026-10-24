@@ -19,6 +19,7 @@ from regime_classifier import (
     completed_daily_regime_details,
     classify_15minute_confirmation,
     resolve_entry_regime,
+    select_directional_strategy,
 )
 from strategies import STRATEGY_MAP
 from risk_manager import RiskManager
@@ -197,6 +198,11 @@ def run_trading_day(kite, kite_monitor):
                 print(message)
                 continue
 
+            strategy = select_directional_strategy(
+                entry_regime,
+                daily_details["adx"],
+                daily_details["vix_percentile"],
+            )
             if entry_regime == "neutral" and regime != "neutral":
                 message = (
                     f"{underlying}: daily={regime}, 15m={confirmation} "
@@ -206,19 +212,19 @@ def run_trading_day(kite, kite_monitor):
                 message = (
                     f"{underlying}: regime calculation daily={regime}, "
                     f"15m={confirmation} confirmed; "
-                    f"strategy={entry_regime}, lot size={lot_size}."
+                    f"strategy={strategy}, lot size={lot_size}."
                 )
             logging.info(message)
             print(message)
             regimes[underlying] = (
-                f"{entry_regime} (daily {regime}, 15m {confirmation} conflict)"
+                f"{strategy} (daily {regime}, 15m {confirmation} conflict)"
                 if entry_regime == "neutral" and regime != "neutral"
-                else f"{entry_regime} (15m confirmed)"
+                else f"{strategy} (15m confirmed)"
             )
 
             expiry = get_nearest_expiry(kite, underlying)
             option_chain = get_option_chain(kite, underlying, expiry)
-            legs = STRATEGY_MAP[entry_regime](
+            legs = STRATEGY_MAP[strategy](
                 kite, underlying, option_chain, lot_size
             )
             token_by_symbol = {
@@ -245,7 +251,7 @@ def run_trading_day(kite, kite_monitor):
                     send_alert(f"{underlying}: insufficient margin for proposed trade - skipped.")
                     continue
 
-            results = execute_legs(kite, legs, underlying, entry_regime)
+            results = execute_legs(kite, legs, underlying, strategy)
             if results and all(r["status"] in ("live", "paper") for r in results):
                 registered = position_monitor.register_strategy_fill(
                     underlying, legs, results, lot_size

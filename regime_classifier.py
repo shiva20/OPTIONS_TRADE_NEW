@@ -201,3 +201,26 @@ def resolve_entry_regime(daily_regime, intraday_regime):
     if daily_regime == intraday_regime:
         return daily_regime
     return None
+
+
+def _use_debit_spread(adx, vix_percentile):
+    """Pay for a move only when trend is strong and options are not rich."""
+    return (
+        adx >= config.ADX_DEBIT_THRESHOLD
+        and vix_percentile < config.IV_RANK_HIGH
+    )
+
+
+def select_directional_strategy(regime, adx, vix_percentile):
+    """Map a confirmed regime to a STRATEGY_MAP key.
+
+    Bullish/bearish stay as credit spreads (bull put / bear call) unless
+    ADX is at the debit threshold and VIX is not already high, in which
+    case the bot pays for continuation (bull call / bear put). Neutral
+    and volatile are unchanged.
+    """
+    if regime == "bullish":
+        return "bull_call" if _use_debit_spread(adx, vix_percentile) else "bullish"
+    if regime == "bearish":
+        return "bear_put" if _use_debit_spread(adx, vix_percentile) else "bearish"
+    return regime
