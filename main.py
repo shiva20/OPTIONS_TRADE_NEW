@@ -342,8 +342,10 @@ def main():
     worker.start()
 
     import uvicorn
-    print("Dashboard available at http://127.0.0.1:5000")
-    uvicorn.run(dashboard.app, host="127.0.0.1", port=5000)
+    print(f"Dashboard available at http://127.0.0.1:{config.DASHBOARD_PORT}")
+    uvicorn.run(
+        dashboard.app, host="127.0.0.1", port=config.DASHBOARD_PORT
+    )
 
 
 if __name__ == "__main__":

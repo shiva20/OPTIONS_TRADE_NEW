@@ -1,6 +1,6 @@
 """
 Local dashboard for the trading bot - trades, logs, live positions, and the
-live option chain, viewable at http://localhost:5000 while testing.
+live option chain, viewable at http://localhost:5001 while testing.
 
 Normally started by main.py in the same process as the background trading
 worker. It still reads the files the bot writes (trades.csv, trades.log,
@@ -233,4 +233,4 @@ def api_option_chain(underlying: str):
 if __name__ == "__main__":
     import uvicorn
     _try_connect_kite()
-    uvicorn.run(app, host="127.0.0.1", port=5000)
+    uvicorn.run(app, host="127.0.0.1", port=config.DASHBOARD_PORT)

@@ -145,13 +145,17 @@ python backtest.py
 
 ## Dashboard
 
-A local web dashboard at `http://localhost:5000` shows open positions
+A local web dashboard at `http://localhost:5001` shows open positions
 (live P&L), the live option chain, recent trades, and a live log tail.
 Built on FastAPI + uvicorn.
 
 ```bash
 python main.py
 ```
+
+Port 5001 is used by default to avoid conflicts with macOS services that may
+occupy port 5000. Set `DASHBOARD_PORT` in the environment or `.env` file to
+choose a different available port.
 
 `main.py` is the single entry point: it validates or prompts for the daily
 Kite token, starts the trading worker, and serves the dashboard. The server
@@ -165,6 +169,14 @@ the VPS operating-system timezone. It reads the same files the bot writes:
   `ws_monitor.py` on every tick, throttled to once/second)
 - `bot_status.json` - mode, VIX, current regime per underlying, daily P&L
   (written by `main.py` once per loop cycle)
+
+Strategy entry prices are initialized from one multi-leg quote request
+(confirmed fill prices remain authoritative in live mode). WebSocket price
+batches are applied before strategy-level stops are evaluated, avoiding
+temporary losses caused by evaluating halfway through the same batch.
+This does not synchronize exchange trades across contracts: last-traded
+prices can still be stale, and very small net credits remain sensitive to
+small price changes.
 
 If none of these files exist yet (bot never run), the dashboard still
 starts - panels just show empty states instead of crashing.

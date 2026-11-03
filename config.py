@@ -35,6 +35,10 @@ KITE_ACCESS_TOKEN_FILE = "access_token.txt"  # refreshed daily by auth.py
 # README). Set via environment variable so it's never accidentally hardcoded.
 MODE = os.environ.get("BOT_MODE", "paper")  # "paper" or "live"
 
+# --- Dashboard ---
+# macOS ControlCenter commonly occupies port 5000, so use 5001 by default.
+DASHBOARD_PORT = int(os.environ.get("DASHBOARD_PORT", "5001"))
+
 # --- Instruments ---
 # Lot sizes and expiry structure are revised by NSE periodically - these are
 # current as of early 2026, but ALWAYS verify against kite.instruments("NFO")

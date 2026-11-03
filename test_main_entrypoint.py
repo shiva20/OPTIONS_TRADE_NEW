@@ -91,7 +91,7 @@ class MainEntrypointTests(unittest.TestCase):
         run_server.assert_called_once_with(
             dashboard.app,
             host="127.0.0.1",
-            port=5000,
+            port=main.config.DASHBOARD_PORT,
         )
 
 

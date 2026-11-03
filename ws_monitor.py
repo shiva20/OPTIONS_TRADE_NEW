@@ -139,8 +139,18 @@ class PositionMonitor:
             send_alert("Position-monitor WebSocket gave up reconnecting. Paper-mode stop-loss/take-profit checking is DOWN with no fallback. Check the server.")
 
     def _on_ticks(self, ws, ticks):
-        for tick in ticks:
-            self._check_tick(tick)
+        strategy_ids = set()
+        with self.lock:
+            for tick in ticks:
+                price = tick.get("last_price")
+                pos = self.positions.get(tick.get("instrument_token"))
+                if price is None or pos is None:
+                    continue
+                pos["last_price"] = price
+                if pos.get("strategy_id"):
+                    strategy_ids.add(pos["strategy_id"])
+        for strategy_id in strategy_ids:
+            self._check_strategy(strategy_id)
 
     def _subscribe_tokens(self, tokens):
         tokens = set(tokens)
@@ -160,22 +170,9 @@ class PositionMonitor:
     # --- core logic: the fast path ---
 
     def _check_tick(self, tick):
-        token = tick.get("instrument_token")
-        ltp = tick.get("last_price")
-        if ltp is None:
-            return
+        self._on_ticks(None, [tick])
 
-        with self.lock:
-            pos = self.positions.get(token)
-        if not pos:
-            return  # a tick for something we're no longer holding
-
-        with self.lock:
-            pos["last_price"] = ltp
-            strategy_id = pos.get("strategy_id")
-        if not strategy_id:
-            return  # broker position not opened/grouped by this bot process
-
+    def _check_strategy(self, strategy_id):
         with self.lock:
             strategy = self.strategies.get(strategy_id)
             exit_pending = strategy and strategy.get("exit_pending")
@@ -435,12 +432,19 @@ class PositionMonitor:
         """Register all confirmed legs as one strategy-level position."""
         strategy_id = uuid.uuid4().hex
         registrations = []
+        try:
+            quotes = self.kite_rest.quote([
+                f"NFO:{leg['symbol']}" for leg in legs
+            ])
+        except Exception as e:
+            logging.error("Strategy entry quote batch failed: %s", e)
+            quotes = {}
         for leg, result in zip(legs, results):
             token = leg.get("instrument_token")
             quote = None
             try:
                 quote_key = f"NFO:{leg['symbol']}"
-                quote = self.kite_rest.quote([quote_key])[quote_key]
+                quote = quotes[quote_key]
             except Exception as e:
                 if token is None or config.MODE == "paper":
                     send_alert(

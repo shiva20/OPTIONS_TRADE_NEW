@@ -1914,3 +1914,908 @@ requests.exceptions.ReadTimeout: HTTPSConnectionPool(host='api.kite.trade', port
 2026-10-23 05:10:54,717 INFO NIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
 2026-10-23 05:10:54,774 INFO BANKNIFTY: daily signal candle=2026-10-22, close=54925.70, MA20=55140.66, MA50=56322.88, ADX=27.15 (threshold=25), VIX percentile=68.8; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
 2026-10-23 05:10:54,873 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-25 23:45:19,235 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 17.48
+2026-10-25 23:45:19,702 INFO Position-monitor WebSocket connected.
+2026-10-25 23:45:19,804 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.0; regime=volatile because VIX percentile >= 70.
+2026-10-25 23:45:19,804 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-25 23:45:19,871 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.0; regime=volatile because VIX percentile >= 70.
+2026-10-25 23:45:19,871 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-25 23:50:20,252 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.2; regime=volatile because VIX percentile >= 70.
+2026-10-25 23:50:20,254 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-25 23:50:20,358 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.2; regime=volatile because VIX percentile >= 70.
+2026-10-25 23:50:20,358 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-25 23:55:20,734 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=74.6; regime=volatile because VIX percentile >= 70.
+2026-10-25 23:55:20,734 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-25 23:55:20,810 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=74.6; regime=volatile because VIX percentile >= 70.
+2026-10-25 23:55:20,810 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 00:00:21,185 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 00:00:21,186 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 00:00:21,266 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 00:00:21,266 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 01:38:34,539 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 17.74
+2026-10-26 01:38:34,831 INFO Position-monitor WebSocket connected.
+2026-10-26 01:38:37,218 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 01:38:37,218 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 01:38:37,287 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 01:38:37,287 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 01:43:38,097 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.8; regime=volatile because VIX percentile >= 70.
+2026-10-26 01:43:38,098 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 01:43:38,193 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.8; regime=volatile because VIX percentile >= 70.
+2026-10-26 01:43:38,193 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 01:48:38,484 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 01:48:38,484 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 01:48:38,558 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 01:48:38,558 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 01:53:38,976 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.8; regime=volatile because VIX percentile >= 70.
+2026-10-26 01:53:38,976 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 01:53:39,053 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.8; regime=volatile because VIX percentile >= 70.
+2026-10-26 01:53:39,053 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 01:58:39,384 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.9; regime=volatile because VIX percentile >= 70.
+2026-10-26 01:58:39,385 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 01:58:39,477 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.9; regime=volatile because VIX percentile >= 70.
+2026-10-26 01:58:39,477 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:03:39,810 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:03:39,811 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:03:39,917 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:03:39,917 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:08:41,194 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=73.5; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:08:41,195 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:08:41,384 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=73.5; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:08:41,384 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:13:41,715 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:13:41,717 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:13:41,788 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:13:41,788 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:18:42,102 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:18:42,103 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:18:42,182 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:18:42,182 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:23:42,848 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:23:42,849 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:23:42,925 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:23:42,925 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:28:43,250 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:28:43,251 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:28:43,372 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:28:43,372 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:33:43,774 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:33:43,775 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:33:43,870 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:33:43,870 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:38:46,647 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:38:46,648 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:38:46,697 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:38:46,697 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:43:46,959 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:43:46,961 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:43:47,024 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:43:47,024 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:48:47,332 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.8; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:48:47,333 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:48:47,401 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.8; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:48:47,401 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:53:47,766 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:53:47,766 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:53:47,885 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:53:47,886 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:58:48,249 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.8; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:58:48,249 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 02:58:48,396 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.8; regime=volatile because VIX percentile >= 70.
+2026-10-26 02:58:48,396 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:03:48,661 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:03:48,661 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:03:48,762 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:03:48,763 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:08:49,080 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:08:49,080 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:08:49,214 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:08:49,215 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:13:49,476 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:13:49,476 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:13:49,540 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:13:49,540 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:18:50,081 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:18:50,081 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:18:50,206 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:18:50,206 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:23:50,490 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:23:50,490 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:23:50,559 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:23:50,559 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:28:52,156 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:28:52,157 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:28:52,228 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:28:52,228 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:33:52,548 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.8; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:33:52,549 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:33:52,615 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.8; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:33:52,615 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:38:54,819 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:38:54,820 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:38:54,888 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:38:54,889 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:43:55,173 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:43:55,174 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:43:55,268 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:43:55,268 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:48:55,556 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:48:55,558 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:48:55,730 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=72.4; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:48:55,731 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:53:56,049 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:53:56,050 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:53:56,130 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:53:56,130 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:58:56,565 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:58:56,567 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 03:58:56,632 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 03:58:56,632 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:03:56,906 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:03:56,908 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:03:56,998 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:03:56,998 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:08:57,351 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:08:57,352 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:08:57,418 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:08:57,418 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:13:57,932 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:13:57,932 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:13:58,009 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:13:58,009 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:18:58,368 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:18:58,368 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:18:58,456 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:18:58,456 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:23:58,957 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:23:58,958 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:23:59,136 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:23:59,137 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:28:59,424 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:28:59,425 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:28:59,492 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:28:59,493 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:33:59,795 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=70.6; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:33:59,795 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:33:59,978 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=70.6; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:33:59,978 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:39:00,304 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:39:00,305 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:39:01,297 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:39:01,297 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:44:01,563 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=70.6; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:44:01,565 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:44:01,644 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=70.6; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:44:01,644 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:49:02,001 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:49:02,003 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:49:02,087 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:49:02,087 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:54:02,385 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:54:02,386 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:54:02,484 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:54:02,484 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:59:04,002 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:59:04,004 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 04:59:04,111 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 04:59:04,111 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 05:04:04,804 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=70.6; regime=volatile because VIX percentile >= 70.
+2026-10-26 05:04:04,804 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 05:04:04,871 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=70.6; regime=volatile because VIX percentile >= 70.
+2026-10-26 05:04:04,872 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 05:09:05,110 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=70.6; regime=volatile because VIX percentile >= 70.
+2026-10-26 05:09:05,111 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 05:09:05,192 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=70.6; regime=volatile because VIX percentile >= 70.
+2026-10-26 05:09:05,192 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 05:14:05,527 INFO NIFTY: daily signal candle=2026-10-23, close=22600.00, MA20=22713.45, MA50=23403.72, ADX=40.60 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 05:14:05,527 INFO NIFTY: daily regime=volatile; entry skipped.
+2026-10-26 05:14:05,595 INFO BANKNIFTY: daily signal candle=2026-10-23, close=54287.35, MA20=55027.58, MA50=56259.71, ADX=26.20 (threshold=25), VIX percentile=71.2; regime=volatile because VIX percentile >= 70.
+2026-10-26 05:14:05,595 INFO BANKNIFTY: daily regime=volatile; entry skipped.
+2026-10-26 05:45:07,716 WARNING ALERT: Intraday square-off started. No new entries will be placed; all open strategies are being closed.
+2026-10-27 03:53:23,239 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 16.82
+2026-10-27 03:53:23,507 INFO Position-monitor WebSocket connected.
+2026-10-27 03:53:24,241 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.6; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 03:53:24,327 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-27 03:53:24,382 INFO BANKNIFTY: daily signal candle=2026-10-26, close=54366.70, MA20=54973.99, MA50=56189.32, ADX=26.43 (threshold=25), VIX percentile=67.6; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-27 03:53:24,451 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-27 03:58:26,366 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.6; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 03:58:26,532 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-27 03:58:26,598 INFO BANKNIFTY: daily signal candle=2026-10-26, close=54366.70, MA20=54973.99, MA50=56189.32, ADX=26.43 (threshold=25), VIX percentile=67.6; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-27 03:58:26,781 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-27 04:03:27,086 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.6; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:03:27,193 INFO NIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=65.
+2026-10-27 04:03:27,254 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13137666}
+2026-10-27 04:03:27,255 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13135106}
+2026-10-27 04:03:27,255 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13147650}
+2026-10-27 04:03:27,256 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13150210}
+2026-10-27 04:04:41,784 WARNING ALERT: [WS] Strategy take-profit hit: 55.6% - closing all legs.
+2026-10-27 04:04:41,785 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:04:41,786 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:04:41,786 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:04:41,787 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:08:27,988 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.6; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:08:28,082 INFO NIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=65.
+2026-10-27 04:08:28,154 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13137666}
+2026-10-27 04:08:28,155 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13135106}
+2026-10-27 04:08:28,156 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13147650}
+2026-10-27 04:08:28,156 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13150210}
+2026-10-27 04:08:30,984 WARNING ALERT: [WS] Strategy stop-loss hit: -50.0% - closing all legs.
+2026-10-27 04:08:30,984 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:08:30,985 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:08:30,986 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:08:30,986 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:13:28,795 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.6; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:13:28,893 INFO NIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=65.
+2026-10-27 04:13:28,962 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13137666}
+2026-10-27 04:13:28,963 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13135106}
+2026-10-27 04:13:28,963 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13147650}
+2026-10-27 04:13:28,963 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13150210}
+2026-10-27 04:13:35,732 WARNING ALERT: [WS] Strategy stop-loss hit: -50.0% - closing all legs.
+2026-10-27 04:13:35,733 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:13:35,733 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:13:35,734 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:13:35,734 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:18:29,509 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.6; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:18:29,592 INFO NIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=65.
+2026-10-27 04:18:29,721 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13137666}
+2026-10-27 04:18:29,722 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13135106}
+2026-10-27 04:18:29,722 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13147650}
+2026-10-27 04:18:29,723 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13150210}
+2026-10-27 04:18:33,981 WARNING ALERT: [WS] Strategy stop-loss hit: -33.3% - closing all legs.
+2026-10-27 04:18:33,981 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:18:33,984 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:18:33,985 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:18:33,985 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:23:30,389 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:23:30,491 INFO NIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=65.
+2026-10-27 04:23:30,572 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13137666}
+2026-10-27 04:23:30,572 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13135106}
+2026-10-27 04:23:30,573 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13147650}
+2026-10-27 04:23:30,573 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13150210}
+2026-10-27 04:23:32,980 WARNING ALERT: [WS] Strategy stop-loss hit: -40.0% - closing all legs.
+2026-10-27 04:23:32,980 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:23:32,981 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:23:32,981 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:23:32,981 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:28:31,212 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.6; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:28:31,315 INFO NIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=65.
+2026-10-27 04:28:31,389 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13137666}
+2026-10-27 04:28:31,389 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13135106}
+2026-10-27 04:28:31,390 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13147650}
+2026-10-27 04:28:31,390 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13150210}
+2026-10-27 04:28:36,747 WARNING ALERT: [WS] Strategy stop-loss hit: -33.3% - closing all legs.
+2026-10-27 04:28:36,748 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:28:36,749 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:28:36,750 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:28:36,751 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:33:32,164 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:33:32,281 INFO NIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=65.
+2026-10-27 04:33:32,350 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22200PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13137154}
+2026-10-27 04:33:32,351 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT21950PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13134594}
+2026-10-27 04:33:32,352 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13147650}
+2026-10-27 04:33:32,352 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13150210}
+2026-10-27 04:33:35,996 WARNING ALERT: [WS] Strategy stop-loss hit: -33.3% - closing all legs.
+2026-10-27 04:33:35,996 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22200PE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:33:35,997 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:33:35,997 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT21950PE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:33:35,998 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:38:32,998 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:38:33,119 INFO NIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=65.
+2026-10-27 04:38:33,175 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22200PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13137154}
+2026-10-27 04:38:33,175 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT21950PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13134594}
+2026-10-27 04:38:33,176 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13147650}
+2026-10-27 04:38:33,176 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13150210}
+2026-10-27 04:38:35,997 WARNING ALERT: [WS] Strategy stop-loss hit: -50.0% - closing all legs.
+2026-10-27 04:38:35,997 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22200PE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:38:35,998 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:38:35,998 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT21950PE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:38:35,999 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:43:33,954 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=67.6; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:43:34,069 INFO NIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=65.
+2026-10-27 04:43:34,135 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13137666}
+2026-10-27 04:43:34,135 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13135106}
+2026-10-27 04:43:34,136 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13147650}
+2026-10-27 04:43:34,136 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13150210}
+2026-10-27 04:43:35,257 WARNING ALERT: [WS] Strategy stop-loss hit: -33.3% - closing all legs.
+2026-10-27 04:43:35,258 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22250PE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:43:35,259 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23150CE', 'side': 'BUY', 'qty': 65}
+2026-10-27 04:43:35,260 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT22000PE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:43:35,260 INFO [PAPER] Would place: {'symbol': 'NIFTY26OCT23400CE', 'side': 'SELL', 'qty': 65}
+2026-10-27 04:48:34,826 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=66.5; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:48:34,923 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-27 04:48:35,001 INFO BANKNIFTY: daily signal candle=2026-10-26, close=54366.70, MA20=54973.99, MA50=56189.32, ADX=26.43 (threshold=25), VIX percentile=66.5; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-27 04:48:35,095 INFO BANKNIFTY: regime calculation daily=bearish, 15m=bearish confirmed; strategy=bearish, lot size=30.
+2026-10-27 04:48:35,167 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55100CE', 'side': 'SELL', 'qty': 30, 'instrument_token': 12657410}
+2026-10-27 04:48:35,168 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55600CE', 'side': 'BUY', 'qty': 30, 'instrument_token': 12661506}
+2026-10-27 04:49:57,987 WARNING ALERT: [WS] Strategy stop-loss hit: -37.5% - closing all legs.
+2026-10-27 04:49:57,987 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55100CE', 'side': 'BUY', 'qty': 30}
+2026-10-27 04:49:57,988 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55600CE', 'side': 'SELL', 'qty': 30}
+2026-10-27 04:53:38,621 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=65.9; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:53:38,688 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-27 04:53:38,775 INFO BANKNIFTY: daily signal candle=2026-10-26, close=54366.70, MA20=54973.99, MA50=56189.32, ADX=26.43 (threshold=25), VIX percentile=65.9; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-27 04:53:38,857 INFO BANKNIFTY: regime calculation daily=bearish, 15m=bearish confirmed; strategy=bearish, lot size=30.
+2026-10-27 04:53:38,921 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55000CE', 'side': 'SELL', 'qty': 30, 'instrument_token': 12656898}
+2026-10-27 04:53:38,922 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55500CE', 'side': 'BUY', 'qty': 30, 'instrument_token': 12660994}
+2026-10-27 04:55:55,485 WARNING ALERT: [WS] Strategy stop-loss hit: -42.9% - closing all legs.
+2026-10-27 04:55:55,485 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55000CE', 'side': 'BUY', 'qty': 30}
+2026-10-27 04:55:55,486 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55500CE', 'side': 'SELL', 'qty': 30}
+2026-10-27 04:58:39,444 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=65.9; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 04:58:39,527 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-27 04:58:39,592 INFO BANKNIFTY: daily signal candle=2026-10-26, close=54366.70, MA20=54973.99, MA50=56189.32, ADX=26.43 (threshold=25), VIX percentile=65.9; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-27 04:58:39,684 INFO BANKNIFTY: regime calculation daily=bearish, 15m=bearish confirmed; strategy=bearish, lot size=30.
+2026-10-27 04:58:39,761 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55100CE', 'side': 'SELL', 'qty': 30, 'instrument_token': 12657410}
+2026-10-27 04:58:39,762 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55600CE', 'side': 'BUY', 'qty': 30, 'instrument_token': 12661506}
+2026-10-27 04:58:50,747 WARNING ALERT: [WS] Strategy stop-loss hit: -50.0% - closing all legs.
+2026-10-27 04:58:50,747 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55100CE', 'side': 'BUY', 'qty': 30}
+2026-10-27 04:58:50,748 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55600CE', 'side': 'SELL', 'qty': 30}
+2026-10-27 05:03:42,247 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=65.3; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 05:03:42,447 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-27 05:03:42,562 INFO BANKNIFTY: daily signal candle=2026-10-26, close=54366.70, MA20=54973.99, MA50=56189.32, ADX=26.43 (threshold=25), VIX percentile=65.3; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-27 05:03:42,670 INFO BANKNIFTY: regime calculation daily=bearish, 15m=bearish confirmed; strategy=bearish, lot size=30.
+2026-10-27 05:03:43,064 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55100CE', 'side': 'SELL', 'qty': 30, 'instrument_token': 12657410}
+2026-10-27 05:03:43,065 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55600CE', 'side': 'BUY', 'qty': 30, 'instrument_token': 12661506}
+2026-10-27 05:04:26,056 WARNING ALERT: [WS] Strategy take-profit hit: 57.1% - closing all legs.
+2026-10-27 05:04:26,056 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55100CE', 'side': 'BUY', 'qty': 30}
+2026-10-27 05:04:26,057 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55600CE', 'side': 'SELL', 'qty': 30}
+2026-10-27 05:08:44,952 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=65.3; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 05:08:45,053 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-27 05:08:45,151 INFO BANKNIFTY: daily signal candle=2026-10-26, close=54366.70, MA20=54973.99, MA50=56189.32, ADX=26.43 (threshold=25), VIX percentile=65.3; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-27 05:08:45,237 INFO BANKNIFTY: regime calculation daily=bearish, 15m=bearish confirmed; strategy=bearish, lot size=30.
+2026-10-27 05:08:45,317 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55200CE', 'side': 'SELL', 'qty': 30, 'instrument_token': 12658178}
+2026-10-27 05:08:45,318 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55700CE', 'side': 'BUY', 'qty': 30, 'instrument_token': 12662018}
+2026-10-27 05:09:59,732 WARNING ALERT: [WS] Strategy take-profit hit: 50.0% - closing all legs.
+2026-10-27 05:09:59,732 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55200CE', 'side': 'BUY', 'qty': 30}
+2026-10-27 05:09:59,733 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55700CE', 'side': 'SELL', 'qty': 30}
+2026-10-27 05:13:45,811 INFO NIFTY: daily signal candle=2026-10-26, close=22753.20, MA20=22697.96, MA50=23370.07, ADX=37.72 (threshold=25), VIX percentile=65.3; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-27 05:13:45,885 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-27 05:13:45,948 INFO BANKNIFTY: daily signal candle=2026-10-26, close=54366.70, MA20=54973.99, MA50=56189.32, ADX=26.43 (threshold=25), VIX percentile=65.3; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-27 05:13:46,032 INFO BANKNIFTY: regime calculation daily=bearish, 15m=bearish confirmed; strategy=bearish, lot size=30.
+2026-10-27 05:13:46,112 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55100CE', 'side': 'SELL', 'qty': 30, 'instrument_token': 12657410}
+2026-10-27 05:13:46,113 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55600CE', 'side': 'BUY', 'qty': 30, 'instrument_token': 12661506}
+2026-10-27 05:13:46,982 WARNING ALERT: [WS] Strategy stop-loss hit: -100.0% - closing all legs.
+2026-10-27 05:13:46,983 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55100CE', 'side': 'BUY', 'qty': 30}
+2026-10-27 05:13:46,984 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26OCT55600CE', 'side': 'SELL', 'qty': 30}
+2026-10-27 05:45:48,853 WARNING ALERT: Intraday square-off started. No new entries will be placed; all open strategies are being closed.
+2026-10-27 06:00:23,166 WARNING ALERT: Daily summary 2026-10-27
+Orders attempted: 96
+Filled: 96
+Failed/unwound: 0
+Daily P&L: -37.25000000000002
+Open positions at close: 0
+Reminder: cross-check fills against Kite's own Tradebook, not just this ledger.
+2026-10-27 06:00:23,167 WARNING ALERT: Market closed. Trading worker finished; dashboard remains online.
+2026-10-27 06:00:23,566 ERROR Connection closed: None - None
+2026-10-27 06:00:23,566 WARNING Position-monitor WebSocket closed: None None
+2026-10-28 02:55:44,583 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 16.38
+2026-10-28 02:55:44,974 INFO Position-monitor WebSocket connected.
+2026-10-28 02:55:46,212 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 02:55:46,278 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 02:55:46,386 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.1; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 02:55:46,534 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:00:47,038 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=65.3; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:00:47,155 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:00:47,237 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=65.3; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:00:47,508 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:05:47,968 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:05:48,111 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:05:48,283 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.1; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:05:48,427 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:10:48,918 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:10:49,030 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:10:49,123 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.1; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:10:49,367 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:15:49,898 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.7; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:15:50,062 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:15:50,299 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.7; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:15:50,715 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:20:51,151 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.7; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:20:51,327 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:20:51,418 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.7; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:20:51,521 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:25:51,939 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:25:52,062 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:25:52,186 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.1; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:25:52,300 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:30:52,788 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:30:52,910 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:30:53,129 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.1; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:30:53,256 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:35:53,690 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=63.5; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:35:53,808 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:35:53,939 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=63.5; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:35:54,082 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:40:54,573 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:40:54,681 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:40:54,763 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.1; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:40:54,900 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:45:55,998 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.7; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:45:56,191 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:45:56,356 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.7; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:45:56,656 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:50:57,202 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.7; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:50:57,445 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:50:57,622 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.7; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:50:57,727 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:55:59,019 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 03:55:59,093 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 03:55:59,158 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.1; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 03:55:59,312 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:00:59,723 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=63.5; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:00:59,905 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:00:59,987 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=63.5; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:01:00,372 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:06:00,870 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=63.5; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:06:00,964 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:06:01,050 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=63.5; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:06:01,196 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:11:01,749 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:11:01,831 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:11:01,906 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.1; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:11:01,999 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:16:03,359 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:16:03,446 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-10-28 04:16:03,588 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.1; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:16:03,732 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:21:04,215 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=63.5; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:21:04,299 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-10-28 04:21:04,376 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=63.5; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:21:04,540 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:26:04,834 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=63.5; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:26:04,964 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-10-28 04:26:05,084 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=63.5; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:26:05,179 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:31:05,621 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.7; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:31:05,701 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:31:05,778 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.7; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:31:05,907 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:36:06,203 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=63.5; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:36:06,462 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:36:06,536 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=63.5; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:36:06,690 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:41:07,074 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.7; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:41:07,162 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:41:07,390 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.7; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:41:07,482 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:46:07,865 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.7; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:46:07,970 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:46:08,044 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.7; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:46:08,221 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:51:08,624 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.7; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:51:08,773 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:51:08,850 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.7; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:51:08,936 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:56:10,474 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.1; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 04:56:10,632 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 04:56:10,777 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.1; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 04:56:10,976 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 05:01:11,395 INFO NIFTY: daily signal candle=2026-10-27, close=22749.75, MA20=22678.42, MA50=23337.15, ADX=35.52 (threshold=25), VIX percentile=64.7; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-28 05:01:11,566 INFO NIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 05:01:11,687 INFO BANKNIFTY: daily signal candle=2026-10-27, close=53974.90, MA20=54893.72, MA50=56116.11, ADX=25.21 (threshold=25), VIX percentile=64.7; regime=bearish because ADX trend threshold met; close < MA20 < MA50.
+2026-10-28 05:01:11,780 INFO BANKNIFTY: regime calculation daily=bearish, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-10-28 05:49:02,912 ERROR Trading worker failed
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 540, in _make_request
+    response = conn.getresponse()
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 638, in getresponse
+    httplib_response = super().getresponse()
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 1430, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 331, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 292, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/retry.py", line 510, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/util.py", line 39, in reraise
+    raise value
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 542, in _make_request
+    self._raise_timeout(err=e, url=url, timeout_value=read_timeout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 373, in _raise_timeout
+    raise ReadTimeoutError(
+        self, url, f"Read timed out. (read timeout={timeout_value})"
+    ) from err
+urllib3.exceptions.ReadTimeoutError: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/main.py", line 307, in _trading_service
+    run_trading_day(kite, kite_monitor)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/main.py", line 97, in run_trading_day
+    current_vix = get_india_vix(kite)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/data_feed.py", line 51, in get_india_vix
+    quote = kite.quote(["NSE:INDIA VIX"])
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 637, in quote
+    data = self._get("market.quote", params={"i": ins})
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 916, in _get
+    return self._request(route, "GET", url_args=url_args, params=params, is_json=is_json)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 971, in _request
+    raise e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 959, in _request
+    r = self.reqsession.request(method,
+                                url,
+    ...<6 lines>...
+                                timeout=self.timeout,
+                                proxies=self.proxies)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 742, in send
+    raise ReadTimeout(e, request=request)
+requests.exceptions.ReadTimeout: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)
+2026-10-28 05:49:02,947 WARNING ALERT: Trading worker failed: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7). Trading is halted for today; the dashboard remains online. Check Kite and the logs.
+2026-10-28 11:16:10,218 ERROR Connection error: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-10-28 11:16:10,221 ERROR Position-monitor WebSocket error: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-10-28 11:16:10,221 ERROR Connection closed: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-10-28 11:16:10,222 WARNING Position-monitor WebSocket closed: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-10-28 11:16:11,627 INFO Position-monitor WebSocket connected.
+2026-10-29 00:31:34,488 ERROR Trading worker failed
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/main.py", line 307, in _trading_service
+    run_trading_day(kite, kite_monitor)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/main.py", line 76, in run_trading_day
+    opening_vix = get_india_vix(kite)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/data_feed.py", line 51, in get_india_vix
+    quote = kite.quote(["NSE:INDIA VIX"])
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 637, in quote
+    data = self._get("market.quote", params={"i": ins})
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 916, in _get
+    return self._request(route, "GET", url_args=url_args, params=params, is_json=is_json)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 992, in _request
+    raise exp(data["message"], code=r.status_code)
+kiteconnect.exceptions.TokenException: Incorrect `api_key` or `access_token`.
+2026-10-29 00:31:34,508 WARNING ALERT: Trading worker failed: Incorrect `api_key` or `access_token`.. Trading is halted for today; the dashboard remains online. Check Kite and the logs.
+2026-10-29 02:59:32,957 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 15.62
+2026-10-29 02:59:33,219 INFO Position-monitor WebSocket connected.
+2026-10-29 02:59:33,908 INFO NIFTY: daily signal candle=2026-10-28, close=22698.85, MA20=22674.35, MA50=23303.80, ADX=33.72 (threshold=25), VIX percentile=59.4; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-29 02:59:33,971 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-10-29 02:59:34,023 INFO BANKNIFTY: daily signal candle=2026-10-28, close=54267.40, MA20=54883.51, MA50=56051.64, ADX=24.65 (threshold=25), VIX percentile=59.4; regime=neutral because ADX below trend threshold.
+2026-10-29 02:59:34,110 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-10-29 03:04:34,374 INFO NIFTY: daily signal candle=2026-10-28, close=22698.85, MA20=22674.35, MA50=23303.80, ADX=33.72 (threshold=25), VIX percentile=59.4; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-10-29 03:04:34,463 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-10-29 03:04:34,602 INFO BANKNIFTY: daily signal candle=2026-10-28, close=54267.40, MA20=54883.51, MA50=56051.64, ADX=24.65 (threshold=25), VIX percentile=59.4; regime=neutral because ADX below trend threshold.
+2026-10-29 03:04:34,694 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-10-29 03:09:41,708 ERROR Trading worker failed
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 540, in _make_request
+    response = conn.getresponse()
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 638, in getresponse
+    httplib_response = super().getresponse()
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 1430, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 331, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 292, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/retry.py", line 510, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/util.py", line 39, in reraise
+    raise value
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 542, in _make_request
+    self._raise_timeout(err=e, url=url, timeout_value=read_timeout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 373, in _raise_timeout
+    raise ReadTimeoutError(
+        self, url, f"Read timed out. (read timeout={timeout_value})"
+    ) from err
+urllib3.exceptions.ReadTimeoutError: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/main.py", line 307, in _trading_service
+    run_trading_day(kite, kite_monitor)
+    ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/main.py", line 97, in run_trading_day
+    current_vix = get_india_vix(kite)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/data_feed.py", line 51, in get_india_vix
+    quote = kite.quote(["NSE:INDIA VIX"])
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 637, in quote
+    data = self._get("market.quote", params={"i": ins})
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 916, in _get
+    return self._request(route, "GET", url_args=url_args, params=params, is_json=is_json)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 971, in _request
+    raise e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 959, in _request
+    r = self.reqsession.request(method,
+                                url,
+    ...<6 lines>...
+                                timeout=self.timeout,
+                                proxies=self.proxies)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 742, in send
+    raise ReadTimeout(e, request=request)
+requests.exceptions.ReadTimeout: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)
+2026-10-29 03:09:41,734 WARNING ALERT: Trading worker failed: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7). Trading is halted for today; the dashboard remains online. Check Kite and the logs.
+2026-11-01 09:39:44,217 ERROR Leg failed mid-strategy ({'symbol': 'NIFTY-CE', 'side': 'SELL', 'qty': 10}) - unwinding 1 already-filled leg(s).
+2026-11-01 09:39:44,221 INFO Position-monitor WebSocket connected.
+2026-11-02 00:58:25,107 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 15.62
+2026-11-02 00:58:25,458 INFO Position-monitor WebSocket connected.
+2026-11-02 00:58:26,686 INFO NIFTY: daily signal candle=2026-10-30, close=23053.10, MA20=22707.01, MA50=23254.75, ADX=26.51 (threshold=25), VIX percentile=58.8; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-11-02 00:58:26,864 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-02 00:58:26,966 INFO BANKNIFTY: daily signal candle=2026-10-30, close=54686.95, MA20=54918.68, MA50=55948.37, ADX=20.32 (threshold=25), VIX percentile=58.8; regime=neutral because ADX below trend threshold.
+2026-11-02 00:58:27,137 INFO BANKNIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=30.
+2026-11-02 00:58:27,244 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV53700PE', 'side': 'SELL', 'qty': 30, 'instrument_token': 15901698}
+2026-11-02 00:58:27,245 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV53200PE', 'side': 'BUY', 'qty': 30, 'instrument_token': 15898370}
+2026-11-02 00:58:27,246 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV55900CE', 'side': 'SELL', 'qty': 30, 'instrument_token': 15918338}
+2026-11-02 00:58:27,246 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV56400CE', 'side': 'BUY', 'qty': 30, 'instrument_token': 15920898}
+2026-11-02 02:42:41,691 INFO NIFTY: daily signal candle=2026-10-30, close=23053.10, MA20=22707.01, MA50=23254.75, ADX=26.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX trend threshold met; moving averages not aligned.
+2026-11-02 02:42:41,795 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-02 02:42:41,890 INFO BANKNIFTY: daily signal candle=2026-10-30, close=54686.95, MA20=54918.68, MA50=55948.37, ADX=20.32 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-02 02:42:41,966 INFO BANKNIFTY: regime calculation daily=neutral, 15m=neutral confirmed; strategy=neutral, lot size=30.
+2026-11-02 02:42:42,030 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV53600PE', 'side': 'SELL', 'qty': 30, 'instrument_token': 15901186}
+2026-11-02 02:42:42,031 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV53100PE', 'side': 'BUY', 'qty': 30, 'instrument_token': 15897602}
+2026-11-02 02:42:42,031 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV55700CE', 'side': 'SELL', 'qty': 30, 'instrument_token': 15916546}
+2026-11-02 02:42:42,031 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV56200CE', 'side': 'BUY', 'qty': 30, 'instrument_token': 15919874}
+2026-11-02 04:45:58,590 WARNING ALERT: Intraday square-off started. No new entries will be placed; all open strategies are being closed.
+2026-11-02 04:45:58,591 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV55900CE', 'side': 'BUY', 'qty': 30}
+2026-11-02 04:45:58,592 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV53700PE', 'side': 'BUY', 'qty': 30}
+2026-11-02 04:45:58,592 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV53200PE', 'side': 'SELL', 'qty': 30}
+2026-11-02 04:45:58,592 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV56400CE', 'side': 'SELL', 'qty': 30}
+2026-11-02 04:45:58,593 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV53600PE', 'side': 'BUY', 'qty': 30}
+2026-11-02 04:45:58,594 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV55700CE', 'side': 'BUY', 'qty': 30}
+2026-11-02 04:45:58,594 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV56200CE', 'side': 'SELL', 'qty': 30}
+2026-11-02 04:45:58,595 INFO [PAPER] Would place: {'symbol': 'BANKNIFTY26NOV53100PE', 'side': 'SELL', 'qty': 30}
+2026-11-02 05:00:00,706 WARNING ALERT: Daily summary 2026-11-02
+Orders attempted: 16
+Filled: 16
+Failed/unwound: 0
+Daily P&L: -53.999999999999545
+Open positions at close: 0
+Reminder: cross-check fills against Kite's own Tradebook, not just this ledger.
+2026-11-02 05:00:00,707 WARNING ALERT: Market closed. Trading worker finished; dashboard remains online.
+2026-11-02 05:00:01,091 ERROR Connection error: 1006 - connection was closed uncleanly (WebSocket closing handshake timeout (peer did not finish the opening handshake in time))
+2026-11-02 05:00:01,091 ERROR Position-monitor WebSocket error: 1006 connection was closed uncleanly (WebSocket closing handshake timeout (peer did not finish the opening handshake in time))
+2026-11-02 05:00:01,091 ERROR Connection closed: 1006 - connection was closed uncleanly (WebSocket closing handshake timeout (peer did not finish the opening handshake in time))
+2026-11-02 05:00:01,092 WARNING Position-monitor WebSocket closed: 1006 connection was closed uncleanly (WebSocket closing handshake timeout (peer did not finish the opening handshake in time))
+2026-11-02 23:06:50,375 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 16.14
+2026-11-02 23:06:52,093 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.9; regime=neutral because ADX below trend threshold.
+2026-11-02 23:06:52,162 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-02 23:06:52,226 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.9; regime=neutral because ADX below trend threshold.
+2026-11-02 23:06:52,287 INFO BANKNIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-11-02 23:06:53,812 INFO Position-monitor WebSocket connected.
+2026-11-02 23:11:52,672 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-02 23:11:52,780 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-02 23:11:52,849 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-02 23:11:52,966 INFO BANKNIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-11-02 23:56:37,683 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-02 23:56:37,740 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-02 23:56:37,845 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-02 23:56:37,916 INFO BANKNIFTY: regime calculation daily=neutral, 15m=unconfirmed; signals do not agree, entry skipped.
+2026-11-03 00:01:38,789 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 00:01:38,852 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:01:38,905 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 00:01:39,018 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:06:39,350 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:06:39,423 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:06:39,492 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:06:39,597 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:11:40,084 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:11:40,160 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:11:40,242 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:11:40,378 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:16:40,635 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:16:40,702 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:16:40,782 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:16:40,854 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:21:41,138 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 00:21:41,234 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:21:41,285 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 00:21:41,349 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:26:41,627 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 00:26:41,694 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:26:41,886 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 00:26:41,958 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:31:42,241 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:31:42,417 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:31:42,484 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:31:42,554 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:36:42,921 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 00:36:43,041 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:36:43,149 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 00:36:43,243 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:41:43,505 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.2; regime=neutral because ADX below trend threshold.
+2026-11-03 00:41:43,656 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:41:43,725 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.2; regime=neutral because ADX below trend threshold.
+2026-11-03 00:41:43,801 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:46:44,126 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.2; regime=neutral because ADX below trend threshold.
+2026-11-03 00:46:44,237 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:46:44,327 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.2; regime=neutral because ADX below trend threshold.
+2026-11-03 00:46:44,441 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:51:44,703 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:51:44,793 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:51:44,873 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:51:44,987 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:56:45,269 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:56:45,435 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 00:56:45,512 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 00:56:45,598 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:01:45,858 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=60.6; regime=neutral because ADX below trend threshold.
+2026-11-03 01:01:45,930 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:01:45,994 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=60.6; regime=neutral because ADX below trend threshold.
+2026-11-03 01:01:46,082 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:06:46,479 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.2; regime=neutral because ADX below trend threshold.
+2026-11-03 01:06:46,558 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:06:46,626 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.2; regime=neutral because ADX below trend threshold.
+2026-11-03 01:06:46,710 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:11:46,994 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.2; regime=neutral because ADX below trend threshold.
+2026-11-03 01:11:47,079 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:11:47,204 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.2; regime=neutral because ADX below trend threshold.
+2026-11-03 01:11:47,296 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:16:47,561 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 01:16:47,637 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:16:47,708 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 01:16:47,788 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:21:48,495 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 01:21:48,768 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:21:49,160 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 01:21:50,013 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:26:50,309 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 01:26:50,386 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:26:50,454 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 01:26:50,532 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:31:50,823 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.2; regime=neutral because ADX below trend threshold.
+2026-11-03 01:31:50,986 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:31:51,049 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.2; regime=neutral because ADX below trend threshold.
+2026-11-03 01:31:51,157 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:36:51,438 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 01:36:51,537 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:36:51,614 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 01:36:51,698 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:41:52,102 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 01:41:52,188 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:41:52,258 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 01:41:52,352 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:46:52,622 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 01:46:52,772 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:46:52,838 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 01:46:52,921 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:51:53,182 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 01:51:53,298 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:51:53,370 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 01:51:53,455 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:56:53,766 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 01:56:53,874 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 01:56:53,964 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 01:56:54,044 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:01:54,317 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:01:54,420 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:01:54,597 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:01:54,683 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:06:54,959 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:06:55,037 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:06:55,095 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:06:55,173 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:11:55,556 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:11:55,638 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:11:55,698 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:11:55,787 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:16:57,401 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 02:16:57,703 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:16:57,786 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 02:16:57,872 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:21:59,016 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:21:59,122 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:21:59,205 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:21:59,362 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:26:59,649 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.9; regime=neutral because ADX below trend threshold.
+2026-11-03 02:26:59,735 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:26:59,800 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.9; regime=neutral because ADX below trend threshold.
+2026-11-03 02:26:59,888 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:32:00,324 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:32:00,417 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:32:00,507 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:32:00,591 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:37:00,929 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:37:01,002 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:37:02,313 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:37:02,395 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:42:02,707 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.9; regime=neutral because ADX below trend threshold.
+2026-11-03 02:42:02,777 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:42:02,833 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.9; regime=neutral because ADX below trend threshold.
+2026-11-03 02:42:02,916 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:47:03,235 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:47:03,341 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:47:03,424 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:47:03,502 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:52:03,767 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:52:03,845 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:52:03,966 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 02:52:04,068 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:57:04,391 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 02:57:04,489 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 02:57:04,575 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 02:57:04,659 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 03:02:05,019 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 03:02:05,314 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 03:02:05,397 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 03:02:05,476 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 03:41:17,229 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 03:41:17,321 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 03:41:17,389 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 03:41:17,487 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 03:46:17,830 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 03:46:17,943 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 03:46:18,107 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=61.8; regime=neutral because ADX below trend threshold.
+2026-11-03 03:46:18,216 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 03:51:18,484 INFO NIFTY: daily signal candle=2026-11-02, close=23440.80, MA20=22757.95, MA50=23242.00, ADX=23.82 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 03:51:18,627 INFO NIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.
+2026-11-03 03:51:18,774 INFO BANKNIFTY: daily signal candle=2026-11-02, close=55002.20, MA20=54946.26, MA50=55903.62, ADX=18.51 (threshold=25), VIX percentile=62.4; regime=neutral because ADX below trend threshold.
+2026-11-03 03:51:18,917 INFO BANKNIFTY: regime calculation daily=neutral, 15m=bullish; signals do not agree, entry skipped.

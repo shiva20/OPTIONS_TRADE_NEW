@@ -128,6 +128,57 @@ class StrategyRiskTests(unittest.TestCase):
         self.assertEqual(unrealised, 10)
         self.assertEqual(pnl_pct, 20)
 
+    def test_tick_batch_does_not_stop_on_intermediate_leg_valuation(self):
+        self.monitor._last_snapshot_write = 0
+        self.monitor.positions[1]["last_price"] = 100
+        self.monitor.positions[2]["last_price"] = 50
+        with (
+            patch("ws_monitor.risk_settings.get", return_value=30),
+            patch.object(self.monitor, "_square_off_strategy") as close,
+        ):
+            self.monitor._on_ticks(None, [
+                {"instrument_token": 1, "last_price": 120},
+                {"instrument_token": 2, "last_price": 70},
+            ])
+        close.assert_not_called()
+        self.assertEqual(self.monitor._strategy_metrics("strategy-1"), (0, 0))
+
+    def test_tick_batch_still_triggers_genuine_stop(self):
+        self.monitor._last_snapshot_write = 0
+        with (
+            patch("ws_monitor.risk_settings.get", return_value=30),
+            patch("ws_monitor.send_alert"),
+            patch.object(self.monitor, "_square_off_strategy") as close,
+        ):
+            self.monitor._on_ticks(None, [
+                {"instrument_token": 1, "last_price": 120},
+                {"instrument_token": 2, "last_price": 50},
+            ])
+        close.assert_called_once_with("strategy-1")
+
+    def test_paper_registration_uses_one_quote_batch_and_starts_at_zero_pnl(self):
+        self.monitor.positions.clear()
+        self.monitor.strategies.clear()
+        self.monitor.kite_rest = Mock()
+        self.monitor.kite_rest.quote.return_value = {
+            "NFO:SHORT-CE": {"instrument_token": 1, "last_price": 100},
+            "NFO:LONG-CE": {"instrument_token": 2, "last_price": 50},
+        }
+        legs = [
+            {"symbol": "SHORT-CE", "side": "SELL", "qty": 1},
+            {"symbol": "LONG-CE", "side": "BUY", "qty": 1},
+        ]
+        with patch("ws_monitor.config.MODE", "paper"):
+            registered = self.monitor.register_strategy_fill(
+                "NIFTY", legs, [{"status": "paper"}] * 2, 1
+            )
+        self.assertTrue(registered)
+        self.monitor.kite_rest.quote.assert_called_once_with(
+            ["NFO:SHORT-CE", "NFO:LONG-CE"]
+        )
+        strategy_id = next(iter(self.monitor.strategies))
+        self.assertEqual(self.monitor._strategy_metrics(strategy_id), (0, 0))
+
     def test_websocket_connect_resubscribes_tracked_paper_positions(self):
         self.monitor.refresh_positions = lambda: None
         self.monitor.subscribed_tokens.clear()
