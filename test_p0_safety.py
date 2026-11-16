@@ -1,7 +1,8 @@
+import json
 import threading
 import time
 import unittest
-from unittest.mock import Mock, patch
+from unittest.mock import Mock, mock_open, patch
 
 import config
 import order_execution
@@ -118,6 +119,7 @@ class StrategyRiskTests(unittest.TestCase):
         }
         self.monitor.subscribed_tokens = {1, 2}
         self.monitor.exits_in_progress = set()
+        self.monitor._last_snapshot_write = 0
         self.monitor._write_snapshot = lambda: None
         self.risk.open_positions = 1
         self.risk.per_underlying_lots = {"NIFTY": 1}
@@ -127,6 +129,44 @@ class StrategyRiskTests(unittest.TestCase):
 
         self.assertEqual(unrealised, 10)
         self.assertEqual(pnl_pct, 20)
+
+    def test_tick_batch_publishes_all_updated_leg_prices_once(self):
+        snapshots = []
+
+        def capture_snapshot():
+            snapshots.append([pos["last_price"] for pos in self.monitor.positions.values()])
+
+        with (
+            patch.object(self.monitor, "_write_snapshot", side_effect=capture_snapshot),
+            patch("ws_monitor.time.time", return_value=100),
+            patch("ws_monitor.risk_settings.get", return_value=30),
+        ):
+            self.monitor._on_ticks(None, [
+                {"instrument_token": 1, "last_price": 85},
+                {"instrument_token": 2, "last_price": 45},
+            ])
+            self.monitor._on_ticks(None, [
+                {"instrument_token": 1, "last_price": 86},
+            ])
+        self.assertEqual(snapshots, [[85, 45]])
+
+    def test_ticks_publish_prices_even_when_strategy_metrics_are_unavailable(self):
+        self.monitor.positions[2]["last_price"] = None
+        with patch.object(self.monitor, "_write_snapshot") as publish:
+            self.monitor._on_ticks(None, [
+                {"instrument_token": 1, "last_price": 85},
+            ])
+        publish.assert_called_once_with()
+
+    def test_snapshot_calculates_rupee_pnl_even_with_zero_entry_value(self):
+        self.monitor.positions[2]["buy_value"] = 0
+        output = mock_open()
+        with patch("builtins.open", output):
+            PositionMonitor._write_snapshot(self.monitor)
+        snapshot = json.loads("".join(call.args[0] for call in output().write.call_args_list))
+        self.assertEqual(snapshot["positions"][0]["unrealised"], 20)
+        self.assertEqual(snapshot["positions"][1]["unrealised"], 40)
+        self.assertIsNone(snapshot["positions"][1]["pnl_pct"])
 
     def test_tick_batch_does_not_stop_on_intermediate_leg_valuation(self):
         self.monitor._last_snapshot_write = 0

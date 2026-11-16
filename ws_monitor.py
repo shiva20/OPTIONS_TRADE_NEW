@@ -140,6 +140,7 @@ class PositionMonitor:
 
     def _on_ticks(self, ws, ticks):
         strategy_ids = set()
+        prices_updated = False
         with self.lock:
             for tick in ticks:
                 price = tick.get("last_price")
@@ -147,10 +148,15 @@ class PositionMonitor:
                 if price is None or pos is None:
                     continue
                 pos["last_price"] = price
+                prices_updated = True
                 if pos.get("strategy_id"):
                     strategy_ids.add(pos["strategy_id"])
         for strategy_id in strategy_ids:
             self._check_strategy(strategy_id)
+        now = time.time()
+        if prices_updated and now - self._last_snapshot_write >= _SNAPSHOT_WRITE_MIN_INTERVAL:
+            self._write_snapshot()
+            self._last_snapshot_write = now
 
     def _subscribe_tokens(self, tokens):
         tokens = set(tokens)
@@ -187,11 +193,6 @@ class PositionMonitor:
         if metrics is None:
             return
         unrealised, pnl_pct = metrics
-
-        now = time.time()
-        if now - self._last_snapshot_write >= _SNAPSHOT_WRITE_MIN_INTERVAL:
-            self._write_snapshot()
-            self._last_snapshot_write = now
 
         # Read through risk_settings (not config.py) so a change saved from
         # the dashboard applies on the next tick, without restarting the bot.
@@ -401,9 +402,10 @@ class PositionMonitor:
                 entry_value = pos["buy_value"] - pos["sell_value"]
                 ltp = pos.get("last_price")
                 unrealised = pnl_pct = None
-                if ltp is not None and entry_value != 0:
+                if ltp is not None:
                     unrealised = (pos["sell_value"] - pos["buy_value"]) + pos["quantity"] * ltp
-                    pnl_pct = (unrealised / abs(entry_value)) * 100
+                    if entry_value != 0:
+                        pnl_pct = (unrealised / abs(entry_value)) * 100
                 snapshot.append({
                     "instrument_token": token,
                     "strategy_id": pos.get("strategy_id"),

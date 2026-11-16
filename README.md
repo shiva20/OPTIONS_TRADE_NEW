@@ -145,9 +145,46 @@ python backtest.py
 
 ## Dashboard
 
+In **Risk management > Entry filters > Regime source**, choose **Both
+(must agree)** (default), **Daily only**, or **15-minute only**. Save to
+apply to subsequent entry checks without another restart once this version
+is running. Daily uses completed daily candles; 15-minute uses the existing
+two-completed-bar confirmation. Both skips disagreement, and missing or
+unconfirmed selected signals always skip. Disabled timeframes are not fetched
+or used to veto an entry. Strategy selection uses daily ADX in Daily/Both
+mode, and completed 15-minute ADX in 15-minute-only mode. High VIX percentile,
+VIX spike limits, entry cutoff, and all other risk protections remain active.
+Changing the source does not close or reclassify existing positions.
+The setting is persisted as `ENTRY_REGIME_SOURCE` in `risk_settings.json`;
+older files default to `both` until you save a change.
+
+**Entry filters > Run volatile strategy** defaults to **No** (also for older
+settings files). Choose **Yes** and save to allow the existing ATM long
+straddle (buy a call and a put) when VIX percentile is at least 70. This
+high-volatility branch takes priority over Daily/15-minute/Both selection;
+it does not require directional agreement. Below that threshold, normal
+regime-source rules still apply. The straddle premium cap and all risk
+limits, including the VIX spike halt, remain active. No skips volatile
+entries; changing this setting never closes existing positions.
+
 A local web dashboard at `http://localhost:5001` shows open positions
 (live P&L), the live option chain, recent trades, and a live log tail.
 Built on FastAPI + uvicorn.
+
+Temporary connection/DNS failures or timeouts fetching the trading loop's
+VIX quote pause new entries and retry every 30 seconds with the existing
+position/risk state intact. The status phase is `waiting-for-vix` until
+quotes recover. Scheduled square-off does not require a fresh VIX quote.
+This does not guarantee execution during an outage: live exits still need
+broker connectivity, and price-based protection needs a working price feed
+(or live-mode REST fallback).
+
+The **Open P&L (INR)** total sums unrealised P&L across all open legs and
+strategies, refreshing every two seconds from the latest WebSocket-price
+snapshot. It is separate from realised daily P&L and excludes fees. With no
+open positions it is zero; if any leg has no price, the total is unavailable
+rather than a partial sum. The positions panel shows the snapshot timestamp;
+prices do not advance when the market is closed or the price feed is down.
 
 ```bash
 python main.py

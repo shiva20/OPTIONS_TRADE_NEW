@@ -1,6 +1,8 @@
 import json
+import os
+import tempfile
 import unittest
-from unittest.mock import patch
+from unittest.mock import mock_open, patch
 
 from pydantic import ValidationError
 
@@ -8,7 +10,123 @@ import dashboard
 import risk_settings
 
 
+class DashboardPositionsApiTests(unittest.TestCase):
+    def test_total_covers_all_open_legs_and_strategies(self):
+        snapshot = {
+            "updated_at": "2026-11-04T15:00:00+05:30",
+            "positions": [
+                {"strategy_id": "one", "unrealised": 125.5},
+                {"strategy_id": "one", "unrealised": -25},
+                {"strategy_id": "two", "unrealised": -200},
+            ],
+        }
+        with (
+            patch("dashboard.os.path.exists", return_value=True),
+            patch("builtins.open", mock_open(read_data=json.dumps(snapshot))),
+        ):
+            response = dashboard.api_positions()
+
+        self.assertEqual(response["total_unrealised"], -99.5)
+        self.assertEqual(response["positions"], snapshot["positions"])
+        self.assertEqual(response["updated_at"], snapshot["updated_at"])
+
+    def test_total_changes_with_prices_and_returns_zero_when_flat(self):
+        for values, expected in [
+            ([20, -10], 10),
+            ([5, -30], -25),
+            ([0, 0], 0),
+            ([], 0),
+            ([20, None], None),
+        ]:
+            with self.subTest(values=values):
+                snapshot = {"positions": [{"unrealised": v} for v in values]}
+                with (
+                    patch("dashboard.os.path.exists", return_value=True),
+                    patch("builtins.open", mock_open(read_data=json.dumps(snapshot))),
+                ):
+                    response = dashboard.api_positions()
+                self.assertEqual(response["total_unrealised"], expected)
+                self.assertTrue(response["available"])
+
+    def test_missing_snapshot_is_not_reported_as_zero(self):
+        with patch("dashboard.os.path.exists", return_value=False):
+            response = dashboard.api_positions()
+        self.assertFalse(response["available"])
+        self.assertIsNone(response["total_unrealised"])
+
+
 class DashboardRiskApiTests(unittest.TestCase):
+    def test_volatile_option_validation_and_safe_default(self):
+        for value in ("yes", "no"):
+            cleaned, errors = risk_settings.validate({"RUN_VOLATILE_STRATEGY": value})
+            self.assertEqual(cleaned, {"RUN_VOLATILE_STRATEGY": value})
+            self.assertEqual(errors, {})
+        for value in (True, False, None, "true", "", 1):
+            _, errors = risk_settings.validate({"RUN_VOLATILE_STRATEGY": value})
+            self.assertIn("RUN_VOLATILE_STRATEGY", errors)
+        with (
+            patch("risk_settings.os.path.exists", return_value=True),
+            patch("builtins.open", mock_open(read_data="{}")),
+        ):
+            values = risk_settings._read_from_disk(risk_settings._DEFAULTS)
+        self.assertEqual(values["RUN_VOLATILE_STRATEGY"], "no")
+
+    def test_volatile_option_is_saved_and_exposed_to_dashboard(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(risk_settings, "SETTINGS_FILE", os.path.join(directory, "settings.json")),
+            patch.object(risk_settings, "HISTORY_FILE", os.path.join(directory, "history.csv")),
+            patch.object(risk_settings, "_cache", None),
+            patch.object(risk_settings, "_cache_loaded_at", 0),
+        ):
+            for value in ("yes", "no"):
+                response = dashboard.api_update_risk_settings(
+                    dashboard.RiskSettingsUpdate(values={"RUN_VOLATILE_STRATEGY": value})
+                )
+                self.assertTrue(response["saved"])
+                with open(risk_settings.SETTINGS_FILE) as file:
+                    self.assertEqual(json.load(file)["RUN_VOLATILE_STRATEGY"], value)
+                setting = next(
+                    s for s in risk_settings.describe() if s["key"] == "RUN_VOLATILE_STRATEGY"
+                )
+                self.assertEqual(setting["value"], value)
+                self.assertEqual([o["value"] for o in setting["options"]], ["no", "yes"])
+            self.assertEqual(len(risk_settings.recent_history()), 2)
+
+    def test_regime_source_accepts_only_supported_choices(self):
+        for source in ("daily", "15minute", "both"):
+            cleaned, errors = risk_settings.validate({"ENTRY_REGIME_SOURCE": source})
+            self.assertEqual(cleaned, {"ENTRY_REGIME_SOURCE": source})
+            self.assertEqual(errors, {})
+        for source in ("none", "", True, 1, None):
+            _, errors = risk_settings.validate({"ENTRY_REGIME_SOURCE": source})
+            self.assertIn("ENTRY_REGIME_SOURCE", errors)
+
+    def test_regime_source_defaults_for_older_settings_files(self):
+        with (
+            patch("risk_settings.os.path.exists", return_value=True),
+            patch("builtins.open", mock_open(read_data="{}")),
+        ):
+            values = risk_settings._read_from_disk(risk_settings._DEFAULTS)
+        self.assertEqual(values["ENTRY_REGIME_SOURCE"], "both")
+
+    def test_regime_source_is_saved_and_reloaded(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(risk_settings, "SETTINGS_FILE", os.path.join(directory, "settings.json")),
+            patch.object(risk_settings, "HISTORY_FILE", os.path.join(directory, "history.csv")),
+            patch.object(risk_settings, "_cache", None),
+            patch.object(risk_settings, "_cache_loaded_at", 0),
+        ):
+            for source in ("daily", "15minute", "both"):
+                response = dashboard.api_update_risk_settings(
+                    dashboard.RiskSettingsUpdate(values={"ENTRY_REGIME_SOURCE": source})
+                )
+                self.assertTrue(response["saved"])
+                self.assertEqual(risk_settings.current()["ENTRY_REGIME_SOURCE"], source)
+                with open(risk_settings.SETTINGS_FILE) as file:
+                    self.assertEqual(json.load(file)["ENTRY_REGIME_SOURCE"], source)
+
     def test_main_process_can_share_kite_session(self):
         session = object()
 

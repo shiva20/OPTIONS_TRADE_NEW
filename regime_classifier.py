@@ -192,15 +192,20 @@ def classify_15minute_confirmation(candles, now=None):
     return None
 
 
-def resolve_entry_regime(daily_regime, intraday_regime):
+def resolve_entry_regime(daily_regime, intraday_regime, source="both"):
     """Resolve daily and 15-minute signals to a strategy regime.
 
-    Only matching signals select a strategy. Conflicting or missing
-    confirmation remains no-entry.
+    Single-source modes ignore the other signal; both requires agreement.
     """
-    if daily_regime == intraday_regime:
-        return daily_regime
-    return None
+    if source == "daily":
+        selected = daily_regime
+    elif source == "15minute":
+        selected = intraday_regime
+    elif source == "both":
+        selected = daily_regime if daily_regime == intraday_regime else None
+    else:
+        raise ValueError(f"Unknown regime source: {source}")
+    return selected if selected in ("bullish", "bearish", "neutral") else None
 
 
 def _use_debit_spread(adx, vix_percentile):

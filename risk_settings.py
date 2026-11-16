@@ -50,6 +50,21 @@ _REFRESH_INTERVAL_SECONDS = 5
 # count - not opinions about what's wise. Help text describes what the code
 # actually does today, including its quirks.
 SETTINGS = [
+    {"key": "RUN_VOLATILE_STRATEGY", "group": "Entry filters", "label": "Run volatile strategy",
+     "unit": "", "kind": "choice", "min": None, "max": None,
+     "options": [
+         {"value": "no", "label": "No (skip volatile entries)"},
+         {"value": "yes", "label": "Yes (allow long straddle)"},
+     ],
+     "help": "When VIX percentile is 70 or higher, Yes allows the ATM long straddle regardless of regime source. No skips new entries. Premium cap and all risk limits still apply; existing positions are unchanged."},
+    {"key": "ENTRY_REGIME_SOURCE", "group": "Entry filters", "label": "Regime source",
+     "unit": "", "kind": "choice", "min": None, "max": None,
+     "options": [
+         {"value": "both", "label": "Both (must agree)"},
+         {"value": "daily", "label": "Daily only"},
+         {"value": "15minute", "label": "15-minute only"},
+     ],
+     "help": "Select which completed-candle signals allow new entries. Both skips conflicts; 15-minute only skips unconfirmed signals. VIX and risk limits always apply."},
     {"key": "MAX_DAILY_LOSS_RUPEES", "group": "Daily limits", "label": "Max daily loss",
      "unit": "\u20b9", "kind": "float", "min": 1, "max": 100_000_000,
      "help": "Stops new trades for the day once realized losses reach this. Open positions are still watched."},
@@ -84,6 +99,8 @@ SETTINGS = [
 _SPEC = {s["key"]: s for s in SETTINGS}
 
 _DEFAULTS = {
+    "RUN_VOLATILE_STRATEGY": config.RUN_VOLATILE_STRATEGY,
+    "ENTRY_REGIME_SOURCE": config.ENTRY_REGIME_SOURCE,
     "MAX_DAILY_LOSS_RUPEES": config.MAX_DAILY_LOSS_RUPEES,
     "MAX_DRAWDOWN_PCT": config.MAX_DRAWDOWN_PCT,
     "MAX_LOTS_PER_TRADE": config.MAX_LOTS_PER_TRADE,
@@ -119,6 +136,11 @@ def _coerce(spec, raw):
     """Turns a raw value (from JSON, a form, or the file) into the clean
     value for this setting, or raises ValueError with a plain-language
     message."""
+    if spec["kind"] == "choice":
+        if not isinstance(raw, str) or raw not in {option["value"] for option in spec["options"]}:
+            choices = ", ".join(option["value"] for option in spec["options"])
+            raise ValueError(f"Select a valid {spec['label'].lower()}: {choices}.")
+        return raw
     if spec["kind"] == "time":
         if not isinstance(raw, str):
             raise ValueError("Enter a time as HH:MM.")
@@ -320,7 +342,8 @@ def describe():
     values = _get_all(force=True)
     fields = ("key", "group", "label", "unit", "kind", "min", "max", "help")
     return [
-        {**{f: s[f] for f in fields}, "default": _DEFAULTS[s["key"]], "value": values[s["key"]]}
+        {**{f: s[f] for f in fields}, "options": s.get("options", []),
+         "default": _DEFAULTS[s["key"]], "value": values[s["key"]]}
         for s in SETTINGS
     ]
 

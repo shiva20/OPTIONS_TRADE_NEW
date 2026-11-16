@@ -186,14 +186,14 @@
   .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px 22px; }
   .field { display: flex; flex-direction: column; gap: 5px; }
   .field label { font-size: 12.5px; font-weight: 500; }
-  .field input {
+  .field input, .field select {
     background: var(--bg); color: var(--text);
     border: 1px solid var(--border); border-radius: 4px;
     padding: 7px 9px; font-size: 13px; width: 100%;
   }
-  .field input.dirty { border-color: var(--amber); }
-  .field input.invalid { border-color: var(--red); }
-  .field input:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .field input.dirty, .field select.dirty { border-color: var(--amber); }
+  .field input.invalid, .field select.invalid { border-color: var(--red); }
+  .field input:focus-visible, .field select:focus-visible, .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
   .field .help { color: var(--muted); font-size: 11.5px; line-height: 1.45; }
   .field .meta { color: var(--muted); font-size: 11px; font-family: 'IBM Plex Mono', monospace; }
   .field .err { color: var(--red); font-size: 11.5px; }
@@ -221,7 +221,8 @@
   <div class="stat"><span class="label">india vix</span><span id="vixValue" class="value mono">-</span></div>
   <div class="stat"><span class="label">regime</span><span id="regimeValue" class="value mono">-</span></div>
   <div class="stat"><span class="label">open positions</span><span id="openPosValue" class="value mono">-</span></div>
-  <div class="stat"><span class="label">daily p&amp;l</span><span id="pnlValue" class="value mono">-</span></div>
+  <div class="stat"><span class="label">realised daily p&amp;l (INR)</span><span id="pnlValue" class="value mono">-</span></div>
+  <div class="stat"><span class="label">open p&amp;l (INR)</span><span id="openPnlValue" class="value mono">-</span></div>
   <div class="stat grow"><span class="label">last updated</span><span id="updatedValue" class="updated">-</span></div>
 </header>
 
@@ -252,6 +253,7 @@
         <tbody id="positionsBody"></tbody>
       </table>
       <div id="positionsEmpty" class="empty" style="display:none;">No open positions.</div>
+      <p id="positionsUpdated" class="note">Waiting for position prices.</p>
     </div>
   </section>
 
@@ -373,8 +375,26 @@ async function refreshStatus() {
 }
 
 async function refreshPositions() {
-  const res = await fetch("/api/positions");
-  const data = await res.json();
+  const total = document.getElementById("openPnlValue");
+  const updated = document.getElementById("positionsUpdated");
+  let data;
+  try {
+    const res = await fetch("/api/positions", {cache: "no-store"});
+    if (!res.ok) throw new Error(`Position request failed: ${res.status}`);
+    data = await res.json();
+  } catch (error) {
+    total.textContent = "-";
+    total.className = "value mono";
+    updated.textContent = "Could not refresh positions. Displayed prices may be outdated.";
+    console.error(error);
+    return;
+  }
+  total.textContent = pnlSign(data.total_unrealised);
+  total.className = "value mono " + pnlClass(data.total_unrealised);
+  updated.textContent = !data.available
+    ? "Position prices unavailable."
+    : `Prices last updated: ${data.updated_at || "-"} (refreshes every 2 seconds).`
+      + (data.total_unrealised === null ? " Total unavailable: waiting for all leg prices." : "");
   const body = document.getElementById("positionsBody");
   const empty = document.getElementById("positionsEmpty");
   const positions = data.positions || [];
@@ -527,7 +547,7 @@ function clearFieldError(input) {
 
 function updateRiskDirty() {
   let dirty = 0;
-  document.querySelectorAll("#riskFields input").forEach(inp => {
+  document.querySelectorAll("#riskFields input, #riskFields select").forEach(inp => {
     const isDirty = inp.value !== riskSaved[inp.name];
     inp.classList.toggle("dirty", isDirty);
     if (isDirty) dirty++;
@@ -567,8 +587,10 @@ function renderRisk(data) {
       const id = "risk_" + s.key;
       const field = mk("div", { class: "field" });
       const label = mk("label", { for: id }, s.label + (s.unit ? " (" + s.unit + ")" : ""));
-      const input = mk("input", { id, name: s.key, class: "mono", "aria-describedby": id + "_help " + id + "_err" });
-      if (s.kind === "time") {
+      const input = mk(s.kind === "choice" ? "select" : "input", { id, name: s.key, class: "mono", "aria-describedby": id + "_help " + id + "_err" });
+      if (s.kind === "choice") {
+        s.options.forEach(option => input.append(mk("option", {value: option.value}, option.label)));
+      } else if (s.kind === "time") {
         input.type = "time";
       } else {
         input.type = "number";
@@ -622,12 +644,12 @@ function showRiskErrors(errors) {
 document.getElementById("riskForm").addEventListener("submit", async (e) => {
   e.preventDefault();
   const values = {};
-  document.querySelectorAll("#riskFields input").forEach(inp => {
+  document.querySelectorAll("#riskFields input, #riskFields select").forEach(inp => {
     if (inp.value !== riskSaved[inp.name]) values[inp.name] = inp.value;
   });
   if (!Object.keys(values).length) return;
 
-  document.querySelectorAll("#riskFields input").forEach(clearFieldError);
+  document.querySelectorAll("#riskFields input, #riskFields select").forEach(clearFieldError);
   setRiskMsg("Saving...");
   try {
     const res = await fetch("/api/risk-settings", {
@@ -651,7 +673,7 @@ document.getElementById("riskForm").addEventListener("submit", async (e) => {
 });
 
 document.getElementById("riskRevert").addEventListener("click", () => {
-  document.querySelectorAll("#riskFields input").forEach(inp => {
+  document.querySelectorAll("#riskFields input, #riskFields select").forEach(inp => {
     inp.value = riskSaved[inp.name];
     clearFieldError(inp);
   });

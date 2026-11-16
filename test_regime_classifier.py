@@ -228,6 +228,30 @@ class RegimeClassifierTests(unittest.TestCase):
                     regime,
                 )
 
+    def test_single_source_ignores_disabled_signal(self):
+        for regime in ("bullish", "bearish", "neutral"):
+            for other in (None, "bullish", "bearish", "neutral", "volatile"):
+                with self.subTest(regime=regime, other=other):
+                    self.assertEqual(
+                        regime_classifier.resolve_entry_regime(regime, other, "daily"),
+                        regime,
+                    )
+                    self.assertEqual(
+                        regime_classifier.resolve_entry_regime(other, regime, "15minute"),
+                        regime,
+                    )
+
+    def test_missing_or_volatile_selected_source_skips(self):
+        for source in ("daily", "15minute", "both"):
+            for signal in (None, "volatile"):
+                self.assertIsNone(
+                    regime_classifier.resolve_entry_regime(signal, signal, source)
+                )
+
+    def test_unknown_source_is_rejected(self):
+        with self.assertRaises(ValueError):
+            regime_classifier.resolve_entry_regime("bullish", "bullish", "none")
+
     def test_strong_bullish_low_vix_selects_bull_call(self):
         self.assertEqual(
             regime_classifier.select_directional_strategy("bullish", 35, 40),

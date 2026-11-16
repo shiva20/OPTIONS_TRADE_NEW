@@ -8,8 +8,10 @@ import datetime
 import json
 import logging
 import threading
+from requests.exceptions import ConnectionError, Timeout
 
 import config
+import risk_settings
 from auth import get_kite_session
 from data_feed import (
     get_india_vix, get_historical, get_lot_size, get_nearest_expiry,
@@ -18,6 +20,8 @@ from data_feed import (
 from regime_classifier import (
     completed_daily_regime_details,
     classify_15minute_confirmation,
+    completed_intraday_candles,
+    compute_adx,
     resolve_entry_regime,
     select_directional_strategy,
 )
@@ -33,6 +37,57 @@ STATUS_SNAPSHOT_FILE = "bot_status.json"
 
 def market_now():
     return datetime.datetime.now(config.MARKET_TIMEZONE)
+
+
+def entry_signal(kite, underlying, instrument_token, vix_percentile, now, source):
+    """Fetch only enabled timeframes; use their ADX for strategy selection."""
+    daily_regime = confirmation = None
+    adx = None
+    if vix_percentile >= config.IV_RANK_HIGH:
+        enabled = risk_settings.get("RUN_VOLATILE_STRATEGY") == "yes"
+        label = f"source={source}, volatile strategy={'enabled' if enabled else 'disabled'}"
+        logging.info(
+            f"{underlying}: {label}, VIX percentile={vix_percentile:.1f}; "
+            + ("selected=volatile." if enabled else "volatile, entry skipped.")
+        )
+        return "volatile" if enabled else None, None, label
+
+    if source in ("daily", "both"):
+        daily_details = completed_daily_regime_details(
+            get_historical(kite, instrument_token=instrument_token),
+            vix_percentile, now=now,
+        )
+        daily_regime = daily_details["regime"]
+        if daily_regime is not None:
+            adx = daily_details["adx"]
+            logging.info(
+                f"{underlying}: daily signal candle={daily_details['candle_date']}, "
+                f"close={daily_details['close']:.2f}, "
+                f"MA20={daily_details['ma20']:.2f}, MA50={daily_details['ma50']:.2f}, "
+                f"ADX={adx:.2f} (threshold={config.ADX_TREND_THRESHOLD}), "
+                f"VIX percentile={vix_percentile:.1f}; "
+                f"regime={daily_regime} because {daily_details['reason']}."
+            )
+        else:
+            logging.info(f"{underlying}: daily signal unavailable; {daily_details['reason']}.")
+
+    if source in ("15minute", "both"):
+        intraday_candles = get_historical(
+            kite, instrument_token=instrument_token, interval="15minute", days=10,
+        )
+        confirmation = classify_15minute_confirmation(intraday_candles, now=now)
+        if source == "15minute" and confirmation is not None:
+            adx = compute_adx(completed_intraday_candles(intraday_candles, now=now))
+
+    regime = resolve_entry_regime(daily_regime, confirmation, source=source)
+    daily_label = (daily_regime or "unavailable") if source != "15minute" else "disabled"
+    intraday_label = (confirmation or "unconfirmed") if source != "daily" else "disabled"
+    label = f"source={source}, daily={daily_label}, 15m={intraday_label}"
+    logging.info(
+        f"{underlying}: regime calculation {label}; "
+        + (f"selected={regime}." if regime else "entry skipped.")
+    )
+    return regime, adx, label
 
 
 def market_is_open(now=None):
@@ -91,10 +146,11 @@ def run_trading_day(kite, kite_monitor):
     position_monitor.start()
     square_off_started = False
     exit_deadline_alerted = False
+    current_vix = opening_vix
+    vix_feed_failed = False
 
     while market_is_open():
         now = market_now()
-        current_vix = get_india_vix(kite)
 
         if now.time() >= config.INTRADAY_SQUARE_OFF_AT:
             if not square_off_started:
@@ -124,6 +180,27 @@ def run_trading_day(kite, kite_monitor):
             time.sleep(30)
             continue
 
+        try:
+            current_vix = get_india_vix(kite)
+        except (ConnectionError, Timeout) as error:
+            logging.warning("VIX quote unavailable; pausing entries and retrying: %s", error)
+            if not vix_feed_failed:
+                send_alert(
+                    "VIX quote connection failed. New entries paused; retrying "
+                    "in 30 seconds. Position monitor remains running, but "
+                    "protection depends on price-feed connectivity."
+                )
+            vix_feed_failed = True
+            _write_status_snapshot(
+                risk, opening_vix, current_vix, regimes={},
+                phase="waiting-for-vix",
+            )
+            time.sleep(30)
+            continue
+        if vix_feed_failed:
+            send_alert("VIX quotes restored. Normal entry checks resumed.")
+            vix_feed_failed = False
+
         if not risk.can_trade(current_vix, opening_vix):
             _write_status_snapshot(risk, opening_vix, current_vix, regimes={})
             time.sleep(60)
@@ -139,88 +216,24 @@ def run_trading_day(kite, kite_monitor):
                 break
 
             lot_size = get_lot_size(kite, underlying)
-            daily_candles = get_historical(
-                kite, instrument_token=index_tokens[underlying]
+            source = risk_settings.get("ENTRY_REGIME_SOURCE")
+            entry_regime, adx, signal_label = entry_signal(
+                kite, underlying, index_tokens[underlying], vix_percentile, now, source,
             )
-            daily_details = completed_daily_regime_details(
-                daily_candles, vix_percentile, now=now
-            )
-            regime = daily_details["regime"]
-            if regime is None:
-                daily_signal = (
-                    f"{underlying}: daily signal unavailable; "
-                    f"{daily_details['reason']}."
-                )
-            else:
-                daily_signal = (
-                    f"{underlying}: daily signal candle={daily_details['candle_date']}, "
-                    f"close={daily_details['close']:.2f}, "
-                    f"MA20={daily_details['ma20']:.2f}, "
-                    f"MA50={daily_details['ma50']:.2f}, "
-                    f"ADX={daily_details['adx']:.2f} "
-                    f"(threshold={config.ADX_TREND_THRESHOLD}), "
-                    f"VIX percentile={daily_details['vix_percentile']:.1f}; "
-                    f"regime={regime} because {daily_details['reason']}."
-                )
-            logging.info(daily_signal)
-            print(daily_signal)
-
-            if regime == "volatile" or regime is None:
-                label = regime or "insufficient daily data"
-                regimes[underlying] = f"{label} (skipped)"
-                message = (
-                    f"{underlying}: daily regime={label}; entry skipped."
-                )
-                logging.info(message)
-                print(message)
-                continue
-
-            intraday_candles = get_historical(
-                kite,
-                instrument_token=index_tokens[underlying],
-                interval="15minute",
-                days=10,
-            )
-            confirmation = classify_15minute_confirmation(
-                intraday_candles, now=now
-            )
-            entry_regime = resolve_entry_regime(regime, confirmation)
             if entry_regime is None:
-                intraday_label = confirmation or "unconfirmed"
-                regimes[underlying] = (
-                    f"{regime} (15m {intraday_label}; skipped)"
-                )
-                message = (
-                    f"{underlying}: regime calculation daily={regime}, "
-                    f"15m={intraday_label}; signals do not agree, entry skipped."
-                )
-                logging.info(message)
-                print(message)
+                regimes[underlying] = f"{signal_label} (skipped)"
                 continue
 
             strategy = select_directional_strategy(
-                entry_regime,
-                daily_details["adx"],
-                daily_details["vix_percentile"],
+                entry_regime, adx, vix_percentile,
             )
-            if entry_regime == "neutral" and regime != "neutral":
-                message = (
-                    f"{underlying}: daily={regime}, 15m={confirmation} "
-                    "directional conflict; using neutral strategy."
-                )
-            else:
-                message = (
-                    f"{underlying}: regime calculation daily={regime}, "
-                    f"15m={confirmation} confirmed; "
-                    f"strategy={strategy}, lot size={lot_size}."
-                )
+            message = (
+                f"{underlying}: {signal_label}; "
+                f"strategy={strategy}, lot size={lot_size}."
+            )
             logging.info(message)
             print(message)
-            regimes[underlying] = (
-                f"{strategy} (daily {regime}, 15m {confirmation} conflict)"
-                if entry_regime == "neutral" and regime != "neutral"
-                else f"{strategy} (15m confirmed)"
-            )
+            regimes[underlying] = f"{strategy} ({signal_label})"
 
             expiry = get_nearest_expiry(kite, underlying)
             option_chain = get_option_chain(kite, underlying, expiry)

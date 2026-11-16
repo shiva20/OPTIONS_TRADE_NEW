@@ -99,10 +99,14 @@ def api_status():
 @app.get("/api/positions")
 def api_positions():
     if not os.path.exists(POSITIONS_FILE):
-        return {"available": False, "positions": []}
+        return {"available": False, "positions": [], "total_unrealised": None}
     with open(POSITIONS_FILE) as f:
         data = json.load(f)
     data["available"] = True
+    unrealised = [pos.get("unrealised") for pos in data["positions"]]
+    data["total_unrealised"] = (
+        sum(unrealised) if all(value is not None for value in unrealised) else None
+    )
     return data
 
 

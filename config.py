@@ -81,6 +81,8 @@ INTRADAY_EXIT_DEADLINE = datetime.time(15, 25)
 # Starting points only - backtest and tune on your own historical data before
 # trusting these. See regime_classifier.py.
 ADX_TREND_THRESHOLD = 25
+ENTRY_REGIME_SOURCE = "both"  # daily, 15minute, or both
+RUN_VOLATILE_STRATEGY = "no"
 # Debit spreads (bull call / bear put) need a stronger trend than the
 # 25 ADX used to call direction. Below this, keep selling premium.
 ADX_DEBIT_THRESHOLD = 35

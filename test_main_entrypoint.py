@@ -1,10 +1,11 @@
 import datetime
 import unittest
-from unittest.mock import patch
+from unittest.mock import Mock, patch
 from zoneinfo import ZoneInfo
 
 import dashboard
 import main
+import strategies
 
 
 class FakeThread:
@@ -20,6 +21,158 @@ class FakeThread:
 
 
 class MainEntrypointTests(unittest.TestCase):
+    def test_vix_network_failure_recovers_without_losing_monitor_or_square_off(self):
+        for error in (main.ConnectionError("DNS unavailable"), main.Timeout("quote timeout")):
+            with (
+                self.subTest(error=type(error).__name__),
+                patch.object(main, "RiskManager") as risk_class,
+                patch.object(main, "PositionMonitor") as monitor_class,
+                patch.object(main, "get_instrument_token", return_value=123),
+                patch.object(main, "get_india_vix", side_effect=[17.57, error, 17.6]) as vix,
+                patch.object(main, "market_is_open", side_effect=[True, True, True, False]),
+                patch.object(main, "market_now", side_effect=[
+                    datetime.datetime(2026, 11, 11, hour, minute, tzinfo=main.config.MARKET_TIMEZONE)
+                    for hour, minute in [(14, 55), (14, 56), (15, 15)]
+                ]),
+                patch.object(main, "_write_status_snapshot") as status,
+                patch.object(main, "send_alert") as alert,
+                patch.object(main, "send_daily_summary"),
+                patch.object(main.time, "sleep"),
+            ):
+                risk_class.return_value.can_trade.return_value = False
+                monitor = monitor_class.return_value
+                monitor.square_off_all.return_value = 0
+
+                main.run_trading_day(object(), Mock(access_token="test"))
+
+                monitor_class.assert_called_once()
+                monitor.start.assert_called_once()
+                monitor.stop.assert_called_once()
+                self.assertEqual(monitor.square_off_all.call_count, 2)
+                self.assertEqual(vix.call_count, 3)
+                risk_class.return_value.can_trade.assert_called_once_with(17.6, 17.57)
+                self.assertEqual(status.call_args_list[0].kwargs["phase"], "waiting-for-vix")
+                messages = [call.args[0] for call in alert.call_args_list]
+                self.assertTrue(any("New entries paused" in message for message in messages))
+                self.assertTrue(any("VIX quotes restored" in message for message in messages))
+
+    def test_square_off_does_not_require_a_fresh_vix_quote(self):
+        with (
+            patch.object(main, "RiskManager"),
+            patch.object(main, "PositionMonitor") as monitor_class,
+            patch.object(main, "get_instrument_token", return_value=123),
+            patch.object(main, "get_india_vix", side_effect=[17.57, main.ConnectionError("offline")]) as vix,
+            patch.object(main, "market_is_open", side_effect=[True, False]),
+            patch.object(main, "market_now", return_value=datetime.datetime(
+                2026, 11, 11, 15, 15, tzinfo=main.config.MARKET_TIMEZONE
+            )),
+            patch.object(main, "_write_status_snapshot"),
+            patch.object(main, "send_alert"),
+            patch.object(main, "send_daily_summary"),
+            patch.object(main.time, "sleep"),
+        ):
+            monitor_class.return_value.square_off_all.return_value = 0
+            main.run_trading_day(object(), Mock(access_token="test"))
+            vix.assert_called_once()
+            self.assertEqual(monitor_class.return_value.square_off_all.call_count, 2)
+
+    def test_regime_source_fetches_only_enabled_timeframes(self):
+        now = datetime.datetime(2026, 11, 6, 11, 0, tzinfo=main.config.MARKET_TIMEZONE)
+        details = {
+            "regime": "bullish", "adx": 30, "candle_date": "2026-11-05",
+            "close": 120, "ma20": 110, "ma50": 100, "reason": "aligned",
+        }
+        for source, intervals, expected_adx in [
+            ("daily", [None], 30),
+            ("15minute", ["15minute"], 36),
+            ("both", [None, "15minute"], 30),
+        ]:
+            with (
+                self.subTest(source=source),
+                patch.object(main, "get_historical", return_value=[]) as history,
+                patch.object(main, "completed_daily_regime_details", return_value=details),
+                patch.object(main, "classify_15minute_confirmation", return_value="bullish"),
+                patch.object(main, "compute_adx", return_value=36),
+            ):
+                regime, adx, label = main.entry_signal(
+                    object(), "NIFTY", 123, 50, now, source,
+                )
+                self.assertEqual(regime, "bullish")
+                self.assertEqual(adx, expected_adx)
+                self.assertIn(f"source={source}", label)
+                self.assertEqual(
+                    [call.kwargs.get("interval") for call in history.call_args_list],
+                    intervals,
+                )
+
+    def test_high_vix_blocks_every_source(self):
+        for source in ("daily", "15minute", "both"):
+            with (
+                self.subTest(source=source),
+                patch.object(main, "get_historical") as history,
+                patch.object(main.risk_settings, "get", return_value="no"),
+            ):
+                result = main.entry_signal(object(), "NIFTY", 123, 70, main.market_now(), source)
+                self.assertIsNone(result[0])
+                history.assert_not_called()
+
+    def test_volatile_option_allows_straddle_at_threshold_for_every_source(self):
+        for source in ("daily", "15minute", "both"):
+            for percentile in (70, 90):
+                with (
+                    self.subTest(source=source, percentile=percentile),
+                    patch.object(main, "get_historical") as history,
+                    patch.object(main.risk_settings, "get", return_value="yes") as setting,
+                ):
+                    regime, adx, label = main.entry_signal(
+                        object(), "NIFTY", 123, percentile, main.market_now(), source,
+                    )
+                    self.assertEqual(regime, "volatile")
+                    self.assertIn("enabled", label)
+                    self.assertEqual(
+                        main.select_directional_strategy(regime, adx, percentile),
+                        "volatile",
+                    )
+                    self.assertIs(main.STRATEGY_MAP["volatile"], strategies.volatile)
+                    setting.assert_called_once_with("RUN_VOLATILE_STRATEGY")
+                    history.assert_not_called()
+
+    def test_volatile_option_does_not_override_lower_vix_regime(self):
+        with (
+            patch.object(main.risk_settings, "get", return_value="yes") as setting,
+            patch.object(main, "get_historical", return_value=[]),
+            patch.object(main, "classify_15minute_confirmation", return_value="bearish"),
+            patch.object(main, "compute_adx", return_value=30),
+        ):
+            regime, _, _ = main.entry_signal(
+                object(), "NIFTY", 123, 69.9, main.market_now(), "15minute",
+            )
+        self.assertEqual(regime, "bearish")
+        setting.assert_not_called()
+
+    def test_entry_signal_skips_missing_or_conflicting_enabled_signals(self):
+        for source, daily, intraday in [
+            ("daily", None, "bullish"),
+            ("15minute", "bullish", None),
+            ("both", "bullish", "bearish"),
+            ("both", None, "bullish"),
+            ("both", "bullish", None),
+        ]:
+            details = {
+                "regime": daily, "reason": "test", "adx": 30,
+                "candle_date": "2026-11-05", "close": 120, "ma20": 110, "ma50": 100,
+            }
+            with (
+                self.subTest(source=source, daily=daily, intraday=intraday),
+                patch.object(main, "get_historical", return_value=[]),
+                patch.object(main, "completed_daily_regime_details", return_value=details),
+                patch.object(main, "classify_15minute_confirmation", return_value=intraday),
+            ):
+                result = main.entry_signal(
+                    object(), "NIFTY", 123, 50, main.market_now(), source,
+                )
+                self.assertIsNone(result[0])
+
     def test_market_hours_are_evaluated_in_india_time(self):
         utc = ZoneInfo("UTC")
 
