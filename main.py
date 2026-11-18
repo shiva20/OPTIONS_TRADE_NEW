@@ -257,12 +257,16 @@ def run_trading_day(kite, kite_monitor):
                 continue
 
             if config.MODE == "live":
-                if not all(risk.check_liquidity(kite, leg["symbol"]) for leg in legs):
-                    print(f"{underlying}: rejected - one or more legs failed the liquidity check.")
-                    continue
                 if not risk.check_margin(kite, legs):
                     send_alert(f"{underlying}: insufficient margin for proposed trade - skipped.")
                     continue
+
+            if not risk.check_trade_economics(kite, legs, option_chain, underlying):
+                regimes[underlying] = f"{strategy} (trade economics rejected; see logs)"
+                continue
+            if not risk.can_trade(current_vix, opening_vix):
+                logging.info("%s: risk gate changed during entry checks; entry skipped.", underlying)
+                continue
 
             results = execute_legs(kite, legs, underlying, strategy)
             if results and all(r["status"] in ("live", "paper") for r in results):

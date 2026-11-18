@@ -1,4 +1,5 @@
 import datetime
+from contextlib import ExitStack
 import unittest
 from unittest.mock import Mock, patch
 from zoneinfo import ZoneInfo
@@ -21,6 +22,70 @@ class FakeThread:
 
 
 class MainEntrypointTests(unittest.TestCase):
+    def test_cost_gate_blocks_orders_in_paper_and_live_and_rechecks_risk(self):
+        for mode, economics_ok, final_risk_ok in [
+            ("paper", False, True), ("live", False, True),
+            ("paper", True, True), ("live", True, True),
+            ("paper", True, False),
+        ]:
+            legs = [
+                {"symbol": "SHORT-PE", "side": "SELL", "qty": 65},
+                {"symbol": "HEDGE-PE", "side": "BUY", "qty": 65},
+            ]
+            chain = [
+                {"tradingsymbol": "SHORT-PE", "instrument_token": 1},
+                {"tradingsymbol": "HEDGE-PE", "instrument_token": 2},
+            ]
+            with self.subTest(mode=mode, economics_ok=economics_ok, final_risk_ok=final_risk_ok), ExitStack() as stack:
+                for context in (
+                    patch.object(main.config, "MODE", mode),
+                    patch.object(main.config, "UNDERLYINGS", {"NIFTY": {}}),
+                    patch.object(main, "get_instrument_token", return_value=123),
+                    patch.object(main, "get_india_vix", return_value=17),
+                    patch.object(main, "get_vix_percentile", return_value=50),
+                    patch.object(main, "get_lot_size", return_value=65),
+                    patch.object(main, "get_nearest_expiry"),
+                    patch.object(main, "get_option_chain", return_value=chain),
+                    patch.object(main, "entry_signal", return_value=("bullish", 30, "test")),
+                    patch.object(main, "STRATEGY_MAP", {"bullish": Mock(return_value=legs)}),
+                    patch.object(main, "market_is_open", side_effect=[True, False]),
+                    patch.object(main, "market_now", return_value=datetime.datetime(
+                        2026, 11, 17, 12, 0, tzinfo=main.config.MARKET_TIMEZONE,
+                    )),
+                    patch.object(main, "send_alert"),
+                    patch.object(main, "send_daily_summary"),
+                    patch.object(main.time, "sleep"),
+                    patch.object(main.logging, "info"),
+                    patch.object(main.risk_settings, "get", return_value="15minute"),
+                ):
+                    stack.enter_context(context)
+                risk_class = stack.enter_context(patch.object(main, "RiskManager"))
+                monitor_class = stack.enter_context(patch.object(main, "PositionMonitor"))
+                status = stack.enter_context(patch.object(main, "_write_status_snapshot"))
+                execute = stack.enter_context(patch.object(main, "execute_legs", return_value=[]))
+                risk = risk_class.return_value
+                risk.can_trade.side_effect = [True, True, final_risk_ok]
+                risk.check_trade_economics.return_value = economics_ok
+                monitor_class.return_value.has_token_overlap.return_value = False
+                monitor_class.return_value.square_off_all.return_value = 0
+
+                main.run_trading_day(object(), Mock(access_token="test"))
+
+                risk.check_trade_economics.assert_called_once()
+                if economics_ok and final_risk_ok:
+                    execute.assert_called_once()
+                    self.assertLess(
+                        [c[0] for c in risk.mock_calls].index("check_trade_economics"),
+                        len(risk.mock_calls) - 1,
+                    )
+                else:
+                    execute.assert_not_called()
+                if not economics_ok:
+                    self.assertIn(
+                        "economics rejected",
+                        status.call_args_list[0].args[3]["NIFTY"],
+                    )
+
     def test_vix_network_failure_recovers_without_losing_monitor_or_square_off(self):
         for error in (main.ConnectionError("DNS unavailable"), main.Timeout("quote timeout")):
             with (

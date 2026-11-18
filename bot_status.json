@@ -1,1 +1,1 @@
-{"mode": "paper", "opening_vix": 15.67, "current_vix": 15.62, "regimes": {}, "daily_pnl": 481.00000000000273, "open_positions": 0, "phase": "flat", "updated_at": "2026-11-16T15:20:27+05:30"}
+{"mode": "paper", "opening_vix": 15.78, "current_vix": 15.64, "regimes": {"NIFTY": "source=15minute, daily=disabled, 15m=unconfirmed (skipped)", "BANKNIFTY": "source=15minute, daily=disabled, 15m=unconfirmed (skipped)"}, "daily_pnl": 0, "open_positions": 0, "phase": "trading", "updated_at": "2026-11-18T11:21:39+05:30"}

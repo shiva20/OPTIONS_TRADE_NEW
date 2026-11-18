@@ -158,6 +158,52 @@ Changing the source does not close or reclassify existing positions.
 The setting is persisted as `ENTRY_REGIME_SOURCE` in `risk_settings.json`;
 older files default to `both` until you save a change.
 
+**Risk management > Trade economics** screens every proposed complete
+strategy in both paper and live mode. By default, the existing percentage
+take-profit target must leave at least **INR 200 per strategy** after
+estimated round-trip costs, or the entry is skipped. This is potential
+profit **if the target is reached**, not expected return or a guarantee.
+The screen never raises the take-profit percentage to force a trade.
+
+- **Minimum net profit at target** defaults to INR 200. Zero still requires
+  strictly positive estimated net profit.
+- **Extra slippage per side** defaults to 0.5% of each leg's ask premium;
+  **Minimum slippage points** defaults to 0.05 premium points per unit.
+  The larger allowance is reserved on every leg at both entry and exit,
+  in addition to the current bid-ask spread. Quantity matters: 0.05 points
+  on 65 units is INR 3.25 per leg per side, not INR 0.05 per order.
+- Quotes are fetched together. All legs need positive two-sided depth,
+  enough quantity at the best bid and ask, spreads within the configured
+  limit, and quote timestamps no older than 15 seconds. Missing/invalid
+  data skips rather than falling back to last-traded prices alone.
+- Kite's [virtual contract note](https://kite.trade/docs/connect/v3/margins/#virtual-contract-note)
+  supplies brokerage, STT, exchange fees, SEBI charges, stamp duty and GST.
+  It is an estimate-only API: no orders are placed. A two-leg strategy
+  budgets four executed orders; a condor budgets eight. Missing charges,
+  API failures, stale quotes after estimation, zero net premiums and
+  targets beyond the strategy's payoff cap all skip entry.
+
+The gross-target budget uses the smaller absolute net premium from LTP
+marks and estimated bid/ask-plus-slippage entries. To avoid understating
+charges, the hypothetical contract note uses the larger of LTP and the
+ask-plus-slippage price for entry turnover, and increases that price by
+the target percentage for exit turnover on **every** leg. Actual exit
+turnover may still be larger. No estimate can guarantee future spreads,
+slippage, partial-fill/unwind fees or an exit during a connectivity outage;
+exercise/assignment charges, subscriptions and income tax are not covered.
+The existing intraday square-off is intended to avoid holding to exercise.
+Verify the broker's final contract note.
+
+The live log shows gross target, total entry-plus-exit charges,
+spread/slippage allowance, estimated net target, minimum and allow/skip
+decision. Existing positions, stop-losses and scheduled square-off are
+unchanged: exits are never held back to recover charges. Changing the
+take-profit setting later changes existing positions' gross exit target;
+their entry screen is not rerun. Dashboard and trade-ledger P/L remain
+**gross** (fees are not deducted from those accounting fields). The new
+settings use these defaults for older settings files and are persisted
+when saved from the dashboard.
+
 **Entry filters > Run volatile strategy** defaults to **No** (also for older
 settings files). Choose **Yes** and save to allow the existing ATM long
 straddle (buy a call and a put) when VIX percentile is at least 70. This

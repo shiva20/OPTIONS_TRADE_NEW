@@ -50,6 +50,15 @@ _REFRESH_INTERVAL_SECONDS = 5
 # count - not opinions about what's wise. Help text describes what the code
 # actually does today, including its quirks.
 SETTINGS = [
+    {"key": "MIN_NET_TARGET_PROFIT_RUPEES", "group": "Trade economics", "label": "Minimum net profit at target",
+     "unit": "\u20b9 per strategy", "kind": "float", "min": 0, "max": 10_000_000,
+     "help": "Skip entry unless the current take-profit target leaves at least this much after estimated entry/exit charges, spread and slippage. A screening estimate, not guaranteed profit. Zero still requires positive net profit."},
+    {"key": "ESTIMATED_SLIPPAGE_PCT", "group": "Trade economics", "label": "Extra slippage per side",
+     "unit": "% of ask premium", "kind": "float", "min": 0, "max": 20,
+     "help": "Reserve extra adverse movement beyond bid/ask for each leg at entry and exit. Uses the larger of this percentage and Minimum slippage points."},
+    {"key": "MIN_SLIPPAGE_POINTS", "group": "Trade economics", "label": "Minimum slippage points",
+     "unit": "premium points per side", "kind": "float", "min": 0, "max": 100,
+     "help": "Minimum extra slippage per unit of every leg, on both entry and exit. Multiplied by order quantity; bid-ask spread is reserved separately."},
     {"key": "RUN_VOLATILE_STRATEGY", "group": "Entry filters", "label": "Run volatile strategy",
      "unit": "", "kind": "choice", "min": None, "max": None,
      "options": [
@@ -85,10 +94,10 @@ SETTINGS = [
      "help": "Closes a leg when its loss reaches this share of the premium it was opened at."},
     {"key": "TAKE_PROFIT_PCT", "group": "Exits", "label": "Take-profit",
      "unit": "% of entry premium", "kind": "float", "min": 1, "max": 1000,
-     "help": "Closes a leg when its profit reaches this share of the premium it was opened at."},
+     "help": "Closes the entire strategy when combined gross profit reaches this share of its net entry premium. The entry cost screen checks whether this target can cover estimated costs; it does not raise the exit target."},
     {"key": "MAX_BID_ASK_SPREAD_PCT", "group": "Entry filters", "label": "Max bid-ask spread",
      "unit": "% of ask", "kind": "float", "min": 0.1, "max": 100,
-     "help": "Live mode only. Skips a trade if any leg's bid-ask spread is wider than this."},
+     "help": "Skips a trade in paper or live mode if any leg's bid-ask spread is wider than this. The cost screen also requires enough quantity at the best bid and ask."},
     {"key": "VIX_SPIKE_HALT_PCT", "group": "Entry filters", "label": "VIX spike halt",
      "unit": "% above open", "kind": "float", "min": 1, "max": 500,
      "help": "Stops new trades if India VIX climbs this much above its opening level."},
@@ -99,6 +108,9 @@ SETTINGS = [
 _SPEC = {s["key"]: s for s in SETTINGS}
 
 _DEFAULTS = {
+    "MIN_NET_TARGET_PROFIT_RUPEES": config.MIN_NET_TARGET_PROFIT_RUPEES,
+    "ESTIMATED_SLIPPAGE_PCT": config.ESTIMATED_SLIPPAGE_PCT,
+    "MIN_SLIPPAGE_POINTS": config.MIN_SLIPPAGE_POINTS,
     "RUN_VOLATILE_STRATEGY": config.RUN_VOLATILE_STRATEGY,
     "ENTRY_REGIME_SOURCE": config.ENTRY_REGIME_SOURCE,
     "MAX_DAILY_LOSS_RUPEES": config.MAX_DAILY_LOSS_RUPEES,

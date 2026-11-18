@@ -56,6 +56,31 @@ class DashboardPositionsApiTests(unittest.TestCase):
 
 
 class DashboardRiskApiTests(unittest.TestCase):
+    def test_trade_economics_settings_validate_persist_and_default(self):
+        updates = {
+            "MIN_NET_TARGET_PROFIT_RUPEES": "200",
+            "ESTIMATED_SLIPPAGE_PCT": "0.75",
+            "MIN_SLIPPAGE_POINTS": "0.1",
+        }
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(risk_settings, "SETTINGS_FILE", os.path.join(directory, "settings.json")),
+            patch.object(risk_settings, "HISTORY_FILE", os.path.join(directory, "history.csv")),
+            patch.object(risk_settings, "_cache", None),
+            patch.object(risk_settings, "_cache_loaded_at", 0),
+        ):
+            self.assertEqual(risk_settings.current()["MIN_NET_TARGET_PROFIT_RUPEES"], 200)
+            self.assertTrue(dashboard.api_update_risk_settings(
+                dashboard.RiskSettingsUpdate(values=updates),
+            )["saved"])
+            for key, raw in updates.items():
+                setting = next(s for s in risk_settings.describe() if s["key"] == key)
+                self.assertEqual(setting["value"], float(raw))
+            for key in updates:
+                for bad in (-1, float("nan"), float("inf"), True, None):
+                    _, errors = risk_settings.validate({key: bad})
+                    self.assertIn(key, errors)
+
     def test_volatile_option_validation_and_safe_default(self):
         for value in ("yes", "no"):
             cleaned, errors = risk_settings.validate({"RUN_VOLATILE_STRATEGY": value})

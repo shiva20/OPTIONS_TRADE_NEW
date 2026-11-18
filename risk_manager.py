@@ -9,9 +9,13 @@ triggers (an order attempt vs. every price tick).
 """
 import datetime
 import threading
+import logging
+from requests.exceptions import RequestException
+from kiteconnect.exceptions import KiteException
 import config
 import risk_settings
 from alerts import send_alert
+from trade_economics import CostEstimateError, estimate_trade_economics
 
 
 class RiskManager:
@@ -120,6 +124,27 @@ class RiskManager:
             return False
         spread_pct = (ask - bid) / ask * 100
         return spread_pct <= risk_settings.get("MAX_BID_ASK_SPREAD_PCT")
+
+    def check_trade_economics(self, kite, legs, option_chain, underlying):
+        try:
+            estimate = estimate_trade_economics(
+                kite, legs, option_chain, risk_settings.current(),
+            )
+        except (CostEstimateError, RequestException, KiteException) as error:
+            logging.warning(
+                "%s: trade economics unavailable; entry skipped: %s", underlying, error,
+            )
+            return False
+        message = (
+            f"{underlying}: trade economics gross target=INR {estimate.gross_target:.2f}, "
+            f"round-trip charges=INR {estimate.charges:.2f}, "
+            f"spread/slippage=INR {estimate.execution_allowance:.2f}, "
+            f"net target=INR {estimate.net_target:.2f}, "
+            f"minimum=INR {estimate.minimum_net:.2f}; "
+            + ("entry allowed." if estimate.allowed else "entry skipped.")
+        )
+        logging.info(message)
+        return estimate.allowed
 
     def check_margin(self, kite, legs):
         """Confirms you actually have the margin for the FULL multi-leg

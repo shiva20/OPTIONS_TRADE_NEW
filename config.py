@@ -71,6 +71,10 @@ EXIT_RETRY_SECONDS = 5
 UNWIND_RETRY_ATTEMPTS = 3
 
 # --- Entry filters ---
+MIN_NET_TARGET_PROFIT_RUPEES = 200  # per complete strategy, after estimated round-trip friction
+ESTIMATED_SLIPPAGE_PCT = 0.5       # extra adverse movement per leg, per side, beyond bid/ask
+MIN_SLIPPAGE_POINTS = 0.05         # minimum premium-point allowance per leg, per side
+MAX_ENTRY_QUOTE_AGE_SECONDS = 15
 MAX_BID_ASK_SPREAD_PCT = 5         # reject strikes with a wider spread than this - illiquid
 VIX_SPIKE_HALT_PCT = 15            # halt new entries if India VIX jumps this % intraday
 NO_NEW_ENTRY_AFTER = datetime.time(14, 45)  # no new positions in the last ~45 min of trading
