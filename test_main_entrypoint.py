@@ -22,16 +22,16 @@ class FakeThread:
 
 
 class MainEntrypointTests(unittest.TestCase):
-    def test_cost_gate_blocks_orders_in_paper_and_live_and_rechecks_risk(self):
+    def test_scaled_orders_go_through_risk_and_cost_checks_in_paper_and_live(self):
         for mode, economics_ok, final_risk_ok in [
             ("paper", False, True), ("live", False, True),
             ("paper", True, True), ("live", True, True),
             ("paper", True, False),
         ]:
-            legs = [
-                {"symbol": "SHORT-PE", "side": "SELL", "qty": 65},
-                {"symbol": "HEDGE-PE", "side": "BUY", "qty": 65},
-            ]
+            build_legs = Mock(side_effect=lambda kite, underlying, chain, qty: [
+                {"symbol": "SHORT-PE", "side": "SELL", "qty": qty},
+                {"symbol": "HEDGE-PE", "side": "BUY", "qty": qty},
+            ])
             chain = [
                 {"tradingsymbol": "SHORT-PE", "instrument_token": 1},
                 {"tradingsymbol": "HEDGE-PE", "instrument_token": 2},
@@ -47,7 +47,7 @@ class MainEntrypointTests(unittest.TestCase):
                     patch.object(main, "get_nearest_expiry"),
                     patch.object(main, "get_option_chain", return_value=chain),
                     patch.object(main, "entry_signal", return_value=("bullish", 30, "test")),
-                    patch.object(main, "STRATEGY_MAP", {"bullish": Mock(return_value=legs)}),
+                    patch.object(main, "STRATEGY_MAP", {"bullish": build_legs}),
                     patch.object(main, "market_is_open", side_effect=[True, False]),
                     patch.object(main, "market_now", return_value=datetime.datetime(
                         2026, 11, 17, 12, 0, tzinfo=main.config.MARKET_TIMEZONE,
@@ -56,13 +56,17 @@ class MainEntrypointTests(unittest.TestCase):
                     patch.object(main, "send_daily_summary"),
                     patch.object(main.time, "sleep"),
                     patch.object(main.logging, "info"),
-                    patch.object(main.risk_settings, "get", return_value="15minute"),
+                    patch.object(main.risk_settings, "get", side_effect={
+                        "ENTRY_REGIME_SOURCE": "15minute", "LOTS_PER_STRATEGY": 10,
+                    }.__getitem__),
                 ):
                     stack.enter_context(context)
                 risk_class = stack.enter_context(patch.object(main, "RiskManager"))
                 monitor_class = stack.enter_context(patch.object(main, "PositionMonitor"))
                 status = stack.enter_context(patch.object(main, "_write_status_snapshot"))
-                execute = stack.enter_context(patch.object(main, "execute_legs", return_value=[]))
+                execute = stack.enter_context(patch.object(
+                    main, "execute_legs", return_value=[{"status": mode}] * 2,
+                ))
                 risk = risk_class.return_value
                 risk.can_trade.side_effect = [True, True, final_risk_ok]
                 risk.check_trade_economics.return_value = economics_ok
@@ -72,8 +76,19 @@ class MainEntrypointTests(unittest.TestCase):
                 main.run_trading_day(object(), Mock(access_token="test"))
 
                 risk.check_trade_economics.assert_called_once()
+                legs, broker_lot_size, index = risk.validate_order_legs.call_args.args
+                self.assertEqual((broker_lot_size, index), (65, "NIFTY"))
+                self.assertEqual([leg["qty"] for leg in legs], [650, 650])
+                self.assertEqual(risk.check_trade_economics.call_args.args[1], legs)
+                if mode == "live":
+                    self.assertEqual(risk.check_margin.call_args.args[1], legs)
                 if economics_ok and final_risk_ok:
                     execute.assert_called_once()
+                    self.assertEqual(execute.call_args.args[1], legs)
+                    registration = monitor_class.return_value.register_strategy_fill
+                    self.assertEqual(registration.call_args.args, (
+                        "NIFTY", legs, [{"status": mode}] * 2, 65,
+                    ))
                     self.assertLess(
                         [c[0] for c in risk.mock_calls].index("check_trade_economics"),
                         len(risk.mock_calls) - 1,

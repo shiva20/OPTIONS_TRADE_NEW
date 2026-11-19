@@ -158,6 +158,14 @@ Changing the source does not close or reclassify existing positions.
 The setting is persisted as `ENTRY_REGIME_SOURCE` in `risk_settings.json`;
 older files default to `both` until you save a change.
 
+**Risk management > Position size > Lots per strategy** sets the actual
+number of lots on every leg of a new strategy (default: one). The bot
+multiplies the broker's contract lot size by this setting and checks the
+full quantity against the per-leg and per-index caps. The per-index cap
+includes existing open strategies; the bot skips rather than reducing
+order size. This setting applies in both paper and live mode and does
+not resize open positions.
+
 **Risk management > Trade economics** screens every proposed complete
 strategy in both paper and live mode. By default, the existing percentage
 take-profit target must leave at least **INR 200 per strategy** after
@@ -216,6 +224,18 @@ entries; changing this setting never closes existing positions.
 A local web dashboard at `http://localhost:5001` shows open positions
 (live P&L), the live option chain, recent trades, and a live log tail.
 Built on FastAPI + uvicorn.
+
+Each managed group in **Open positions** has an **Exit strategy** button.
+Confirm to request closing every remaining leg of that specific strategy;
+short options are closed before their protective long legs. The request is
+asynchronous: **Exit pending** is not proof of closure. Verify the dashboard,
+logs and (in live mode) Kite positions and order book. Failed or partially
+filled legs remain pending and may be retried; uncertain live orders require
+an immediate broker check instead of blind manual retries. Other strategies
+stay open, and the bot can open new trades later under normal entry rules.
+The button requires an active in-process position monitor and cannot manage
+untracked broker positions or stale snapshots. A network or order failure can
+prevent closure. The button does not replace the entry kill switch.
 
 Temporary connection/DNS failures or timeouts fetching the trading loop's
 VIX quote pause new entries and retry every 30 seconds with the existing

@@ -254,6 +254,7 @@
       </table>
       <div id="positionsEmpty" class="empty" style="display:none;">No open positions.</div>
       <p id="positionsUpdated" class="note">Waiting for position prices.</p>
+      <p id="exitMessage" class="note" role="status" aria-live="polite"></p>
     </div>
   </section>
 
@@ -326,7 +327,10 @@
 
 <script>
 const UNDERLYINGS = {{ underlyings_json | safe }};
+const EXIT_TOKEN = {{ exit_token_json | safe }};
 let activeUnderlying = UNDERLYINGS[0];
+const exitRequestsInFlight = new Set();
+let lastManualExit = null;
 
 function fmtNum(n, digits = 2) {
   if (n === null || n === undefined || n === "") return "-";
@@ -398,6 +402,11 @@ async function refreshPositions() {
   const body = document.getElementById("positionsBody");
   const empty = document.getElementById("positionsEmpty");
   const positions = data.positions || [];
+  if (lastManualExit && data.strategy_states?.[lastManualExit.id]?.closed) {
+    document.getElementById("exitMessage").textContent =
+      `${lastManualExit.underlying} strategy exit completed in ${data.mode} mode. Verify the trade ledger and, in live mode, Kite positions and orders.`;
+    lastManualExit = null;
+  }
 
   if (positions.length === 0) {
     body.innerHTML = "";
@@ -406,15 +415,77 @@ async function refreshPositions() {
   }
   empty.style.display = "none";
 
-  body.innerHTML = positions.map(p => `
-    <tr>
-      <td>${p.tradingsymbol}</td>
-      <td class="${p.quantity >= 0 ? 'side-buy' : 'side-sell'}">${p.quantity}</td>
-      <td>${fmtNum(p.last_price)}</td>
-      <td class="${pnlClass(p.unrealised)}">${pnlSign(p.unrealised)}</td>
-      <td class="${pnlClass(p.pnl_pct)}">${p.pnl_pct !== null ? fmtNum(p.pnl_pct, 1) + '%' : '-'}</td>
-    </tr>
-  `).join("");
+  body.replaceChildren();
+  const groups = new Map();
+  positions.forEach(p => {
+    const key = p.strategy_id || null;
+    if (!groups.has(key)) groups.set(key, []);
+    groups.get(key).push(p);
+  });
+  for (const [id, legs] of groups) {
+    const state = data.strategy_states?.[id];
+    const groupRow = document.createElement("tr");
+    const groupCell = document.createElement("td");
+    groupCell.colSpan = 5;
+    const label = document.createElement("span");
+    label.textContent = state && !state.closed ? `${state.underlying} strategy ` : "Unmanaged or stale positions ";
+    groupCell.append(label);
+    if (state && !state.closed && data.exit_controls_available) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "btn";
+      button.textContent = state.requires_operator_check ? "Check broker orders now"
+        : state.requires_broker_sync ? "Exit awaiting broker check"
+        : state.pending || exitRequestsInFlight.has(id) ? "Exit pending" : "Exit strategy";
+      button.disabled = state.pending || exitRequestsInFlight.has(id);
+      button.addEventListener("click", () => requestStrategyExit(id, state.underlying, legs, data.mode));
+      groupCell.append(button);
+    } else {
+      groupCell.append(document.createTextNode("(manual exit unavailable; check broker)"));
+    }
+    groupRow.append(groupCell);
+    body.append(groupRow);
+    legs.forEach(p => {
+      const row = document.createElement("tr");
+      const values = [p.tradingsymbol, p.quantity, fmtNum(p.last_price),
+        pnlSign(p.unrealised), p.pnl_pct != null ? fmtNum(p.pnl_pct, 1) + "%" : "-"];
+      const classes = ["", p.quantity >= 0 ? "side-buy" : "side-sell", "",
+        pnlClass(p.unrealised), pnlClass(p.pnl_pct)];
+      values.forEach((value, index) => {
+        const cell = document.createElement("td");
+        cell.textContent = value;
+        cell.className = classes[index];
+        row.append(cell);
+      });
+      body.append(row);
+    });
+  }
+}
+
+async function requestStrategyExit(id, underlying, legs, mode) {
+  const description = legs.map(p => `${p.tradingsymbol} (${p.quantity})`).join(", ");
+  if (!window.confirm(`Exit ALL legs of this ${mode} ${underlying} strategy?\n${description}\n\nNew entries may occur later. Confirm broker positions and fills.`)) return;
+  const message = document.getElementById("exitMessage");
+  exitRequestsInFlight.add(id);
+  await refreshPositions();
+  try {
+    const response = await fetch(`/api/strategies/${encodeURIComponent(id)}/exit`, {
+      method: "POST",
+      headers: {"X-Exit-Token": EXIT_TOKEN},
+    });
+    const result = await response.json();
+    message.textContent = result.message || "Exit status unavailable; check broker positions immediately.";
+    if (response.ok && (result.status === "accepted" || result.status === "pending")) {
+      lastManualExit = {id, underlying};
+    }
+    if (!response.ok) message.textContent = "Exit not accepted: " + message.textContent;
+  } catch (error) {
+    message.textContent = "Exit request outcome unknown. Check the dashboard and broker orders before retrying.";
+    console.error(error);
+  } finally {
+    exitRequestsInFlight.delete(id);
+    await refreshPositions();
+  }
 }
 
 async function refreshTrades() {

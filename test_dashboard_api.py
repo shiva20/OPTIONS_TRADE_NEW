@@ -11,6 +11,37 @@ import risk_settings
 
 
 class DashboardPositionsApiTests(unittest.TestCase):
+    def test_manual_exit_rejects_invalid_token_and_unavailable_monitor(self):
+        monitor = unittest.mock.Mock()
+        with patch.object(dashboard, "_monitor", monitor):
+            response = dashboard.api_exit_strategy("strategy-1", x_exit_token="invalid")
+        self.assertEqual(response.status_code, 403)
+        monitor.request_manual_exit.assert_not_called()
+        with patch.object(dashboard, "_monitor", None):
+            response = dashboard.api_exit_strategy("strategy-1", x_exit_token=dashboard._exit_token)
+        self.assertEqual(response.status_code, 503)
+
+    def test_manual_exit_returns_accepted_pending_or_not_found(self):
+        monitor = unittest.mock.Mock()
+        with patch.object(dashboard, "_monitor", monitor):
+            for result, status in (("accepted", 202), ("pending", 202), ("not_found", 404), ("unavailable", 503)):
+                with self.subTest(result=result):
+                    monitor.request_manual_exit.return_value = result
+                    response = dashboard.api_exit_strategy("strategy-1", x_exit_token=dashboard._exit_token)
+                    self.assertEqual(response.status_code, status)
+                    self.assertEqual(json.loads(response.body)["status"], result)
+            self.assertEqual(monitor.request_manual_exit.call_count, 4)
+
+    def test_old_monitor_cannot_clear_replacement(self):
+        old, new = object(), object()
+        with patch.object(dashboard, "_monitor", None):
+            dashboard.set_position_monitor(old)
+            dashboard.set_position_monitor(new)
+            dashboard.clear_position_monitor(old)
+            self.assertIs(dashboard._monitor, new)
+            dashboard.clear_position_monitor(new)
+            self.assertIsNone(dashboard._monitor)
+
     def test_total_covers_all_open_legs_and_strategies(self):
         snapshot = {
             "updated_at": "2026-11-04T15:00:00+05:30",

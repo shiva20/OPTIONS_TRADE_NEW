@@ -4423,3 +4423,756 @@ Reminder: cross-check fills against Kite's own Tradebook, not just this ledger.
 2026-11-18 00:46:38,690 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
 2026-11-18 00:51:39,789 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
 2026-11-18 00:51:39,848 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 00:56:40,142 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 00:56:40,303 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 01:01:40,656 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 01:01:40,769 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 01:06:41,438 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 01:06:41,536 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 01:08:43,596 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 15.65
+2026-11-18 01:08:43,898 INFO Position-monitor WebSocket connected.
+2026-11-18 01:08:46,065 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 01:08:46,139 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 01:13:46,421 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 01:13:46,502 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 01:18:48,029 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-18 01:18:48,030 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65.
+2026-11-18 01:18:48,210 INFO NIFTY: trade economics gross target=INR 299.48, round-trip charges=INR 131.07, spread/slippage=INR 193.35, net target=INR -24.94, minimum=INR 200.00; entry skipped.
+2026-11-18 01:18:48,322 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 01:23:48,717 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=60.8; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:23:48,717 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:23:48,717 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 01:23:48,896 INFO NIFTY: trade economics gross target=INR 308.10, round-trip charges=INR 133.83, spread/slippage=INR 204.79, net target=INR -30.52, minimum=INR 200.00; entry skipped.
+2026-11-18 01:23:48,969 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=60.8; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:23:48,969 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:23:48,970 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 01:23:49,158 INFO BANKNIFTY: trade economics gross target=INR 354.45, round-trip charges=INR 144.68, spread/slippage=INR 282.38, net target=INR -72.61, minimum=INR 200.00; entry skipped.
+2026-11-18 01:28:49,453 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=61.4; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:28:49,453 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:28:49,453 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 01:28:49,744 INFO NIFTY: trade economics gross target=INR 312.48, round-trip charges=INR 134.62, spread/slippage=INR 204.79, net target=INR -26.93, minimum=INR 200.00; entry skipped.
+2026-11-18 01:28:49,822 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=61.4; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:28:49,823 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:28:49,823 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 01:28:50,002 INFO BANKNIFTY: trade economics gross target=INR 363.22, round-trip charges=INR 146.39, spread/slippage=INR 280.46, net target=INR -63.63, minimum=INR 200.00; entry skipped.
+2026-11-18 01:33:50,300 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=61.4; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:33:50,300 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:33:50,301 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 01:33:50,594 INFO NIFTY: trade economics gross target=INR 291.85, round-trip charges=INR 131.97, spread/slippage=INR 190.62, net target=INR -30.74, minimum=INR 200.00; entry skipped.
+2026-11-18 01:33:50,661 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=61.4; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:33:50,661 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:33:50,661 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 01:33:50,855 INFO BANKNIFTY: trade economics gross target=INR 346.35, round-trip charges=INR 143.15, spread/slippage=INR 267.06, net target=INR -63.86, minimum=INR 200.00; entry skipped.
+2026-11-18 01:38:51,155 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=59.1; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:38:51,155 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:38:51,155 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 01:38:51,353 INFO NIFTY: trade economics gross target=INR 299.00, round-trip charges=INR 132.89, spread/slippage=INR 197.67, net target=INR -31.56, minimum=INR 200.00; entry skipped.
+2026-11-18 01:38:51,417 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=59.1; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:38:51,417 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:38:51,417 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 01:38:51,669 INFO BANKNIFTY: trade economics gross target=INR 356.62, round-trip charges=INR 145.00, spread/slippage=INR 276.21, net target=INR -64.59, minimum=INR 200.00; entry skipped.
+2026-11-18 01:43:51,987 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=60.2; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:43:51,988 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:43:51,988 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 01:43:52,160 INFO NIFTY: trade economics gross target=INR 293.63, round-trip charges=INR 132.25, spread/slippage=INR 195.04, net target=INR -33.66, minimum=INR 200.00; entry skipped.
+2026-11-18 01:43:52,230 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=60.2; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:43:52,231 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:43:52,231 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 01:43:52,482 INFO BANKNIFTY: trade economics gross target=INR 352.27, round-trip charges=INR 144.93, spread/slippage=INR 275.91, net target=INR -68.57, minimum=INR 200.00; entry skipped.
+2026-11-18 01:48:52,741 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=60.8; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:48:52,743 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:48:52,743 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 01:48:52,951 INFO NIFTY: trade economics gross target=INR 314.60, round-trip charges=INR 134.85, spread/slippage=INR 195.98, net target=INR -16.23, minimum=INR 200.00; entry skipped.
+2026-11-18 01:48:53,026 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=60.8; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:48:53,026 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:48:53,027 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 01:48:53,219 INFO BANKNIFTY: trade economics gross target=INR 346.05, round-trip charges=INR 142.36, spread/slippage=INR 270.54, net target=INR -66.85, minimum=INR 200.00; entry skipped.
+2026-11-18 01:53:53,577 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=60.8; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:53:53,578 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:53:53,578 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 01:53:53,744 INFO NIFTY: trade economics gross target=INR 331.17, round-trip charges=INR 137.99, spread/slippage=INR 225.23, net target=INR -32.05, minimum=INR 200.00; entry skipped.
+2026-11-18 01:53:53,816 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=60.8; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:53:53,817 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:53:53,817 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 01:53:53,991 INFO BANKNIFTY: trade economics gross target=INR 344.47, round-trip charges=INR 143.55, spread/slippage=INR 276.24, net target=INR -75.32, minimum=INR 200.00; entry skipped.
+2026-11-18 01:58:54,324 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=61.4; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:58:54,325 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:58:54,326 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 01:58:54,512 INFO NIFTY: trade economics gross target=INR 290.55, round-trip charges=INR 131.45, spread/slippage=INR 178.72, net target=INR -19.62, minimum=INR 200.00; entry skipped.
+2026-11-18 01:58:54,580 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=61.4; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 01:58:54,580 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 01:58:54,580 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 01:58:54,757 INFO BANKNIFTY: trade economics gross target=INR 340.42, round-trip charges=INR 141.94, spread/slippage=INR 238.07, net target=INR -39.59, minimum=INR 200.00; entry skipped.
+2026-11-18 02:03:55,006 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=62.6; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:03:55,007 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:03:55,007 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 02:03:55,636 INFO NIFTY: trade economics gross target=INR 315.25, round-trip charges=INR 135.41, spread/slippage=INR 205.36, net target=INR -25.52, minimum=INR 200.00; entry skipped.
+2026-11-18 02:03:55,708 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=62.6; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:03:55,709 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:03:55,709 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 02:03:55,879 INFO BANKNIFTY: trade economics gross target=INR 354.52, round-trip charges=INR 145.35, spread/slippage=INR 273.15, net target=INR -63.98, minimum=INR 200.00; entry skipped.
+2026-11-18 02:08:56,251 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=62.6; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:08:56,251 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:08:56,251 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 02:08:56,434 INFO NIFTY: trade economics gross target=INR 303.22, round-trip charges=INR 133.60, spread/slippage=INR 194.09, net target=INR -24.47, minimum=INR 200.00; entry skipped.
+2026-11-18 02:08:56,502 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=62.6; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:08:56,502 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:08:56,503 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 02:08:56,677 INFO BANKNIFTY: trade economics gross target=INR 351.82, round-trip charges=INR 145.14, spread/slippage=INR 272.31, net target=INR -65.63, minimum=INR 200.00; entry skipped.
+2026-11-18 02:13:56,990 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=62.0; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:13:56,991 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:13:56,991 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 02:13:57,274 INFO NIFTY: trade economics gross target=INR 294.93, round-trip charges=INR 132.42, spread/slippage=INR 182.72, net target=INR -20.21, minimum=INR 200.00; entry skipped.
+2026-11-18 02:13:57,356 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=62.0; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:13:57,356 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:13:57,356 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 02:13:57,542 INFO BANKNIFTY: trade economics gross target=INR 355.95, round-trip charges=INR 146.93, spread/slippage=INR 276.71, net target=INR -67.69, minimum=INR 200.00; entry skipped.
+2026-11-18 02:18:57,857 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=63.2; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:18:57,857 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:18:57,857 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65.
+2026-11-18 02:18:58,166 INFO NIFTY: trade economics gross target=INR 297.53, round-trip charges=INR 133.12, spread/slippage=INR 185.61, net target=INR -21.20, minimum=INR 200.00; entry skipped.
+2026-11-18 02:18:58,253 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=63.2; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:18:58,253 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:18:58,254 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30.
+2026-11-18 02:18:58,445 INFO BANKNIFTY: trade economics gross target=INR 360.07, round-trip charges=INR 147.16, spread/slippage=INR 289.65, net target=INR -76.74, minimum=INR 200.00; entry skipped.
+2026-11-18 02:20:56,414 INFO NIFTY: daily signal unavailable; test.
+2026-11-18 02:20:56,414 INFO NIFTY: regime calculation source=daily, daily=unavailable, 15m=disabled; entry skipped.
+2026-11-18 02:20:56,414 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 02:20:56,414 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because test.
+2026-11-18 02:20:56,414 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=bearish; entry skipped.
+2026-11-18 02:20:56,414 INFO NIFTY: daily signal unavailable; test.
+2026-11-18 02:20:56,414 INFO NIFTY: regime calculation source=both, daily=unavailable, 15m=bullish; entry skipped.
+2026-11-18 02:20:56,414 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because test.
+2026-11-18 02:20:56,414 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=unconfirmed; entry skipped.
+2026-11-18 02:20:56,414 INFO NIFTY: source=daily, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-18 02:20:56,415 INFO NIFTY: source=15minute, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-18 02:20:56,415 INFO NIFTY: source=both, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-18 02:20:56,436 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because aligned.
+2026-11-18 02:20:56,437 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:20:56,438 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-18 02:20:56,438 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because aligned.
+2026-11-18 02:20:56,438 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=bullish; selected=bullish.
+2026-11-18 02:20:56,449 WARNING VIX quote unavailable; pausing entries and retrying: DNS unavailable
+2026-11-18 02:20:56,450 WARNING VIX quote unavailable; pausing entries and retrying: quote timeout
+2026-11-18 02:20:56,450 INFO NIFTY: source=daily, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-18 02:20:56,451 INFO NIFTY: source=daily, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-18 02:20:56,451 INFO NIFTY: source=15minute, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-18 02:20:56,451 INFO NIFTY: source=15minute, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-18 02:20:56,451 INFO NIFTY: source=both, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-18 02:20:56,451 INFO NIFTY: source=both, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-18 02:20:56,451 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-18 02:20:56,462 ERROR Leg failed mid-strategy ({'symbol': 'NIFTY-CE', 'side': 'SELL', 'qty': 10}) - unwinding 1 already-filled leg(s).
+2026-11-18 02:20:56,467 INFO Position-monitor WebSocket connected.
+2026-11-18 02:22:44,437 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 15.93
+2026-11-18 02:22:44,783 INFO Position-monitor WebSocket connected.
+2026-11-18 02:22:45,583 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=62.6; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:22:45,583 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:22:45,583 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65, lots per leg=10.
+2026-11-18 02:22:45,690 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26NOV25200CE: insufficient best bid/ask quantity for 650
+2026-11-18 02:22:45,740 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=62.6; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:22:45,741 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:22:45,741 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30, lots per leg=10.
+2026-11-18 02:22:45,870 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62000CE: insufficient best bid/ask quantity for 300
+2026-11-18 02:27:46,148 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-18 02:27:46,149 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=10.
+2026-11-18 02:27:46,259 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26NOV25200PE: insufficient best bid/ask quantity for 650
+2026-11-18 02:27:46,342 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 02:32:46,637 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=63.2; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:32:46,639 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:32:46,639 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65, lots per leg=5.
+2026-11-18 02:32:46,809 INFO NIFTY: trade economics gross target=INR 2944.50, round-trip charges=INR 294.48, spread/slippage=INR 967.53, net target=INR 1682.49, minimum=INR 200.00; entry allowed.
+2026-11-18 02:32:46,809 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25200CE', 'side': 'BUY', 'qty': 325, 'instrument_token': 16499458}
+2026-11-18 02:32:46,813 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25450CE', 'side': 'SELL', 'qty': 325, 'instrument_token': 16504322}
+2026-11-18 02:32:47,102 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=63.2; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:32:47,102 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:32:47,102 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-18 02:32:47,231 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62000CE: insufficient best bid/ask quantity for 150
+2026-11-18 02:37:47,567 INFO NIFTY: daily signal candle=2026-11-17, close=25387.40, MA20=23973.90, MA50=23408.22, ADX=54.01 (threshold=25), VIX percentile=63.2; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:37:47,567 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:37:47,568 INFO NIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=65, lots per leg=5.
+2026-11-18 02:37:47,672 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26NOV25150CE: insufficient best bid/ask quantity for 325
+2026-11-18 02:37:47,749 INFO BANKNIFTY: daily signal candle=2026-11-17, close=62273.25, MA20=57274.85, MA50=56324.10, ADX=47.47 (threshold=25), VIX percentile=63.2; regime=bullish because ADX trend threshold met; close > MA20 > MA50.
+2026-11-18 02:37:47,749 INFO BANKNIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-18 02:37:47,750 INFO BANKNIFTY: source=daily, daily=bullish, 15m=disabled; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-18 02:37:47,859 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61900CE: insufficient best bid/ask quantity for 150
+2026-11-18 02:42:48,101 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-18 02:42:48,102 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=5.
+2026-11-18 02:42:48,306 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26NOV24900PE: insufficient best bid/ask quantity for 325
+2026-11-18 02:42:48,400 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 02:47:48,650 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-18 02:47:48,651 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=5.
+2026-11-18 02:47:48,780 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26NOV25200PE: insufficient best bid/ask quantity for 325
+2026-11-18 02:47:48,859 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 02:52:49,218 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-18 02:52:49,219 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=5.
+2026-11-18 02:52:49,315 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26NOV25200PE: insufficient best bid/ask quantity for 325
+2026-11-18 02:52:49,394 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 02:57:49,666 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-18 02:57:49,666 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=5.
+2026-11-18 02:57:49,952 INFO NIFTY: trade economics gross target=INR 2868.12, round-trip charges=INR 275.47, spread/slippage=INR 907.08, net target=INR 1685.57, minimum=INR 200.00; entry allowed.
+2026-11-18 02:57:49,952 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25150PE', 'side': 'BUY', 'qty': 325, 'instrument_token': 16499202}
+2026-11-18 02:57:49,953 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV24900PE', 'side': 'SELL', 'qty': 325, 'instrument_token': 16495618}
+2026-11-18 03:09:02,075 WARNING ALERT: [WS] Strategy take-profit hit: 10.1% - closing all legs.
+2026-11-18 03:09:02,076 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV24900PE', 'side': 'BUY', 'qty': 325}
+2026-11-18 03:09:02,076 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25150PE', 'side': 'SELL', 'qty': 325}
+2026-11-18 03:09:51,064 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-18 03:09:51,064 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=5.
+2026-11-18 03:09:51,272 INFO NIFTY: trade economics gross target=INR 3097.25, round-trip charges=INR 292.47, spread/slippage=INR 991.42, net target=INR 1813.36, minimum=INR 200.00; entry allowed.
+2026-11-18 03:09:51,272 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25150PE', 'side': 'BUY', 'qty': 325, 'instrument_token': 16499202}
+2026-11-18 03:09:51,273 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV24900PE', 'side': 'SELL', 'qty': 325, 'instrument_token': 16495618}
+2026-11-18 03:23:26,494 WARNING ALERT: [WS] Strategy take-profit hit: 10.1% - closing all legs.
+2026-11-18 03:23:26,495 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25450CE', 'side': 'BUY', 'qty': 325}
+2026-11-18 03:23:26,496 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25200CE', 'side': 'SELL', 'qty': 325}
+2026-11-18 03:23:52,682 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-18 03:23:52,682 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=5.
+2026-11-18 03:23:52,872 INFO NIFTY: trade economics gross target=INR 2902.25, round-trip charges=INR 275.95, spread/slippage=INR 932.51, net target=INR 1693.79, minimum=INR 200.00; entry allowed.
+2026-11-18 03:23:52,872 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25200PE', 'side': 'BUY', 'qty': 325, 'instrument_token': 16499714}
+2026-11-18 03:23:52,873 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV24950PE', 'side': 'SELL', 'qty': 325, 'instrument_token': 16496130}
+2026-11-18 03:49:03,301 WARNING ALERT: [WS] Strategy stop-loss hit: -30.1% - closing all legs.
+2026-11-18 03:49:03,302 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV24900PE', 'side': 'BUY', 'qty': 325}
+2026-11-18 03:49:03,303 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25150PE', 'side': 'SELL', 'qty': 325}
+2026-11-18 03:49:55,123 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 03:49:55,222 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 03:54:55,477 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 03:54:55,566 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 03:59:55,955 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 03:59:56,026 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 04:04:56,352 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 04:04:56,442 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 04:09:56,878 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 04:09:56,966 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 04:14:57,277 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 04:14:57,378 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-18 04:45:03,140 WARNING ALERT: Intraday square-off started. No new entries will be placed; all open strategies are being closed.
+2026-11-18 04:45:03,141 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV24950PE', 'side': 'BUY', 'qty': 325}
+2026-11-18 04:45:03,142 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25200PE', 'side': 'SELL', 'qty': 325}
+2026-11-18 05:00:03,423 WARNING ALERT: Daily summary 2026-11-18
+Orders attempted: 16
+Filled: 16
+Failed/unwound: 0
+Daily P&L: -4468.749999999993
+Open positions at close: 0
+Reminder: cross-check fills against Kite's own Tradebook, not just this ledger.
+2026-11-18 05:00:03,425 WARNING ALERT: Market closed. Trading worker finished; dashboard remains online.
+2026-11-18 05:00:03,486 ERROR Connection closed: None - None
+2026-11-18 05:00:03,486 WARNING Position-monitor WebSocket closed: None None
+2026-11-18 23:57:31,980 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 16.17
+2026-11-18 23:57:32,485 INFO Position-monitor WebSocket connected.
+2026-11-18 23:57:37,453 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-18 23:57:37,453 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bearish, lot size=65, lots per leg=5.
+2026-11-18 23:57:38,310 INFO NIFTY: trade economics gross target=INR 362.88, round-trip charges=INR 112.09, spread/slippage=INR 119.77, net target=INR 131.02, minimum=INR 200.00; entry skipped.
+2026-11-18 23:57:38,481 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 00:02:38,785 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-11-19 00:02:38,786 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=5.
+2026-11-19 00:02:39,019 INFO NIFTY: trade economics gross target=INR 684.93, round-trip charges=INR 227.24, spread/slippage=INR 276.25, net target=INR 181.44, minimum=INR 200.00; entry skipped.
+2026-11-19 00:02:39,121 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:02:39,121 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:02:39,237 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:07:39,536 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-11-19 00:07:39,537 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=5.
+2026-11-19 00:07:39,717 INFO NIFTY: trade economics gross target=INR 597.80, round-trip charges=INR 223.42, spread/slippage=INR 231.40, net target=INR 142.98, minimum=INR 200.00; entry skipped.
+2026-11-19 00:07:39,829 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:07:39,829 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:07:40,022 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:12:40,426 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-11-19 00:12:40,427 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=5.
+2026-11-19 00:12:40,584 INFO NIFTY: trade economics gross target=INR 597.83, round-trip charges=INR 223.02, spread/slippage=INR 263.25, net target=INR 111.56, minimum=INR 200.00; entry skipped.
+2026-11-19 00:12:40,683 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:12:40,683 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:12:40,800 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:17:41,151 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-11-19 00:17:41,152 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=5.
+2026-11-19 00:17:41,305 INFO NIFTY: trade economics gross target=INR 697.92, round-trip charges=INR 226.95, spread/slippage=INR 276.42, net target=INR 194.55, minimum=INR 200.00; entry skipped.
+2026-11-19 00:17:41,381 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:17:41,381 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:17:41,511 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:22:41,913 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-11-19 00:22:41,915 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=5.
+2026-11-19 00:22:42,095 INFO NIFTY: trade economics gross target=INR 685.01, round-trip charges=INR 226.44, spread/slippage=INR 258.38, net target=INR 200.19, minimum=INR 200.00; entry allowed.
+2026-11-19 00:22:42,095 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV24800PE', 'side': 'SELL', 'qty': 325, 'instrument_token': 16494594}
+2026-11-19 00:22:42,097 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV24550PE', 'side': 'BUY', 'qty': 325, 'instrument_token': 16491522}
+2026-11-19 00:22:42,098 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25800CE', 'side': 'SELL', 'qty': 325, 'instrument_token': 16509186}
+2026-11-19 00:22:42,098 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV26050CE', 'side': 'BUY', 'qty': 325, 'instrument_token': 16511746}
+2026-11-19 00:22:42,410 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:22:42,410 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:22:42,513 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:27:42,847 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-11-19 00:27:42,848 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=5.
+2026-11-19 00:27:42,901 WARNING ALERT: NIFTY: proposed strategy overlaps an already-open contract and was skipped to keep strategy P&L separable.
+2026-11-19 00:27:43,000 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:27:43,000 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:27:43,101 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61100PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:32:43,378 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 00:32:43,480 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:32:43,481 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:32:43,608 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:37:43,905 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 00:37:43,992 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:37:43,992 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:37:44,099 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:42:45,700 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 00:42:45,817 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:42:45,817 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:42:46,062 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:47:46,351 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 00:47:46,440 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:47:46,440 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:47:46,633 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:52:47,275 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 00:52:47,594 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:52:47,596 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:52:47,779 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 00:57:48,524 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 00:57:48,611 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 00:57:48,611 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 00:57:48,731 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 01:02:49,133 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:02:49,267 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:02:49,267 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 01:02:49,463 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 01:07:50,116 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:07:50,367 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:07:50,368 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 01:07:50,547 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 01:12:51,369 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:12:51,581 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:12:51,581 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=30, lots per leg=5.
+2026-11-19 01:12:52,308 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV61200PE: insufficient best bid/ask quantity for 150
+2026-11-19 01:17:52,916 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:17:53,103 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:17:53,103 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 01:17:53,385 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62500CE: insufficient best bid/ask quantity for 150
+2026-11-19 01:22:54,243 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:22:54,358 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:22:54,358 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 01:22:54,480 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV63100CE: insufficient best bid/ask quantity for 150
+2026-11-19 01:27:55,181 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:27:55,289 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:27:55,289 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 01:27:55,396 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62500CE: insufficient best bid/ask quantity for 150
+2026-11-19 01:32:58,210 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:32:58,339 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:32:58,340 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 01:32:58,473 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 150
+2026-11-19 01:37:58,765 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:37:58,895 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:37:58,895 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 01:37:59,109 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62500CE: insufficient best bid/ask quantity for 150
+2026-11-19 01:42:59,419 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:42:59,500 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:42:59,500 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 01:42:59,647 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62500CE: insufficient best bid/ask quantity for 150
+2026-11-19 01:48:00,318 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:48:00,649 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:48:00,649 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 01:48:00,764 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 150
+2026-11-19 01:53:01,133 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:53:01,223 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:53:01,223 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 01:53:01,341 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 150
+2026-11-19 01:58:01,635 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 01:58:01,719 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 01:58:01,719 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 01:58:01,934 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 150
+2026-11-19 02:03:02,255 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:03:02,257 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=5.
+2026-11-19 02:03:02,467 INFO NIFTY: trade economics gross target=INR 294.33, round-trip charges=INR 116.78, spread/slippage=INR 125.78, net target=INR 51.77, minimum=INR 200.00; entry skipped.
+2026-11-19 02:03:02,586 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:03:02,586 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 02:03:02,840 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 150
+2026-11-19 02:03:58,508 ERROR Leg failed mid-strategy ({'symbol': 'NIFTY-CE', 'side': 'SELL', 'qty': 10}) - unwinding 1 already-filled leg(s).
+2026-11-19 02:03:58,513 INFO Position-monitor WebSocket connected.
+2026-11-19 02:03:58,513 INFO NIFTY: daily signal unavailable; test.
+2026-11-19 02:03:58,513 INFO NIFTY: regime calculation source=daily, daily=unavailable, 15m=disabled; entry skipped.
+2026-11-19 02:03:58,514 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 02:03:58,514 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because test.
+2026-11-19 02:03:58,514 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=bearish; entry skipped.
+2026-11-19 02:03:58,514 INFO NIFTY: daily signal unavailable; test.
+2026-11-19 02:03:58,514 INFO NIFTY: regime calculation source=both, daily=unavailable, 15m=bullish; entry skipped.
+2026-11-19 02:03:58,514 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because test.
+2026-11-19 02:03:58,514 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=unconfirmed; entry skipped.
+2026-11-19 02:03:58,514 INFO NIFTY: source=daily, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:03:58,515 INFO NIFTY: source=15minute, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:03:58,515 INFO NIFTY: source=both, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:03:58,537 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because aligned.
+2026-11-19 02:03:58,537 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-19 02:03:58,538 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:03:58,538 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because aligned.
+2026-11-19 02:03:58,538 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=bullish; selected=bullish.
+2026-11-19 02:03:58,548 WARNING VIX quote unavailable; pausing entries and retrying: DNS unavailable
+2026-11-19 02:03:58,549 WARNING VIX quote unavailable; pausing entries and retrying: quote timeout
+2026-11-19 02:03:58,550 INFO NIFTY: source=daily, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:03:58,550 INFO NIFTY: source=daily, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:03:58,550 INFO NIFTY: source=15minute, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:03:58,550 INFO NIFTY: source=15minute, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:03:58,550 INFO NIFTY: source=both, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:03:58,550 INFO NIFTY: source=both, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:03:58,551 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-19 02:04:36,927 ERROR Leg failed mid-strategy ({'symbol': 'NIFTY-CE', 'side': 'SELL', 'qty': 10}) - unwinding 1 already-filled leg(s).
+2026-11-19 02:04:36,928 WARNING Manual exit requested for strategy strategy-1 (NIFTY).
+2026-11-19 02:04:36,929 ERROR Manual exit failed unexpectedly for strategy strategy-1
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/ws_monitor.py", line 415, in _manual_exit_worker
+    self._square_off_strategy(strategy_id)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: failed
+2026-11-19 02:04:36,935 INFO Position-monitor WebSocket connected.
+2026-11-19 02:04:36,935 INFO NIFTY: daily signal unavailable; test.
+2026-11-19 02:04:36,935 INFO NIFTY: regime calculation source=daily, daily=unavailable, 15m=disabled; entry skipped.
+2026-11-19 02:04:36,935 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 02:04:36,935 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because test.
+2026-11-19 02:04:36,935 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=bearish; entry skipped.
+2026-11-19 02:04:36,936 INFO NIFTY: daily signal unavailable; test.
+2026-11-19 02:04:36,936 INFO NIFTY: regime calculation source=both, daily=unavailable, 15m=bullish; entry skipped.
+2026-11-19 02:04:36,936 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because test.
+2026-11-19 02:04:36,936 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=unconfirmed; entry skipped.
+2026-11-19 02:04:36,936 INFO NIFTY: source=daily, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:04:36,936 INFO NIFTY: source=15minute, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:04:36,936 INFO NIFTY: source=both, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:04:36,956 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because aligned.
+2026-11-19 02:04:36,956 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-19 02:04:36,957 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:04:36,957 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because aligned.
+2026-11-19 02:04:36,957 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=bullish; selected=bullish.
+2026-11-19 02:04:36,967 WARNING VIX quote unavailable; pausing entries and retrying: DNS unavailable
+2026-11-19 02:04:36,970 WARNING VIX quote unavailable; pausing entries and retrying: quote timeout
+2026-11-19 02:04:36,971 INFO NIFTY: source=daily, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:04:36,971 INFO NIFTY: source=daily, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:04:36,971 INFO NIFTY: source=15minute, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:04:36,971 INFO NIFTY: source=15minute, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:04:36,971 INFO NIFTY: source=both, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:04:36,971 INFO NIFTY: source=both, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:04:36,972 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-19 02:05:15,723 ERROR Leg failed mid-strategy ({'symbol': 'NIFTY-CE', 'side': 'SELL', 'qty': 10}) - unwinding 1 already-filled leg(s).
+2026-11-19 02:05:15,725 WARNING Manual exit requested for strategy strategy-1 (NIFTY).
+2026-11-19 02:05:15,726 ERROR Manual exit failed unexpectedly for strategy strategy-1
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/ws_monitor.py", line 424, in _manual_exit_worker
+    self._square_off_strategy(strategy_id)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: failed
+2026-11-19 02:05:15,727 WARNING Manual exit requested for strategy strategy-1 (NIFTY).
+2026-11-19 02:05:15,727 ERROR Could not start manual exit worker for strategy-1
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/ws_monitor.py", line 411, in request_manual_exit
+    worker = threading.Thread(
+        target=self._manual_exit_worker, args=(strategy_id,), daemon=True,
+        name=f"manual-exit-{strategy_id[:8]}",
+    )
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: cannot start
+2026-11-19 02:05:15,731 INFO Position-monitor WebSocket connected.
+2026-11-19 02:05:15,732 INFO NIFTY: daily signal unavailable; test.
+2026-11-19 02:05:15,732 INFO NIFTY: regime calculation source=daily, daily=unavailable, 15m=disabled; entry skipped.
+2026-11-19 02:05:15,732 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 02:05:15,732 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because test.
+2026-11-19 02:05:15,732 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=bearish; entry skipped.
+2026-11-19 02:05:15,732 INFO NIFTY: daily signal unavailable; test.
+2026-11-19 02:05:15,732 INFO NIFTY: regime calculation source=both, daily=unavailable, 15m=bullish; entry skipped.
+2026-11-19 02:05:15,732 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because test.
+2026-11-19 02:05:15,732 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=unconfirmed; entry skipped.
+2026-11-19 02:05:15,732 INFO NIFTY: source=daily, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:05:15,732 INFO NIFTY: source=15minute, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:05:15,733 INFO NIFTY: source=both, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:05:15,750 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because aligned.
+2026-11-19 02:05:15,751 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-19 02:05:15,752 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:05:15,753 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because aligned.
+2026-11-19 02:05:15,753 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=bullish; selected=bullish.
+2026-11-19 02:05:15,762 WARNING VIX quote unavailable; pausing entries and retrying: DNS unavailable
+2026-11-19 02:05:15,764 WARNING VIX quote unavailable; pausing entries and retrying: quote timeout
+2026-11-19 02:05:15,765 INFO NIFTY: source=daily, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:05:15,765 INFO NIFTY: source=daily, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:05:15,765 INFO NIFTY: source=15minute, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:05:15,786 INFO NIFTY: source=15minute, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:05:15,786 INFO NIFTY: source=both, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:05:15,786 INFO NIFTY: source=both, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:05:15,786 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-19 02:06:05,644 ERROR Leg failed mid-strategy ({'symbol': 'NIFTY-CE', 'side': 'SELL', 'qty': 10}) - unwinding 1 already-filled leg(s).
+2026-11-19 02:06:05,646 WARNING Manual exit requested for strategy strategy-1 (NIFTY).
+2026-11-19 02:06:05,646 ERROR Manual exit failed unexpectedly for strategy strategy-1
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/ws_monitor.py", line 433, in _manual_exit_worker
+    self._square_off_strategy(strategy_id)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: failed
+2026-11-19 02:06:05,648 WARNING Manual exit requested for strategy strategy-1 (NIFTY).
+2026-11-19 02:06:05,648 ERROR Could not start manual exit worker for strategy-1
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/ws_monitor.py", line 420, in request_manual_exit
+    worker = threading.Thread(
+        target=self._manual_exit_worker, args=(strategy_id,), daemon=True,
+        name=f"manual-exit-{strategy_id[:8]}",
+    )
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: cannot start
+2026-11-19 02:06:05,652 INFO Position-monitor WebSocket connected.
+2026-11-19 02:06:05,652 INFO NIFTY: daily signal unavailable; test.
+2026-11-19 02:06:05,652 INFO NIFTY: regime calculation source=daily, daily=unavailable, 15m=disabled; entry skipped.
+2026-11-19 02:06:05,653 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-11-19 02:06:05,653 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because test.
+2026-11-19 02:06:05,653 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=bearish; entry skipped.
+2026-11-19 02:06:05,653 INFO NIFTY: daily signal unavailable; test.
+2026-11-19 02:06:05,653 INFO NIFTY: regime calculation source=both, daily=unavailable, 15m=bullish; entry skipped.
+2026-11-19 02:06:05,653 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because test.
+2026-11-19 02:06:05,653 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=unconfirmed; entry skipped.
+2026-11-19 02:06:05,653 INFO NIFTY: source=daily, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:06:05,653 INFO NIFTY: source=15minute, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:06:05,653 INFO NIFTY: source=both, volatile strategy=disabled, VIX percentile=70.0; volatile, entry skipped.
+2026-11-19 02:06:05,674 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because aligned.
+2026-11-19 02:06:05,674 INFO NIFTY: regime calculation source=daily, daily=bullish, 15m=disabled; selected=bullish.
+2026-11-19 02:06:05,676 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:06:05,676 INFO NIFTY: daily signal candle=2026-11-05, close=120.00, MA20=110.00, MA50=100.00, ADX=30.00 (threshold=25), VIX percentile=50.0; regime=bullish because aligned.
+2026-11-19 02:06:05,676 INFO NIFTY: regime calculation source=both, daily=bullish, 15m=bullish; selected=bullish.
+2026-11-19 02:06:05,685 WARNING VIX quote unavailable; pausing entries and retrying: DNS unavailable
+2026-11-19 02:06:05,688 WARNING VIX quote unavailable; pausing entries and retrying: quote timeout
+2026-11-19 02:06:05,689 INFO NIFTY: source=daily, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:06:05,689 INFO NIFTY: source=daily, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:06:05,689 INFO NIFTY: source=15minute, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:06:05,711 INFO NIFTY: source=15minute, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:06:05,711 INFO NIFTY: source=both, volatile strategy=enabled, VIX percentile=70.0; selected=volatile.
+2026-11-19 02:06:05,711 INFO NIFTY: source=both, volatile strategy=enabled, VIX percentile=90.0; selected=volatile.
+2026-11-19 02:06:05,712 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-11-19 02:06:26,005 ERROR Leg failed mid-strategy ({'symbol': 'NIFTY-CE', 'side': 'SELL', 'qty': 10}) - unwinding 1 already-filled leg(s).
+2026-11-19 02:06:26,006 WARNING Manual exit requested for strategy strategy-1 (NIFTY).
+2026-11-19 02:06:26,007 ERROR Manual exit failed unexpectedly for strategy strategy-1
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/ws_monitor.py", line 434, in _manual_exit_worker
+    self._square_off_strategy(strategy_id)
+    ~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: failed
+2026-11-19 02:06:26,009 WARNING Manual exit requested for strategy strategy-1 (NIFTY).
+2026-11-19 02:06:26,009 ERROR Could not start manual exit worker for strategy-1
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/ws_monitor.py", line 421, in request_manual_exit
+    worker = threading.Thread(
+        target=self._manual_exit_worker, args=(strategy_id,), daemon=True,
+        name=f"manual-exit-{strategy_id[:8]}",
+    )
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1169, in __call__
+    return self._mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1173, in _mock_call
+    return self._execute_mock_call(*args, **kwargs)
+           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/unittest/mock.py", line 1228, in _execute_mock_call
+    raise effect
+RuntimeError: cannot start
+2026-11-19 02:06:26,013 INFO Position-monitor WebSocket connected.
+2026-11-19 02:06:54,550 WARNING ALERT: [WS] Strategy stop-loss hit: -10.1% - closing all legs.
+2026-11-19 02:06:54,553 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25800CE', 'side': 'BUY', 'qty': 325}
+2026-11-19 02:06:54,554 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV24800PE', 'side': 'BUY', 'qty': 325}
+2026-11-19 02:06:54,554 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV24550PE', 'side': 'SELL', 'qty': 325}
+2026-11-19 02:06:54,555 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV26050CE', 'side': 'SELL', 'qty': 325}
+2026-11-19 02:08:03,191 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:08:03,192 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=5.
+2026-11-19 02:08:03,398 INFO NIFTY: trade economics gross target=INR 287.92, round-trip charges=INR 116.06, spread/slippage=INR 123.99, net target=INR 47.87, minimum=INR 200.00; entry skipped.
+2026-11-19 02:08:03,501 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:08:03,501 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 02:08:03,728 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62700CE: insufficient best bid/ask quantity for 150
+2026-11-19 02:10:30,121 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 16.21
+2026-11-19 02:10:30,360 INFO Position-monitor WebSocket connected.
+2026-11-19 02:10:31,671 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:10:31,671 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=5.
+2026-11-19 02:10:31,882 INFO NIFTY: trade economics gross target=INR 276.59, round-trip charges=INR 115.83, spread/slippage=INR 139.27, net target=INR 21.49, minimum=INR 200.00; entry skipped.
+2026-11-19 02:10:31,972 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:10:31,972 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 02:10:32,149 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62700CE: insufficient best bid/ask quantity for 150
+2026-11-19 02:15:32,459 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:15:32,461 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=5.
+2026-11-19 02:15:32,710 INFO NIFTY: trade economics gross target=INR 296.01, round-trip charges=INR 116.14, spread/slippage=INR 157.14, net target=INR 22.73, minimum=INR 200.00; entry skipped.
+2026-11-19 02:15:32,835 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:15:32,835 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 02:15:32,941 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 150
+2026-11-19 02:20:33,364 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:20:33,365 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=5.
+2026-11-19 02:20:33,606 INFO NIFTY: trade economics gross target=INR 300.86, round-trip charges=INR 116.25, spread/slippage=INR 141.38, net target=INR 43.23, minimum=INR 200.00; entry skipped.
+2026-11-19 02:20:33,698 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:20:33,698 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=5.
+2026-11-19 02:20:33,810 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 150
+2026-11-19 02:25:34,158 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:25:34,159 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 02:25:34,592 INFO NIFTY: trade economics gross target=INR 170.83, round-trip charges=INR 107.14, spread/slippage=INR 93.31, net target=INR -29.62, minimum=INR 200.00; entry skipped.
+2026-11-19 02:25:34,704 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:25:34,704 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 02:25:34,856 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 90
+2026-11-19 02:30:35,186 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:30:35,188 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 02:30:35,415 INFO NIFTY: trade economics gross target=INR 169.89, round-trip charges=INR 106.80, spread/slippage=INR 73.03, net target=INR -9.94, minimum=INR 200.00; entry skipped.
+2026-11-19 02:30:35,534 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:30:35,534 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 02:30:35,668 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 90
+2026-11-19 02:35:36,054 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:35:36,055 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 02:35:36,302 INFO NIFTY: trade economics gross target=INR 189.29, round-trip charges=INR 107.29, spread/slippage=INR 84.83, net target=INR -2.83, minimum=INR 200.00; entry skipped.
+2026-11-19 02:35:36,425 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:35:36,425 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 02:35:36,552 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 90
+2026-11-19 02:40:36,952 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:40:36,953 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 02:40:37,244 INFO NIFTY: trade economics gross target=INR 183.47, round-trip charges=INR 107.15, spread/slippage=INR 84.24, net target=INR -7.92, minimum=INR 200.00; entry skipped.
+2026-11-19 02:40:37,372 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:40:37,372 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 02:40:37,561 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV63200CE: insufficient best bid/ask quantity for 90
+2026-11-19 02:45:37,907 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:45:37,908 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 02:45:38,074 INFO NIFTY: trade economics gross target=INR 178.63, round-trip charges=INR 106.89, spread/slippage=INR 93.21, net target=INR -21.47, minimum=INR 200.00; entry skipped.
+2026-11-19 02:45:39,380 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:45:39,380 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 02:45:39,616 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 90
+2026-11-19 02:50:39,993 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:50:39,993 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 02:50:40,237 INFO NIFTY: trade economics gross target=INR 166.05, round-trip charges=INR 106.35, spread/slippage=INR 81.71, net target=INR -22.01, minimum=INR 200.00; entry skipped.
+2026-11-19 02:50:40,344 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:50:40,344 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 02:50:40,459 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 90
+2026-11-19 02:55:40,769 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:55:40,769 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 02:55:40,953 INFO NIFTY: trade economics gross target=INR 162.18, round-trip charges=INR 106.13, spread/slippage=INR 71.28, net target=INR -15.23, minimum=INR 200.00; entry skipped.
+2026-11-19 02:55:41,045 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 02:55:41,045 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 02:55:41,356 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62600CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:00:41,905 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:00:41,905 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:00:42,450 INFO NIFTY: trade economics gross target=INR 154.43, round-trip charges=INR 105.85, spread/slippage=INR 70.30, net target=INR -21.72, minimum=INR 100.00; entry skipped.
+2026-11-19 03:00:42,654 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:00:42,654 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:00:42,807 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62700CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:05:43,206 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:05:43,207 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:05:43,419 INFO NIFTY: trade economics gross target=INR 152.52, round-trip charges=INR 105.52, spread/slippage=INR 69.52, net target=INR -22.52, minimum=INR 100.00; entry skipped.
+2026-11-19 03:05:43,519 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:05:43,519 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:05:43,675 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62700CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:10:44,895 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:10:44,897 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:10:45,057 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26NOV24900PE: insufficient best bid/ask quantity for 195
+2026-11-19 03:10:45,180 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:10:45,180 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:10:45,300 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62800CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:15:45,603 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:15:45,605 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:15:45,791 INFO NIFTY: trade economics gross target=INR 169.92, round-trip charges=INR 106.49, spread/slippage=INR 82.20, net target=INR -18.77, minimum=INR 100.00; entry skipped.
+2026-11-19 03:15:45,985 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:15:45,986 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:15:46,106 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62800CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:20:46,472 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:20:46,473 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:20:46,685 INFO NIFTY: trade economics gross target=INR 173.84, round-trip charges=INR 106.27, spread/slippage=INR 72.15, net target=INR -4.58, minimum=INR 100.00; entry skipped.
+2026-11-19 03:20:46,787 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:20:46,787 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:20:46,988 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62800CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:25:47,324 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:25:47,326 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:25:47,516 INFO NIFTY: trade economics gross target=INR 174.80, round-trip charges=INR 106.39, spread/slippage=INR 72.45, net target=INR -4.04, minimum=INR 100.00; entry skipped.
+2026-11-19 03:25:47,607 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:25:47,607 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:25:47,713 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62800CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:30:48,536 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:30:48,538 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:30:48,967 INFO NIFTY: trade economics gross target=INR 158.34, round-trip charges=INR 105.70, spread/slippage=INR 70.20, net target=INR -17.56, minimum=INR 100.00; entry skipped.
+2026-11-19 03:30:49,097 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:30:49,097 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:30:49,218 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62900CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:35:49,531 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:35:49,533 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:35:49,781 INFO NIFTY: trade economics gross target=INR 139.94, round-trip charges=INR 104.92, spread/slippage=INR 67.67, net target=INR -32.65, minimum=INR 100.00; entry skipped.
+2026-11-19 03:35:49,917 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:35:49,917 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:35:50,035 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62900CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:40:50,472 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:40:50,474 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:40:50,732 INFO NIFTY: trade economics gross target=INR 171.88, round-trip charges=INR 106.39, spread/slippage=INR 82.10, net target=INR -16.61, minimum=INR 100.00; entry skipped.
+2026-11-19 03:40:50,881 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:40:50,881 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:40:50,988 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV63000CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:45:51,402 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:45:51,403 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:45:51,622 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26NOV24900PE: insufficient best bid/ask quantity for 195
+2026-11-19 03:45:51,722 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:45:51,722 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:45:51,864 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62900CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:50:52,252 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:50:52,253 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:50:52,465 INFO NIFTY: trade economics gross target=INR 170.95, round-trip charges=INR 105.96, spread/slippage=INR 71.37, net target=INR -6.38, minimum=INR 100.00; entry skipped.
+2026-11-19 03:50:52,668 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:50:52,668 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:50:52,861 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62900CE: insufficient best bid/ask quantity for 90
+2026-11-19 03:55:53,309 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:55:53,311 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=3.
+2026-11-19 03:55:53,726 INFO NIFTY: trade economics gross target=INR 155.47, round-trip charges=INR 105.20, spread/slippage=INR 69.03, net target=INR -18.76, minimum=INR 100.00; entry skipped.
+2026-11-19 03:55:53,849 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 03:55:53,849 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 03:55:53,995 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV63600CE: insufficient best bid/ask quantity for 90
+2026-11-19 04:00:54,352 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 04:00:54,352 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=65, lots per leg=3.
+2026-11-19 04:00:54,548 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26NOV25450CE: insufficient best bid/ask quantity for 195
+2026-11-19 04:00:54,660 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 04:00:54,660 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 04:00:54,806 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV62900CE: insufficient best bid/ask quantity for 90
+2026-11-19 04:05:55,087 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 04:05:55,087 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=65, lots per leg=3.
+2026-11-19 04:05:55,257 INFO NIFTY: trade economics gross target=INR 1831.05, round-trip charges=INR 187.20, spread/slippage=INR 453.77, net target=INR 1190.08, minimum=INR 100.00; entry allowed.
+2026-11-19 04:05:55,263 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25500CE', 'side': 'BUY', 'qty': 195, 'instrument_token': 16505090}
+2026-11-19 04:05:55,266 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25750CE', 'side': 'SELL', 'qty': 195, 'instrument_token': 16508674}
+2026-11-19 04:05:55,737 INFO BANKNIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 04:05:55,737 INFO BANKNIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=30, lots per leg=3.
+2026-11-19 04:05:55,855 WARNING BANKNIFTY: trade economics unavailable; entry skipped: BANKNIFTY26NOV63000CE: insufficient best bid/ask quantity for 90
+2026-11-19 04:10:56,961 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-11-19 04:10:56,963 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=65, lots per leg=3.
+2026-11-19 04:10:57,160 INFO NIFTY: trade economics gross target=INR 2066.02, round-trip charges=INR 204.12, spread/slippage=INR 531.28, net target=INR 1330.62, minimum=INR 100.00; entry allowed.
+2026-11-19 04:10:57,160 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25450CE', 'side': 'BUY', 'qty': 195, 'instrument_token': 16504322}
+2026-11-19 04:10:57,161 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25700CE', 'side': 'SELL', 'qty': 195, 'instrument_token': 16507138}
+2026-11-19 04:16:04,359 WARNING ALERT: [WS] Strategy stop-loss hit: -10.1% - closing all legs.
+2026-11-19 04:16:04,359 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25750CE', 'side': 'BUY', 'qty': 195}
+2026-11-19 04:16:04,360 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25500CE', 'side': 'SELL', 'qty': 195}
+2026-11-19 04:29:11,637 WARNING ALERT: [WS] Strategy stop-loss hit: -10.1% - closing all legs.
+2026-11-19 04:29:11,638 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25700CE', 'side': 'BUY', 'qty': 195}
+2026-11-19 04:29:11,639 INFO [PAPER] Would place: {'symbol': 'NIFTY26NOV25450CE', 'side': 'SELL', 'qty': 195}
+2026-11-19 04:45:05,005 WARNING ALERT: Intraday square-off started. No new entries will be placed; all open strategies are being closed.

@@ -227,9 +227,10 @@ def run_trading_day(kite, kite_monitor):
             strategy = select_directional_strategy(
                 entry_regime, adx, vix_percentile,
             )
+            lots = risk_settings.get("LOTS_PER_STRATEGY")
             message = (
                 f"{underlying}: {signal_label}; "
-                f"strategy={strategy}, lot size={lot_size}."
+                f"strategy={strategy}, lot size={lot_size}, lots per leg={lots}."
             )
             logging.info(message)
             print(message)
@@ -238,7 +239,7 @@ def run_trading_day(kite, kite_monitor):
             expiry = get_nearest_expiry(kite, underlying)
             option_chain = get_option_chain(kite, underlying, expiry)
             legs = STRATEGY_MAP[strategy](
-                kite, underlying, option_chain, lot_size
+                kite, underlying, option_chain, lot_size * lots
             )
             token_by_symbol = {
                 inst["tradingsymbol"]: inst["instrument_token"]

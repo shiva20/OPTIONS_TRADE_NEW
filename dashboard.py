@@ -3,10 +3,9 @@ Local dashboard for the trading bot - trades, logs, live positions, and the
 live option chain, viewable at http://localhost:5001 while testing.
 
 Normally started by main.py in the same process as the background trading
-worker. It still reads the files the bot writes (trades.csv, trades.log,
-positions_snapshot.json, bot_status.json) rather than reaching into the
-worker's memory directly, so the dashboard remains loosely coupled and
-degrades gracefully if trading is not running yet.
+worker. It reads the files the bot writes for status, and shares the active
+position monitor in-process for explicitly requested strategy exits. When
+there is no active monitor, manual exits are unavailable.
 
 The one thing this needs its own Kite session for is the live option chain,
 since that's live market data the bot doesn't otherwise expose to a file.
@@ -18,7 +17,9 @@ listening).
 import csv
 import json
 import os
-from fastapi import FastAPI, Request
+import secrets
+import threading
+from fastapi import FastAPI, Header, Request
 from fastapi.responses import JSONResponse, Response
 from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, StrictBool
@@ -39,12 +40,28 @@ STATUS_FILE = "bot_status.json"
 # every route that needs it checks for this rather than assuming it worked,
 # so the rest of the dashboard (trades/logs/positions) still works without it.
 _kite = None
+_monitor = None
+_monitor_lock = threading.Lock()
+_exit_token = secrets.token_urlsafe(32)
 
 
 def set_kite_session(kite):
     """Share the session established by main.py with the dashboard."""
     global _kite
     _kite = kite
+
+
+def set_position_monitor(monitor):
+    global _monitor
+    with _monitor_lock:
+        _monitor = monitor
+
+
+def clear_position_monitor(monitor):
+    global _monitor
+    with _monitor_lock:
+        if _monitor is monitor:
+            _monitor = None
 
 
 class RiskSettingsUpdate(BaseModel):
@@ -74,6 +91,7 @@ def index(request: Request):
     return templates.TemplateResponse("dashboard.html", {
         "request": request,
         "underlyings_json": json.dumps(underlyings),
+        "exit_token_json": json.dumps(_exit_token),
     })
 
 
@@ -98,17 +116,41 @@ def api_status():
 
 @app.get("/api/positions")
 def api_positions():
+    with _monitor_lock:
+        monitor = _monitor
+    states = monitor.strategy_exit_states() if monitor else {}
     if not os.path.exists(POSITIONS_FILE):
-        return {"available": False, "positions": [], "total_unrealised": None}
+        return {"available": False, "positions": [], "total_unrealised": None,
+                "exit_controls_available": bool(monitor), "strategy_states": states}
     with open(POSITIONS_FILE) as f:
         data = json.load(f)
     data["available"] = True
+    data["exit_controls_available"] = bool(monitor)
+    data["strategy_states"] = states
     unrealised = [pos.get("unrealised") for pos in data["positions"]]
     data["total_unrealised"] = (
         sum(unrealised) if all(value is not None for value in unrealised) else None
     )
     return data
 
+
+@app.post("/api/strategies/{strategy_id}/exit")
+def api_exit_strategy(strategy_id: str, x_exit_token: str = Header(default="")):
+    if not secrets.compare_digest(x_exit_token, _exit_token):
+        return JSONResponse({"status": "forbidden", "message": "Invalid exit token. Reload the dashboard."}, status_code=403)
+    with _monitor_lock:
+        monitor = _monitor
+    if monitor is None:
+        return JSONResponse({"status": "unavailable", "message": "No active position monitor. Check positions and broker manually."}, status_code=503)
+    result = monitor.request_manual_exit(strategy_id)
+    if result == "not_found":
+        return JSONResponse({"status": result, "message": "Strategy is no longer open or is not managed by this bot."}, status_code=404)
+    if result == "unavailable":
+        return JSONResponse({"status": result, "message": "Exit could not be started. Check positions and broker immediately."}, status_code=503)
+    return JSONResponse({
+        "status": result,
+        "message": "Exit requested; monitor the remaining legs and broker orders until fully closed.",
+    }, status_code=202)
 
 @app.get("/api/trades")
 def api_trades():

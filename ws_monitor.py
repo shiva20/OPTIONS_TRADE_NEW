@@ -78,6 +78,7 @@ class PositionMonitor:
         self.strategies = {}                # strategy_id -> {underlying, tokens, lots}
         self.subscribed_tokens = set()
         self.exits_in_progress = set()       # strategy IDs currently being closed
+        self.manual_exit_results = {}
         self._last_snapshot_write = 0.0
 
         self._safety_timer = None
@@ -99,9 +100,13 @@ class PositionMonitor:
         self._write_snapshot()
         self.kws.connect(threaded=True)  # non-blocking - runs the socket on its own thread
         self._schedule_safety_check()
+        import dashboard
+        dashboard.set_position_monitor(self)
 
     def stop(self):
         self._stopped.set()
+        import dashboard
+        dashboard.clear_position_monitor(self)
         if self._safety_timer:
             self._safety_timer.cancel()
         try:
@@ -246,21 +251,34 @@ class PositionMonitor:
             strategy = self.strategies.get(strategy_id)
             if not strategy or strategy_id in self.exits_in_progress:
                 return
-            self.exits_in_progress.add(strategy_id)
-            positions = [
-                (token, dict(self.positions[token]))
-                for token in strategy["tokens"]
-                if token in self.positions
-            ]
-            # Remove short legs before their hedges so the exit sequence
-            # reduces risk rather than briefly creating a naked short.
-            positions.sort(key=lambda item: item[1]["quantity"] >= 0)
-            strategy_meta = dict(strategy)
-
+            missing = strategy["tokens"] - self.positions.keys()
+            if missing:
+                strategy["exit_pending"] = True
+                strategy["requires_broker_sync"] = True
+                strategy["requires_operator_check"] = True
+            else:
+                self.exits_in_progress.add(strategy_id)
+                positions = [
+                    (token, dict(self.positions[token]))
+                    for token in strategy["tokens"]
+                ]
+                positions.sort(key=lambda item: item[1]["quantity"] >= 0)
+                strategy_meta = dict(strategy)
+        if missing:
+            send_alert(
+                f"CRITICAL: strategy {strategy_id} has untracked legs; exit paused. "
+                "Check broker positions and orders immediately."
+            )
+            self._write_snapshot()
+            return
         failed_symbols = []
         closed_tokens = []
         requires_broker_sync = False
+        short_exit_failed = False
         for token, pos in positions:
+            if short_exit_failed and pos["quantity"] > 0:
+                failed_symbols.append(pos["tradingsymbol"])
+                continue
             side = "SELL" if pos["quantity"] > 0 else "BUY"
             leg = {"symbol": pos["tradingsymbol"], "side": side, "qty": abs(pos["quantity"])}
             exit_price = pos.get("last_price")
@@ -270,7 +288,8 @@ class PositionMonitor:
                     (pos["sell_value"] - pos["buy_value"])
                     + pos["quantity"] * exit_price
                 )
-            result = place_order_leg(self.kite_rest, leg, tag="risk-exit-ws")
+            exit_tag = "manualexit" if strategy_meta.get("manual_exit") else "risk-exit-ws"
+            result = place_order_leg(self.kite_rest, leg, tag=exit_tag)
             fill_price = result.get("average_price") or exit_price
             requested_qty = abs(pos["quantity"])
             if result["status"] in ("live", "paper"):
@@ -290,10 +309,12 @@ class PositionMonitor:
                     entry_price = pos["sell_value"] / requested_qty
                     realized_pnl = (entry_price - fill_price) * confirmed_qty
             log_trade(
-                config.MODE, strategy_meta["underlying"], "risk-exit-ws", leg, result,
+                config.MODE, strategy_meta["underlying"], exit_tag, leg, result,
                 price=fill_price, pnl=realized_pnl,
             )
             if remaining_qty:
+                if pos["quantity"] < 0:
+                    short_exit_failed = True
                 if confirmed_qty:
                     remaining_ratio = remaining_qty / requested_qty
                     with self.lock:
@@ -309,7 +330,10 @@ class PositionMonitor:
                 failed_symbols.append(pos["tradingsymbol"])
                 if (
                     config.MODE == "live"
-                    and result["status"] in {"error", "unknown"}
+                    and (
+                        result["status"] in {"error", "unknown"}
+                        or "Cancellation could not be confirmed" in result.get("error", "")
+                    )
                 ):
                     requires_broker_sync = True
                 continue
@@ -334,12 +358,16 @@ class PositionMonitor:
         with self.lock:
             current = self.strategies.get(strategy_id)
             if current is not None and not current["tokens"]:
+                if current.get("manual_exit"):
+                    self.manual_exit_results[strategy_id] = current["underlying"]
                 del self.strategies[strategy_id]
                 fully_closed = True
             elif current is not None and failed_symbols:
                 current["exit_pending"] = True
                 current["next_retry_at"] = time.time() + config.EXIT_RETRY_SECONDS
                 current["requires_broker_sync"] = requires_broker_sync
+                if requires_broker_sync and strategy_meta.get("manual_exit"):
+                    current["requires_operator_check"] = True
             self.exits_in_progress.discard(strategy_id)
 
         if fully_closed:
@@ -348,11 +376,73 @@ class PositionMonitor:
             )
         elif failed_symbols:
             send_alert(
-                "[WS] Strategy exit incomplete; these legs remain monitored "
-                f"and will be retried: {', '.join(failed_symbols)}"
+                "[WS] Strategy exit incomplete; remaining legs: "
+                f"{', '.join(failed_symbols)}. "
+                + ("Check broker positions and orders immediately before any retry."
+                   if requires_broker_sync else "They remain monitored and will be retried.")
             )
 
         self._write_snapshot()
+
+    def strategy_exit_states(self):
+        with self.lock:
+            states = {
+                strategy_id: {
+                    "underlying": strategy["underlying"],
+                    "pending": bool(strategy.get("exit_pending") or strategy_id in self.exits_in_progress),
+                    "requires_broker_sync": bool(strategy.get("requires_broker_sync")),
+                    "requires_operator_check": bool(strategy.get("requires_operator_check")),
+                    "closed": False,
+                }
+                for strategy_id, strategy in self.strategies.items()
+            }
+            states.update({
+                strategy_id: {"underlying": underlying, "closed": True}
+                for strategy_id, underlying in self.manual_exit_results.items()
+            })
+            return states
+
+    def request_manual_exit(self, strategy_id):
+        """Queue one whole-strategy exit without overriding existing retry guards."""
+        with self.lock:
+            if self._stopped.is_set():
+                return "unavailable"
+            strategy = self.strategies.get(strategy_id)
+            if strategy is None:
+                return "not_found"
+            if strategy.get("exit_pending") or strategy_id in self.exits_in_progress:
+                strategy["manual_exit"] = True
+                return "pending"
+            strategy["exit_pending"] = True
+            strategy["manual_exit"] = True
+            strategy["next_retry_at"] = 0
+        logging.warning("Manual exit requested for strategy %s (%s).", strategy_id, strategy["underlying"])
+        try:
+            worker = threading.Thread(
+                target=self._manual_exit_worker, args=(strategy_id,), daemon=True,
+                name=f"manual-exit-{strategy_id[:8]}",
+            )
+            worker.start()
+        except RuntimeError:
+            logging.exception("Could not start manual exit worker for %s", strategy_id)
+            send_alert(f"CRITICAL: manual exit worker failed for {strategy_id}; exit remains pending. Check positions immediately.")
+            return "pending"
+        return "accepted"
+
+    def _manual_exit_worker(self, strategy_id):
+        try:
+            self._square_off_strategy(strategy_id)
+        except Exception:
+            logging.exception("Manual exit failed unexpectedly for strategy %s", strategy_id)
+            with self.lock:
+                self.exits_in_progress.discard(strategy_id)
+                strategy = self.strategies.get(strategy_id)
+                if strategy:
+                    strategy["exit_pending"] = True
+                    strategy["next_retry_at"] = time.time() + config.EXIT_RETRY_SECONDS
+                    strategy["requires_broker_sync"] = config.MODE == "live"
+                    strategy["requires_operator_check"] = config.MODE == "live"
+            send_alert(f"CRITICAL: manual exit failed for {strategy_id}; check positions and broker orders immediately.")
 
     def square_off_all(self):
         """Request and retry closure of every strategy opened by this bot.
@@ -375,7 +465,8 @@ class PositionMonitor:
                 if not strategy.get("exit_pending"):
                     strategy["exit_pending"] = True
                     strategy["next_retry_at"] = 0
-                    strategy["requires_broker_sync"] = False
+                    if not strategy.get("requires_operator_check"):
+                        strategy["requires_broker_sync"] = False
             due_ids = [
                 strategy_id
                 for strategy_id, strategy in self.strategies.items()
@@ -581,6 +672,10 @@ class PositionMonitor:
                 # midway through a multi-leg exit.
                 return
             previous_positions = self.positions
+            operator_locked = {
+                strategy_id for strategy_id, strategy in self.strategies.items()
+                if strategy.get("requires_operator_check")
+            }
             token_strategy = {
                 token: strategy_id
                 for strategy_id, strategy in self.strategies.items()
@@ -599,8 +694,15 @@ class PositionMonitor:
                 }
                 for pos in net if pos["quantity"] != 0
             }
+            # A position snapshot cannot prove that an uncertain order has
+            # stopped filling. Keep its tracked state until an operator checks.
+            for token, pos in previous_positions.items():
+                if pos.get("strategy_id") in operator_locked:
+                    self.positions[token] = pos
             new_tokens = set(self.positions.keys())
             for strategy_id, strategy in list(self.strategies.items()):
+                if strategy_id in operator_locked:
+                    continue
                 confirmed_closed = {
                     token
                     for token in strategy["tokens"]
@@ -613,6 +715,8 @@ class PositionMonitor:
                     strategy["next_retry_at"] = 0
                 strategy["requires_broker_sync"] = False
                 if not strategy["tokens"]:
+                    if strategy.get("manual_exit"):
+                        self.manual_exit_results[strategy_id] = strategy["underlying"]
                     closed_strategies.append(dict(strategy))
                     del self.strategies[strategy_id]
 
@@ -650,36 +754,36 @@ class PositionMonitor:
         self._safety_timer.start()
 
     def _safety_check(self):
-        """Runs every POSITION_SYNC_INTERVAL_SECONDS no matter what the
-        WebSocket is doing: resyncs the cache/subscriptions, and (live mode
-        only) runs a REST-based stop-loss/take-profit check as a fallback
-        in case a tick was missed or the socket was disconnected."""
+        """Retry pending exits in both modes; live mode also checks REST prices."""
         try:
             self.refresh_positions()
             self._write_snapshot()
-            if config.MODE == "live":
-                for strategy_id in list(self.strategies):
-                    with self.lock:
-                        strategy = self.strategies.get(strategy_id)
-                        exit_pending = strategy and strategy.get("exit_pending")
-                        requires_sync = strategy and strategy.get("requires_broker_sync")
-                        exit_due = (
-                            strategy
-                            and time.time() >= strategy.get("next_retry_at", 0)
-                        )
-                    if exit_pending:
-                        if not requires_sync and exit_due:
-                            self._square_off_strategy(strategy_id)
-                        continue
-                    metrics = self._strategy_metrics(strategy_id)
-                    if metrics is None:
-                        continue
-                    _, pnl_pct = metrics
-                    if (
-                        pnl_pct <= -risk_settings.get("STOP_LOSS_PCT")
-                        or pnl_pct >= risk_settings.get("TAKE_PROFIT_PCT")
-                    ):
+            with self.lock:
+                strategy_ids = list(self.strategies)
+            for strategy_id in strategy_ids:
+                with self.lock:
+                    strategy = self.strategies.get(strategy_id)
+                    exit_pending = strategy and strategy.get("exit_pending")
+                    requires_sync = strategy and strategy.get("requires_broker_sync")
+                    exit_due = (
+                        strategy
+                        and time.time() >= strategy.get("next_retry_at", 0)
+                    )
+                if exit_pending:
+                    if not requires_sync and exit_due:
                         self._square_off_strategy(strategy_id)
+                    continue
+                if config.MODE != "live":
+                    continue
+                metrics = self._strategy_metrics(strategy_id)
+                if metrics is None:
+                    continue
+                _, pnl_pct = metrics
+                if (
+                    pnl_pct <= -risk_settings.get("STOP_LOSS_PCT")
+                    or pnl_pct >= risk_settings.get("TAKE_PROFIT_PCT")
+                ):
+                    self._square_off_strategy(strategy_id)
         except Exception as e:
             logging.error(f"Safety-net check failed (will retry): {e}")
         self._schedule_safety_check()

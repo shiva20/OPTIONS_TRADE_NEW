@@ -119,6 +119,8 @@ class StrategyRiskTests(unittest.TestCase):
         }
         self.monitor.subscribed_tokens = {1, 2}
         self.monitor.exits_in_progress = set()
+        self.monitor.manual_exit_results = {}
+        self.monitor._stopped = threading.Event()
         self.monitor._last_snapshot_write = 0
         self.monitor._write_snapshot = lambda: None
         self.risk.open_positions = 1
@@ -129,6 +131,131 @@ class StrategyRiskTests(unittest.TestCase):
 
         self.assertEqual(unrealised, 10)
         self.assertEqual(pnl_pct, 20)
+
+    def test_manual_exit_is_queued_once_and_closes_only_requested_strategy(self):
+        self.monitor.positions[3] = {
+            "tradingsymbol": "OTHER", "quantity": 1, "buy_value": 20,
+            "sell_value": 0, "last_price": 22, "strategy_id": "strategy-2",
+        }
+        self.monitor.strategies["strategy-2"] = {
+            "underlying": "BANKNIFTY", "tokens": {3}, "lots": 1,
+        }
+        self.risk.open_positions = 2
+        self.risk.per_underlying_lots["BANKNIFTY"] = 1
+        worker = Mock()
+        with patch("ws_monitor.threading.Thread", return_value=worker):
+            self.assertEqual(self.monitor.request_manual_exit("strategy-1"), "accepted")
+            self.assertEqual(self.monitor.request_manual_exit("strategy-1"), "pending")
+            self.assertEqual(self.monitor.request_manual_exit("missing"), "not_found")
+        worker.start.assert_called_once()
+        self.assertTrue(self.monitor.strategy_exit_states()["strategy-1"]["pending"])
+        submitted = []
+        with (
+            patch("ws_monitor.place_order_leg", side_effect=lambda kite, leg, tag: (
+                submitted.append((leg["symbol"], tag)) or {"status": "paper"}
+            )),
+            patch("ws_monitor.log_trade") as ledger,
+            patch("ws_monitor.send_alert"),
+        ):
+            self.monitor._manual_exit_worker("strategy-1")
+        self.assertEqual(submitted, [("SHORT-CE", "manualexit"), ("LONG-CE", "manualexit")])
+        self.assertEqual(ledger.call_args_list[0].args[2], "manualexit")
+        self.assertEqual(set(self.monitor.strategies), {"strategy-2"})
+        self.assertEqual(self.risk.open_positions, 1)
+        self.assertIn(3, self.monitor.positions)
+        self.assertTrue(self.monitor.strategy_exit_states()["strategy-1"]["closed"])
+
+    def test_manual_exit_never_sells_hedge_if_short_exit_fails(self):
+        self.monitor.strategies["strategy-1"]["manual_exit"] = True
+        with (
+            patch("ws_monitor.config.MODE", "live"),
+            patch("ws_monitor.place_order_leg", return_value={
+                "status": "unknown", "error": "cancellation not confirmed",
+            }) as place,
+            patch("ws_monitor.log_trade"),
+            patch("ws_monitor.send_alert"),
+        ):
+            self.monitor._square_off_strategy("strategy-1")
+        self.assertEqual(place.call_count, 1)
+        self.assertEqual(place.call_args.args[1]["symbol"], "SHORT-CE")
+        self.assertEqual(set(self.monitor.positions), {1, 2})
+        state = self.monitor.strategy_exit_states()["strategy-1"]
+        self.assertTrue(state["pending"])
+        self.assertTrue(state["requires_broker_sync"])
+        self.assertTrue(state["requires_operator_check"])
+        self.assertEqual(self.monitor.request_manual_exit("strategy-1"), "pending")
+
+    def test_paper_manual_exit_retries_without_ticks(self):
+        self.monitor.strategies["strategy-1"].update({
+            "exit_pending": True, "manual_exit": True, "next_retry_at": 0,
+        })
+        self.monitor._schedule_safety_check = Mock()
+        with (
+            patch("ws_monitor.config.MODE", "paper"),
+            patch("ws_monitor.place_order_leg", return_value={"status": "paper"}) as place,
+            patch("ws_monitor.log_trade"),
+        ):
+            self.monitor._safety_check()
+        self.assertEqual(place.call_count, 2)
+        self.assertEqual(self.monitor.open_strategy_count(), 0)
+
+    def test_manual_exit_thread_failure_stays_visible_and_guarded(self):
+        self.monitor.strategies["strategy-1"]["exit_pending"] = True
+        with (
+            patch("ws_monitor.config.MODE", "live"),
+            patch.object(self.monitor, "_square_off_strategy", side_effect=RuntimeError("failed")),
+            patch("ws_monitor.send_alert") as alert,
+        ):
+            self.monitor._manual_exit_worker("strategy-1")
+        state = self.monitor.strategy_exit_states()["strategy-1"]
+        self.assertTrue(state["pending"])
+        self.assertTrue(state["requires_operator_check"])
+        alert.assert_called_once()
+
+    def test_manual_exit_with_untracked_leg_does_not_close_other_legs(self):
+        self.monitor.positions.pop(1)
+        with (
+            patch("ws_monitor.config.MODE", "live"),
+            patch("ws_monitor.place_order_leg") as place,
+            patch("ws_monitor.send_alert") as alert,
+        ):
+            self.monitor._square_off_strategy("strategy-1")
+        place.assert_not_called()
+        alert.assert_called_once()
+        self.assertTrue(self.monitor.strategy_exit_states()["strategy-1"]["requires_operator_check"])
+
+    def test_uncertain_manual_exit_cannot_be_retried_from_position_snapshot(self):
+        strategy = self.monitor.strategies["strategy-1"]
+        strategy.update({
+            "exit_pending": True, "manual_exit": True,
+            "requires_broker_sync": True, "requires_operator_check": True,
+        })
+        self.monitor._schedule_safety_check = Mock()
+        with (
+            patch("ws_monitor.config.MODE", "live"),
+            patch("ws_monitor.get_live_positions", return_value=[
+                {"instrument_token": 1, "quantity": 0},
+                {"instrument_token": 2, "quantity": 0},
+            ]),
+            patch("ws_monitor.place_order_leg") as place,
+        ):
+            self.monitor._safety_check()
+        place.assert_not_called()
+        self.assertEqual(set(self.monitor.positions), {1, 2})
+        self.assertTrue(self.monitor.strategy_exit_states()["strategy-1"]["requires_operator_check"])
+
+    def test_manual_exit_worker_start_failure_remains_pending(self):
+        with (
+            patch("ws_monitor.threading.Thread", side_effect=RuntimeError("cannot start")),
+            patch("ws_monitor.send_alert") as alert,
+        ):
+            self.assertEqual(self.monitor.request_manual_exit("strategy-1"), "pending")
+        self.assertTrue(self.monitor.strategy_exit_states()["strategy-1"]["pending"])
+        alert.assert_called_once()
+
+    def test_stopped_monitor_refuses_manual_exit(self):
+        self.monitor._stopped.set()
+        self.assertEqual(self.monitor.request_manual_exit("strategy-1"), "unavailable")
 
     def test_tick_batch_publishes_all_updated_leg_prices_once(self):
         snapshots = []
