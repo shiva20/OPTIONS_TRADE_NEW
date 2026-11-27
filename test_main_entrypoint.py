@@ -39,7 +39,7 @@ class MainEntrypointTests(unittest.TestCase):
             with self.subTest(mode=mode, economics_ok=economics_ok, final_risk_ok=final_risk_ok), ExitStack() as stack:
                 for context in (
                     patch.object(main.config, "MODE", mode),
-                    patch.object(main.config, "UNDERLYINGS", {"NIFTY": {}}),
+                    patch.object(main.config, "UNDERLYINGS", {"NIFTY": {"index_exchange": "NSE", "index_symbol": "NIFTY 50", "option_exchange": "NFO"}}),
                     patch.object(main, "get_instrument_token", return_value=123),
                     patch.object(main, "get_india_vix", return_value=17),
                     patch.object(main, "get_vix_percentile", return_value=50),

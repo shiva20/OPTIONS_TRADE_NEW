@@ -44,8 +44,18 @@ DASHBOARD_PORT = int(os.environ.get("DASHBOARD_PORT", "5001"))
 # current as of early 2026, but ALWAYS verify against kite.instruments("NFO")
 # at runtime rather than trusting this file. See data_feed.get_lot_size().
 UNDERLYINGS = {
-    "NIFTY": {"lot_size": 65, "weekly_expiry": True},
-    "BANKNIFTY": {"lot_size": 30, "weekly_expiry": False},  # monthly only
+    "NIFTY": {
+        "lot_size": 65, "weekly_expiry": True,
+        "index_exchange": "NSE", "index_symbol": "NIFTY 50",
+        "option_exchange": "NFO", "option_segment": "NFO-OPT",
+    },
+    # Sensex options trade on BSE's derivatives segment (BFO); lot size and
+    # expiry come from the live instrument dump.
+    "SENSEX": {
+        "lot_size": 20, "weekly_expiry": True,
+        "index_exchange": "BSE", "index_symbol": "SENSEX",
+        "option_exchange": "BFO", "option_segment": "BFO-OPT",
+    },
 }
 
 # --- Risk limits (tune these to your own capital and risk tolerance) ---
@@ -100,7 +110,7 @@ BACKTEST_LOOKBACK_DAYS = 500  # ~2 trading years for backtest.py
 # Starting points, not backtested. Short strikes are placed this % away from
 # spot; wings are placed this % further out again to cap max loss. Both are
 # expressed as % of spot rather than fixed points, so the same config works
-# for Nifty and Bank Nifty despite their very different index levels.
+# for Nifty and Sensex despite their very different index levels.
 IRON_CONDOR_SHORT_STRIKE_OTM_PCT = 0.02  # ~2% OTM for the short put/call
 IRON_CONDOR_WING_WIDTH_PCT = 0.01        # long strikes ~1% further OTM again
 

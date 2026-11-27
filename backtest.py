@@ -13,7 +13,7 @@ Given that constraint, this file does two different things with two very
 different confidence levels:
 
 1. Backtests the regime classifier for REAL, using actual historical Nifty/
-   Bank Nifty and India VIX data. No data gap here - this part is a
+   Sensex and India VIX data. No data gap here - this part is a
    legitimate historical test of "what regime would this have called."
 
 2. ESTIMATES strategy P&L using Black-Scholes (pricing.py) fed by
@@ -50,7 +50,7 @@ from pricing import bs_price
 ENTRY_INTERVAL_TRADING_DAYS = 5  # ~1 week, approximating the weekly expiry cycle
 HOLDING_PERIOD_TRADING_DAYS = 5  # held until the next entry point, approximating expiry
 MIN_LOOKBACK_FOR_INDICATORS = 60  # enough history for MA50/ADX(14) before the first call
-STRIKE_INTERVAL = {"NIFTY": 50, "BANKNIFTY": 100}  # typical listed strike spacing
+STRIKE_INTERVAL = {"NIFTY": 50, "SENSEX": 100}  # typical listed strike spacing
 
 
 class _SyntheticKite:
@@ -116,8 +116,8 @@ def run_backtest(kite, underlying, lookback_days=None):
     doesn't capture before trusting the numbers."""
     lookback_days = lookback_days or config.BACKTEST_LOOKBACK_DAYS
 
-    index_symbol = "NIFTY 50" if underlying == "NIFTY" else "NIFTY BANK"
-    index_token = get_instrument_token(kite, "NSE", index_symbol)
+    meta = config.UNDERLYINGS[underlying]
+    index_token = get_instrument_token(kite, meta["index_exchange"], meta["index_symbol"])
     vix_token = get_instrument_token(kite, "NSE", "INDIA VIX")
     lot_size = get_lot_size(kite, underlying)  # today's lot size - see module docstring
 

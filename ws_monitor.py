@@ -280,7 +280,11 @@ class PositionMonitor:
                 failed_symbols.append(pos["tradingsymbol"])
                 continue
             side = "SELL" if pos["quantity"] > 0 else "BUY"
-            leg = {"symbol": pos["tradingsymbol"], "side": side, "qty": abs(pos["quantity"])}
+            leg = {
+                "symbol": pos["tradingsymbol"], "side": side,
+                "qty": abs(pos["quantity"]),
+                "exchange": pos.get("exchange", "NFO"),
+            }
             exit_price = pos.get("last_price")
             realized_pnl = None
             if exit_price is not None:
@@ -527,7 +531,7 @@ class PositionMonitor:
         registrations = []
         try:
             quotes = self.kite_rest.quote([
-                f"NFO:{leg['symbol']}" for leg in legs
+                f"{leg.get('exchange', 'NFO')}:{leg['symbol']}" for leg in legs
             ])
         except Exception as e:
             logging.error("Strategy entry quote batch failed: %s", e)
@@ -536,7 +540,7 @@ class PositionMonitor:
             token = leg.get("instrument_token")
             quote = None
             try:
-                quote_key = f"NFO:{leg['symbol']}"
+                quote_key = f"{leg.get('exchange', 'NFO')}:{leg['symbol']}"
                 quote = quotes[quote_key]
             except Exception as e:
                 if token is None or config.MODE == "paper":
@@ -580,6 +584,7 @@ class PositionMonitor:
             for token, leg, entry_price, last_price, qty in registrations:
                 self.positions[token] = {
                     "tradingsymbol": leg["symbol"],
+                    "exchange": leg.get("exchange", "NFO"),
                     "quantity": qty if leg["side"] == "BUY" else -qty,
                     "buy_value": entry_price * qty if leg["side"] == "BUY" else 0,
                     "sell_value": entry_price * qty if leg["side"] == "SELL" else 0,
@@ -611,6 +616,7 @@ class PositionMonitor:
                 "symbol": leg["symbol"],
                 "side": "BUY" if leg["side"] == "SELL" else "SELL",
                 "qty": leg["qty"],
+                "exchange": leg.get("exchange", "NFO"),
             }
             result = place_order_leg(
                 self.kite_rest, reverse_leg, tag="registration-unwind"

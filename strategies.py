@@ -231,14 +231,14 @@ def _option_buy_price(quote):
     return None
 
 
-def _straddle_premium_pct(kite, call_symbol, put_symbol, spot):
+def _straddle_premium_pct(kite, call_symbol, put_symbol, spot, exchange="NFO"):
     """ATM call + put cost as a fraction of spot, or None if unpriced."""
     if not spot or spot <= 0:
         return None
     try:
-        quotes = kite.quote([f"NFO:{call_symbol}", f"NFO:{put_symbol}"])
-        call_price = _option_buy_price(quotes.get(f"NFO:{call_symbol}"))
-        put_price = _option_buy_price(quotes.get(f"NFO:{put_symbol}"))
+        quotes = kite.quote([f"{exchange}:{call_symbol}", f"{exchange}:{put_symbol}"])
+        call_price = _option_buy_price(quotes.get(f"{exchange}:{call_symbol}"))
+        put_price = _option_buy_price(quotes.get(f"{exchange}:{put_symbol}"))
     except Exception as e:
         print(f"Straddle premium check failed - skipping rather than guessing: {e}")
         return None
@@ -281,7 +281,8 @@ def volatile(kite, underlying, option_chain, lot_size):
     except KeyError:
         return []  # the ATM strike is missing a CE or PE listing
 
-    premium_pct = _straddle_premium_pct(kite, call_symbol, put_symbol, spot)
+    exchange = option_chain[0].get("exchange", "NFO")
+    premium_pct = _straddle_premium_pct(kite, call_symbol, put_symbol, spot, exchange)
     if premium_pct is None:
         return []
     if premium_pct > config.MAX_STRADDLE_PREMIUM_PCT:

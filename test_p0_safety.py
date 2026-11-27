@@ -81,7 +81,7 @@ class OrderFillTests(unittest.TestCase):
         ):
             order_execution.execute_legs(object(), [leg], "NIFTY", "bearish")
 
-        self.assertEqual(calls[1], {"symbol": "NIFTY-CE", "side": "BUY", "qty": 3})
+        self.assertEqual(calls[1], {"symbol": "NIFTY-CE", "side": "BUY", "qty": 3, "exchange": "NFO"})
 
 
 class StrategyRiskTests(unittest.TestCase):

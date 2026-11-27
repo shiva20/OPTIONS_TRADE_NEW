@@ -154,7 +154,7 @@ class RiskManager:
             available = kite.margins()["equity"]["available"]["live_balance"]
             order_params = [
                 {
-                    "exchange": "NFO",
+                    "exchange": leg.get("exchange", "NFO"),
                     "tradingsymbol": leg["symbol"],
                     "transaction_type": leg["side"],
                     "variety": "regular",

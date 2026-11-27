@@ -37,7 +37,7 @@ def place_order_leg(kite, leg, tag="algo1"):
     try:
         order_id = kite.place_order(
             variety=kite.VARIETY_REGULAR,
-            exchange=kite.EXCHANGE_NFO,
+            exchange=leg.get("exchange", "NFO"),
             tradingsymbol=leg["symbol"],
             transaction_type=(
                 kite.TRANSACTION_TYPE_BUY if leg["side"] == "BUY"
@@ -211,6 +211,7 @@ def _unwind(kite, filled_legs, underlying, tag):
                 "symbol": leg["symbol"],
                 "side": reverse_side,
                 "qty": remaining,
+                "exchange": leg.get("exchange", "NFO"),
             }
             last_result = place_order_leg(kite, reverse_leg, tag=f"{tag}-unwind")
             log_trade(config.MODE, underlying, "unwind", reverse_leg, last_result)

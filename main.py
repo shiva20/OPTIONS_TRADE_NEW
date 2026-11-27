@@ -129,13 +129,11 @@ def run_trading_day(kite, kite_monitor):
     """Run one market session using already-authenticated Kite clients."""
     risk = RiskManager()
     opening_vix = get_india_vix(kite)
-    index_symbols = {
-        "NIFTY": "NIFTY 50",
-        "BANKNIFTY": "NIFTY BANK",
-    }
     index_tokens = {
-        underlying: get_instrument_token(kite, "NSE", symbol)
-        for underlying, symbol in index_symbols.items()
+        underlying: get_instrument_token(
+            kite, meta["index_exchange"], meta["index_symbol"]
+        )
+        for underlying, meta in config.UNDERLYINGS.items()
     }
 
     send_alert(f"Bot starting in {config.MODE.upper()} mode. Opening India VIX: {opening_vix}")
@@ -247,6 +245,7 @@ def run_trading_day(kite, kite_monitor):
             }
             for leg in legs:
                 leg["instrument_token"] = token_by_symbol[leg["symbol"]]
+                leg["exchange"] = meta["option_exchange"]
 
             if not risk.validate_order_legs(legs, lot_size, underlying):
                 continue

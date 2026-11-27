@@ -123,7 +123,7 @@ Given that, `backtest.py` does two things with two different confidence
 levels:
 
 1. **Backtests the regime classifier for real**, using actual historical
-   Nifty/Bank Nifty and India VIX data. No data gap here.
+   Nifty/Sensex and India VIX data. No data gap here.
 2. **Estimates strategy P&L** using Black-Scholes (`pricing.py`), fed by
    historical spot price and India VIX as a volatility proxy, instead of
    real option premiums. Treat this as a sanity check on the strategy logic
@@ -334,10 +334,10 @@ P&L into `risk_manager.update_pnl()` at the moment of exit, in both
   effectively all retail-paced strategies.
 - Orders should carry a `tag` (see `order_execution.py`) - exchanges are
   moving toward requiring traceable algo IDs on every order.
-- Lot sizes get revised periodically (Nifty and Bank Nifty both changed in
+- Lot sizes get revised periodically (Nifty lot size changed in
   Jan 2026) - `data_feed.get_lot_size()` always pulls the live value rather
   than trusting `config.py`.
-- Bank Nifty currently has **no weekly options** - monthly expiry only.
+- Sensex options trade on BSE (`BFO`); lot size and expiries are read from Kite.
 
 ## Position monitoring
 

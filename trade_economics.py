@@ -91,7 +91,7 @@ def estimate_trade_economics(kite, legs, option_chain, settings):
     symbols = [leg["symbol"] for leg in legs]
     if len(set(symbols)) != len(symbols):
         raise CostEstimateError("duplicate option legs")
-    keys = [f"NFO:{symbol}" for symbol in symbols]
+    keys = [f"{leg.get('exchange', 'NFO')}:{leg['symbol']}" for leg in legs]
     quotes = kite.quote(keys)
     if not isinstance(quotes, dict) or set(keys) - quotes.keys():
         raise CostEstimateError("quotes missing for one or more legs")
@@ -112,7 +112,7 @@ def estimate_trade_economics(kite, legs, option_chain, settings):
         _number(qty, f"{symbol} quantity")
         if int(qty) != qty:
             raise CostEstimateError(f"{symbol}: non-integer quantity")
-        quote = quotes[f"NFO:{symbol}"]
+        quote = quotes[f"{leg.get('exchange', 'NFO')}:{symbol}"]
         ltp = _number(quote.get("last_price"), f"{symbol} last price")
         depth = quote.get("depth")
         if not isinstance(depth, dict):
@@ -158,7 +158,7 @@ def estimate_trade_economics(kite, legs, option_chain, settings):
         ):
             requests.append({
                 "order_id": f"cost-{index}-{phase}",
-                "exchange": "NFO",
+                "exchange": leg.get("exchange", "NFO"),
                 "tradingsymbol": symbol,
                 "transaction_type": order_side,
                 "variety": "regular",

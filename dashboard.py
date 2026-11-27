@@ -252,15 +252,16 @@ def api_option_chain(underlying: str):
             if inst["strike"] in window:
                 symbol_by_strike.setdefault(inst["strike"], {})[inst["instrument_type"]] = inst["tradingsymbol"]
 
-        quote_symbols = [f"NFO:{sym}" for strikes_dict in symbol_by_strike.values() for sym in strikes_dict.values()]
+        exchange = config.UNDERLYINGS[underlying]["option_exchange"]
+        quote_symbols = [f"{exchange}:{sym}" for strikes_dict in symbol_by_strike.values() for sym in strikes_dict.values()]
         quotes = _kite.quote(quote_symbols) if quote_symbols else {}
 
         rows = []
         for strike in window:
             leg = symbol_by_strike.get(strike, {})
             ce_symbol, pe_symbol = leg.get("CE"), leg.get("PE")
-            ce_ltp = quotes.get(f"NFO:{ce_symbol}", {}).get("last_price") if ce_symbol else None
-            pe_ltp = quotes.get(f"NFO:{pe_symbol}", {}).get("last_price") if pe_symbol else None
+            ce_ltp = quotes.get(f"{exchange}:{ce_symbol}", {}).get("last_price") if ce_symbol else None
+            pe_ltp = quotes.get(f"{exchange}:{pe_symbol}", {}).get("last_price") if pe_symbol else None
             rows.append({
                 "strike": strike, "is_atm": strike == atm,
                 "ce_symbol": ce_symbol, "ce_ltp": ce_ltp,

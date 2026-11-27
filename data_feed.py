@@ -12,6 +12,7 @@ import config
 # without this, a single loop cycle checking lot size + expiry + option
 # chain for one underlying would download and parse the whole dump 3 times.
 _instrument_cache = {"data": None, "fetched_at": None}
+OPTION_EXCHANGES = ("NFO", "BFO")
 _CACHE_TTL_SECONDS = 3600  # instrument master is stable intraday - hourly refresh is plenty
 
 # Resolved instrument tokens (NIFTY 50, INDIA VIX, etc.) - looked up once
@@ -28,7 +29,10 @@ def _get_nfo_instruments(kite):
         or (now - _instrument_cache["fetched_at"]).total_seconds() > _CACHE_TTL_SECONDS
     )
     if stale:
-        _instrument_cache["data"] = kite.instruments("NFO")
+        _instrument_cache["data"] = [
+            inst for exchange in OPTION_EXCHANGES
+            for inst in kite.instruments(exchange)
+        ]
         _instrument_cache["fetched_at"] = now
     return _instrument_cache["data"]
 
@@ -78,10 +82,10 @@ def get_vix_percentile(kite):
 def get_spot_price(kite, underlying):
     """Live LTP of the underlying INDEX itself (not a derivative) - the
     reference point strike-selection logic measures OTM distance from."""
-    symbol_map = {"NIFTY": "NSE:NIFTY 50", "BANKNIFTY": "NSE:NIFTY BANK"}
-    symbol = symbol_map.get(underlying)
-    if not symbol:
+    meta = config.UNDERLYINGS.get(underlying)
+    if not meta:
         raise ValueError(f"No spot symbol mapped for {underlying}")
+    symbol = f"{meta['index_exchange']}:{meta['index_symbol']}"
     return kite.quote([symbol])[symbol]["last_price"]
 
 
@@ -95,23 +99,25 @@ def get_lot_size(kite, underlying_symbol):
     """Pull the CURRENT lot size from Kite's live instrument dump rather than
     trusting a hardcoded value - this is the single most common source of
     order-rejection bugs when NSE revises contract specs."""
+    segment = config.UNDERLYINGS[underlying_symbol]["option_segment"]
     for inst in _get_nfo_instruments(kite):
-        if inst["name"] == underlying_symbol and inst["segment"] == "NFO-OPT":
+        if inst["name"] == underlying_symbol and inst["segment"] == segment:
             return inst["lot_size"]
     raise ValueError(f"Could not find lot size for {underlying_symbol}")
 
 
 def get_nearest_expiry(kite, underlying_symbol):
     """Returns the nearest upcoming options expiry for this underlying.
-    Works for Nifty (weekly) and Bank Nifty (monthly-only) without
+    Works for Nifty (weekly) and any underlying without
     hardcoding either cadence - it just reads whatever expiries actually
     exist in the live instrument dump, so it keeps working if the exchange
     changes the expiry structure again."""
     today = datetime.date.today()
+    segment = config.UNDERLYINGS[underlying_symbol]["option_segment"]
     expiries = sorted({
         inst["expiry"] for inst in _get_nfo_instruments(kite)
         if inst["name"] == underlying_symbol
-        and inst["segment"] == "NFO-OPT"
+        and inst["segment"] == segment
         and inst["expiry"] >= today
     })
     if not expiries:
@@ -122,9 +128,10 @@ def get_nearest_expiry(kite, underlying_symbol):
 def get_option_chain(kite, underlying_symbol, expiry_date):
     """Returns the NFO instrument rows for one underlying + expiry, which
     strategy functions filter by strike/type to build order legs."""
+    segment = config.UNDERLYINGS[underlying_symbol]["option_segment"]
     return [
         inst for inst in _get_nfo_instruments(kite)
         if inst["name"] == underlying_symbol
-        and inst["segment"] == "NFO-OPT"
+        and inst["segment"] == segment
         and inst["expiry"] == expiry_date
     ]
