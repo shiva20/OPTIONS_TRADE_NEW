@@ -134,7 +134,11 @@ def estimate_trade_economics(kite, legs, option_chain, settings):
             _number(level.get("quantity"), f"{symbol} depth quantity") < qty
             for level in (buy[0], sell[0])
         ):
-            raise CostEstimateError(f"{symbol}: insufficient best bid/ask quantity for {qty}")
+            raise CostEstimateError(
+                f"{symbol}: insufficient best bid/ask quantity for {qty} "
+                f"(bid {bid} x {buy[0].get('quantity')}, "
+                f"ask {ask} x {sell[0].get('quantity')})"
+            )
 
         slippage = max(ask * slippage_fraction, min_slippage)
         buy_price, sell_price = ask + slippage, bid - slippage

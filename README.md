@@ -221,6 +221,21 @@ regime-source rules still apply. The straddle premium cap and all risk
 limits, including the VIX spike halt, remain active. No skips volatile
 entries; changing this setting never closes existing positions.
 
+**Entry filters > Day direction filter** (defaults to **Yes**) checks the
+index spot price against yesterday's close and today's open before entering
+directional trades. Bullish strategies (`bullish`, `bull_call`) are blocked if
+spot is below yesterday's close or today's open (red day/candle). Bearish
+strategies (`bearish`, `bear_put`) are blocked if spot is above yesterday's
+close or today's open (green day/candle). Non-directional strategies
+(`neutral`, `volatile`) are unaffected.
+
+**Entry filters > Min minutes between trades** enforces a minimum time gap
+between new strategy entries across all underlyings (defaults to **60 minutes**
+for hourly intervals; set to 0 to disable). **Require flat before new trade**
+(defaults to **Yes**) ensures any currently open strategy is fully closed
+before a new strategy can be entered, avoiding overlapping trades even if
+the time interval has elapsed.
+
 A local web dashboard at `http://localhost:5001` shows open positions
 (live P&L), the live option chain, recent trades, and a live log tail.
 Built on FastAPI + uvicorn.

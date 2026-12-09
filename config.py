@@ -82,6 +82,9 @@ EXIT_RETRY_SECONDS = 5
 UNWIND_RETRY_ATTEMPTS = 3
 
 # --- Entry filters ---
+ENABLE_DAY_DIRECTION_FILTER = "yes"  # "yes" or "no": block bull trades on down days, bear trades on up days
+MIN_ENTRY_INTERVAL_MINUTES = 60    # minimum minutes between strategy entries
+REQUIRE_FLAT_BEFORE_ENTRY = "yes"  # "yes" or "no": wait for open strategy to close before entering next
 MIN_NET_TARGET_PROFIT_RUPEES = 200  # per complete strategy, after estimated round-trip friction
 ESTIMATED_SLIPPAGE_PCT = 0.5       # extra adverse movement per leg, per side, beyond bid/ask
 MIN_SLIPPAGE_POINTS = 0.05         # minimum premium-point allowance per leg, per side
@@ -96,6 +99,7 @@ INTRADAY_EXIT_DEADLINE = datetime.time(15, 25)
 # Starting points only - backtest and tune on your own historical data before
 # trusting these. See regime_classifier.py.
 ADX_TREND_THRESHOLD = 25
+INTRADAY_REGIME_MINUTES = "45"    # "15" or "45"; 45 is built from 15-minute candles
 ENTRY_REGIME_SOURCE = "both"  # daily, 15minute, or both
 RUN_VOLATILE_STRATEGY = "no"
 # Debit spreads (bull call / bear put) need a stronger trend than the

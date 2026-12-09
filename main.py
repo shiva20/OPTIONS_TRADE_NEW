@@ -20,6 +20,7 @@ from data_feed import (
 from regime_classifier import (
     completed_daily_regime_details,
     classify_15minute_confirmation,
+    resample_intraday_candles,
     completed_intraday_candles,
     compute_adx,
     resolve_entry_regime,
@@ -71,18 +72,26 @@ def entry_signal(kite, underlying, instrument_token, vix_percentile, now, source
         else:
             logging.info(f"{underlying}: daily signal unavailable; {daily_details['reason']}.")
 
+    intraday_minutes = int(risk_settings.get("INTRADAY_REGIME_MINUTES"))
     if source in ("15minute", "both"):
         intraday_candles = get_historical(
-            kite, instrument_token=instrument_token, interval="15minute", days=10,
+            kite, instrument_token=instrument_token, interval="15minute", days=30,
         )
-        confirmation = classify_15minute_confirmation(intraday_candles, now=now)
+        confirmation = classify_15minute_confirmation(
+            intraday_candles, now=now, minutes=intraday_minutes
+        )
         if source == "15minute" and confirmation is not None:
-            adx = compute_adx(completed_intraday_candles(intraday_candles, now=now))
+            adx = compute_adx(resample_intraday_candles(
+                intraday_candles, intraday_minutes, now=now
+            ))
 
     regime = resolve_entry_regime(daily_regime, confirmation, source=source)
     daily_label = (daily_regime or "unavailable") if source != "15minute" else "disabled"
     intraday_label = (confirmation or "unconfirmed") if source != "daily" else "disabled"
-    label = f"source={source}, daily={daily_label}, 15m={intraday_label}"
+    label = (
+        f"source={source}, daily={daily_label}, "
+        f"{intraday_minutes}m={intraday_label}"
+    )
     logging.info(
         f"{underlying}: regime calculation {label}; "
         + (f"selected={regime}." if regime else "entry skipped.")
@@ -200,8 +209,20 @@ def run_trading_day(kite, kite_monitor):
             vix_feed_failed = False
 
         if not risk.can_trade(current_vix, opening_vix):
-            _write_status_snapshot(risk, opening_vix, current_vix, regimes={})
-            time.sleep(60)
+            cooldown_rem = getattr(risk, "entry_cooldown_seconds_remaining", lambda **kwargs: 0)(now=now)
+            is_cooldown = isinstance(cooldown_rem, (int, float)) and cooldown_rem > 0
+            open_pos = getattr(risk, "open_positions", 0)
+            is_open = isinstance(open_pos, (int, float)) and open_pos > 0
+            if risk_settings.get("REQUIRE_FLAT_BEFORE_ENTRY") == "yes" and is_open:
+                reason = "waiting for open strategy to close"
+            elif is_cooldown:
+                mins = int(cooldown_rem // 60) + (1 if cooldown_rem % 60 else 0)
+                reason = f"entry cooldown active ({mins}m remaining)"
+            else:
+                reason = "risk limit reached"
+            regimes = {u: f"entry paused ({reason})" for u in config.UNDERLYINGS}
+            _write_status_snapshot(risk, opening_vix, current_vix, regimes=regimes)
+            time.sleep(30)
             continue
 
         vix_percentile = get_vix_percentile(kite)
@@ -233,6 +254,10 @@ def run_trading_day(kite, kite_monitor):
             logging.info(message)
             print(message)
             regimes[underlying] = f"{strategy} ({signal_label})"
+
+            if not risk.check_day_direction(kite, underlying, strategy):
+                regimes[underlying] = f"{strategy} (day direction mismatch; see logs)"
+                continue
 
             expiry = get_nearest_expiry(kite, underlying)
             option_chain = get_option_chain(kite, underlying, expiry)
@@ -271,7 +296,7 @@ def run_trading_day(kite, kite_monitor):
             results = execute_legs(kite, legs, underlying, strategy)
             if results and all(r["status"] in ("live", "paper") for r in results):
                 registered = position_monitor.register_strategy_fill(
-                    underlying, legs, results, lot_size
+                    underlying, legs, results, lot_size, entry_time=now
                 )
                 if not registered:
                     send_alert(

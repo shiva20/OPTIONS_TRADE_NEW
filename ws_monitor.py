@@ -44,6 +44,7 @@ import risk_settings
 from kiteconnect import KiteTicker
 from alerts import send_alert
 from order_execution import place_order_leg
+from paper_fill import round_trip_charges
 from trade_ledger import log_trade
 from position_monitor import get_live_positions
 
@@ -312,6 +313,11 @@ class PositionMonitor:
                 else:
                     entry_price = pos["sell_value"] / requested_qty
                     realized_pnl = (entry_price - fill_price) * confirmed_qty
+            if config.MODE == "paper" and realized_pnl is not None:
+                realized_pnl -= round_trip_charges(
+                    self.kite_rest, leg["symbol"], leg["exchange"],
+                    pos["quantity"] > 0, confirmed_qty, entry_price, fill_price,
+                )
             log_trade(
                 config.MODE, strategy_meta["underlying"], exit_tag, leg, result,
                 price=fill_price, pnl=realized_pnl,
@@ -525,7 +531,7 @@ class PositionMonitor:
         except Exception as e:
             logging.error(f"Failed to write positions snapshot: {e}")
 
-    def register_strategy_fill(self, underlying, legs, results, lot_size):
+    def register_strategy_fill(self, underlying, legs, results, lot_size, entry_time=None):
         """Register all confirmed legs as one strategy-level position."""
         strategy_id = uuid.uuid4().hex
         registrations = []
@@ -604,7 +610,7 @@ class PositionMonitor:
         # asynchronous WebSocket connection is ready. _on_connect retries all
         # tracked tokens, so do not claim they are subscribed on failure.
         self._subscribe_tokens(tokens)
-        self.risk_manager.register_fill(underlying, legs, lot_size)
+        self.risk_manager.register_fill(underlying, legs, lot_size, entry_time=entry_time)
 
         self._write_snapshot()
         return True

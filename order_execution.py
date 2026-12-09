@@ -18,6 +18,7 @@ from logging.handlers import RotatingFileHandler
 
 import config
 from alerts import send_alert
+from paper_fill import simulate_market_fill
 from trade_ledger import log_trade
 
 handler = RotatingFileHandler("trades.log", maxBytes=5_000_000, backupCount=5)
@@ -30,9 +31,10 @@ logging.basicConfig(
 
 def place_order_leg(kite, leg, tag="algo1"):
     if config.MODE == "paper":
-        logging.info(f"[PAPER] Would place: {leg}")
-        print(f"[PAPER] {leg}")
-        return {"status": "paper", "leg": leg}
+        logging.info(f"[PAPER] Simulating market order: {leg}")
+        result = simulate_market_fill(kite, leg)
+        print(f"[PAPER] {leg} -> {result['status']} @ {result.get('average_price')}")
+        return result
 
     try:
         order_id = kite.place_order(

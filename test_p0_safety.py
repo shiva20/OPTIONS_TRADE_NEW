@@ -1,3 +1,4 @@
+import datetime
 import json
 import threading
 import time
@@ -455,6 +456,9 @@ class StrategyRiskTests(unittest.TestCase):
             "MAX_LOTS_PER_UNDERLYING": 2,
             "MAX_BID_ASK_SPREAD_PCT": 5,
             "VIX_SPIKE_HALT_PCT": 10,
+            "MIN_ENTRY_INTERVAL_MINUTES": 0,
+            "REQUIRE_FLAT_BEFORE_ENTRY": "yes",
+            "ENABLE_DAY_DIRECTION_FILTER": "yes",
         }
         dynamic_risk = RiskManager(starting_capital=100_000)
 
@@ -581,6 +585,143 @@ class StrategyRiskTests(unittest.TestCase):
         self.assertEqual(strategy["tokens"], {2})
         self.assertTrue(strategy["exit_pending"])
         self.assertEqual(strategy["next_retry_at"], 0)
+
+
+class EntryCooldownTests(unittest.TestCase):
+    def setUp(self):
+        self.tz = config.MARKET_TIMEZONE
+        self.entry_time = datetime.datetime(2026, 12, 2, 10, 0, tzinfo=self.tz)
+        values = {"MIN_ENTRY_INTERVAL_MINUTES": 60, "REQUIRE_FLAT_BEFORE_ENTRY": "yes"}
+        real_get = risk_manager.risk_settings.get
+        patcher = patch.object(
+            risk_manager.risk_settings, "get",
+            side_effect=lambda key: values[key] if key in values else real_get(key),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.risk = RiskManager(starting_capital=100_000)
+
+    def test_entry_sets_last_entry_time_and_enforces_one_hour_cooldown(self):
+        legs = [{"symbol": "NIFTY-CE", "side": "BUY", "qty": 65}]
+        self.risk.register_fill("NIFTY", legs, lot_size=65, entry_time=self.entry_time)
+        self.assertEqual(self.risk.last_entry_time, self.entry_time)
+
+        # Close position at 10:15 AM
+        self.risk.register_close("NIFTY", 1)
+        self.assertEqual(self.risk.open_positions, 0)
+
+        # At 10:15 AM (15 mins after entry), cooldown is active
+        at_10_15 = self.entry_time + datetime.timedelta(minutes=15)
+        self.assertEqual(
+            self.risk.entry_cooldown_seconds_remaining(now=at_10_15), 45 * 60
+        )
+        self.assertFalse(self.risk.can_trade(now=at_10_15))
+
+        # At 10:59 AM (59 mins after entry), cooldown still active
+        at_10_59 = self.entry_time + datetime.timedelta(minutes=59)
+        self.assertEqual(
+            self.risk.entry_cooldown_seconds_remaining(now=at_10_59), 60
+        )
+        self.assertFalse(self.risk.can_trade(now=at_10_59))
+
+        # At 11:00 AM (60 mins after entry), cooldown expired and flat -> can trade
+        at_11_00 = self.entry_time + datetime.timedelta(minutes=60)
+        self.assertEqual(self.risk.entry_cooldown_seconds_remaining(now=at_11_00), 0)
+        self.assertTrue(self.risk.can_trade(now=at_11_00))
+
+    def test_require_flat_blocks_new_trade_even_if_cooldown_elapsed(self):
+        legs = [{"symbol": "NIFTY-CE", "side": "BUY", "qty": 65}]
+        self.risk.register_fill("NIFTY", legs, lot_size=65, entry_time=self.entry_time)
+
+        # Position is STILL open at 11:15 AM (75 mins after entry)
+        at_11_15 = self.entry_time + datetime.timedelta(minutes=75)
+        self.assertEqual(self.risk.entry_cooldown_seconds_remaining(now=at_11_15), 0)
+        self.assertFalse(self.risk.can_trade(now=at_11_15))
+
+        # Now strategy closes at 11:20 AM -> can trade
+        self.risk.register_close("NIFTY", 1)
+        at_11_20 = self.entry_time + datetime.timedelta(minutes=80)
+        self.assertTrue(self.risk.can_trade(now=at_11_20))
+
+    def test_zero_interval_disables_cooldown(self):
+        legs = [{"symbol": "NIFTY-CE", "side": "BUY", "qty": 65}]
+        self.risk.register_fill("NIFTY", legs, lot_size=65, entry_time=self.entry_time)
+        self.risk.register_close("NIFTY", 1)
+
+        at_10_05 = self.entry_time + datetime.timedelta(minutes=5)
+        orig_get = risk_manager.risk_settings.get
+        with patch.object(
+            risk_manager.risk_settings,
+            "get",
+            side_effect=lambda k: 0 if k == "MIN_ENTRY_INTERVAL_MINUTES" else orig_get(k),
+        ):
+            self.assertEqual(self.risk.entry_cooldown_seconds_remaining(now=at_10_05), 0)
+            self.assertTrue(self.risk.can_trade(now=at_10_05))
+
+
+class DayDirectionFilterTests(unittest.TestCase):
+    def setUp(self):
+        real_get = risk_manager.risk_settings.get
+        patcher = patch.object(
+            risk_manager.risk_settings, "get",
+            side_effect=lambda key: "yes" if key == "ENABLE_DAY_DIRECTION_FILTER" else real_get(key),
+        )
+        patcher.start()
+        self.addCleanup(patcher.stop)
+        self.risk = RiskManager(starting_capital=100_000)
+
+    def _mock_kite(self, ltp, prev_close, today_open):
+        kite = Mock()
+        kite.quote.return_value = {
+            "NSE:NIFTY 50": {
+                "last_price": ltp,
+                "ohlc": {"close": prev_close, "open": today_open},
+            }
+        }
+        return kite
+
+    def test_bullish_strategy_blocked_on_red_day_or_below_open(self):
+        # Spot is down from yesterday's close
+        kite = self._mock_kite(ltp=24100, prev_close=24150, today_open=24120)
+        self.assertFalse(self.risk.check_day_direction(kite, "NIFTY", "bull_call"))
+        self.assertFalse(self.risk.check_day_direction(kite, "NIFTY", "bullish"))
+
+        # Spot is up from yesterday's close but below today's open
+        kite = self._mock_kite(ltp=24150, prev_close=24100, today_open=24180)
+        self.assertFalse(self.risk.check_day_direction(kite, "NIFTY", "bull_call"))
+
+        # Spot is up from both -> approved
+        kite = self._mock_kite(ltp=24200, prev_close=24100, today_open=24150)
+        self.assertTrue(self.risk.check_day_direction(kite, "NIFTY", "bull_call"))
+        self.assertTrue(self.risk.check_day_direction(kite, "NIFTY", "bullish"))
+
+    def test_bearish_strategy_blocked_on_green_day_or_above_open(self):
+        # Spot is up from yesterday's close
+        kite = self._mock_kite(ltp=24200, prev_close=24150, today_open=24180)
+        self.assertFalse(self.risk.check_day_direction(kite, "NIFTY", "bear_put"))
+        self.assertFalse(self.risk.check_day_direction(kite, "NIFTY", "bearish"))
+
+        # Spot is down from close but above today's open
+        kite = self._mock_kite(ltp=24120, prev_close=24150, today_open=24100)
+        self.assertFalse(self.risk.check_day_direction(kite, "NIFTY", "bear_put"))
+
+        # Spot is down from both -> approved
+        kite = self._mock_kite(ltp=24080, prev_close=24150, today_open=24100)
+        self.assertTrue(self.risk.check_day_direction(kite, "NIFTY", "bear_put"))
+        self.assertTrue(self.risk.check_day_direction(kite, "NIFTY", "bearish"))
+
+    def test_non_directional_strategies_always_pass(self):
+        kite = self._mock_kite(ltp=24100, prev_close=24150, today_open=24120)
+        self.assertTrue(self.risk.check_day_direction(kite, "NIFTY", "neutral"))
+        self.assertTrue(self.risk.check_day_direction(kite, "NIFTY", "volatile"))
+
+    def test_filter_disabled_passes_all(self):
+        kite = self._mock_kite(ltp=24100, prev_close=24150, today_open=24120)
+        with patch.object(
+            risk_manager.risk_settings, "get",
+            side_effect=lambda k: "no" if k == "ENABLE_DAY_DIRECTION_FILTER" else risk_manager.risk_settings.get(k),
+        ):
+            self.assertTrue(self.risk.check_day_direction(kite, "NIFTY", "bull_call"))
 
 
 if __name__ == "__main__":

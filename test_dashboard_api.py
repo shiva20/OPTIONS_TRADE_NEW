@@ -287,6 +287,29 @@ class DashboardRiskApiTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             dashboard.KillSwitchUpdate(active="true")
 
+    def test_entry_interval_and_flat_settings_validation_and_persistence(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(risk_settings, "SETTINGS_FILE", os.path.join(directory, "settings.json")),
+            patch.object(risk_settings, "HISTORY_FILE", os.path.join(directory, "history.csv")),
+            patch.object(risk_settings, "_cache", None),
+            patch.object(risk_settings, "_cache_loaded_at", 0),
+        ):
+            updates = {
+                "MIN_ENTRY_INTERVAL_MINUTES": "60",
+                "REQUIRE_FLAT_BEFORE_ENTRY": "yes",
+            }
+            response = dashboard.api_update_risk_settings(
+                dashboard.RiskSettingsUpdate(values=updates)
+            )
+            self.assertTrue(response["saved"])
+
+            cleaned, errors = risk_settings.validate({"MIN_ENTRY_INTERVAL_MINUTES": -5})
+            self.assertIn("MIN_ENTRY_INTERVAL_MINUTES", errors)
+
+            cleaned, errors = risk_settings.validate({"REQUIRE_FLAT_BEFORE_ENTRY": "invalid"})
+            self.assertIn("REQUIRE_FLAT_BEFORE_ENTRY", errors)
+
 
 if __name__ == "__main__":
     unittest.main()

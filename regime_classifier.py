@@ -130,14 +130,50 @@ def completed_daily_regime_details(candles, vix_percentile, now=None):
     return details
 
 
-def classify_15minute_confirmation(candles, now=None):
+def resample_intraday_candles(candles, minutes, now=None):
+    """Build completed N-minute candles from 15-minute candles, anchored to
+    each session's 09:15 open. Buckets never span days and only complete
+    buckets are returned."""
+    base = 15
+    if minutes % base:
+        raise ValueError("intraday regime minutes must be a multiple of 15")
+    completed = completed_intraday_candles(candles, minutes=base, now=now)
+    if minutes == base:
+        return completed
+    now = _market_timestamp(now or datetime.datetime.now(config.MARKET_TIMEZONE))
+    buckets = {}
+    for candle in completed:
+        stamp = _market_timestamp(candle["date"])
+        open_time = stamp.normalize() + pd.Timedelta(hours=9, minutes=15)
+        index = int((stamp - open_time) / pd.Timedelta(minutes=minutes))
+        buckets.setdefault((stamp.date(), index), []).append(candle)
+    size = minutes // base
+    result = []
+    for group in buckets.values():
+        if len(group) < size:
+            continue
+        end = _market_timestamp(group[-1]["date"]) + pd.Timedelta(minutes=base)
+        if end > now:
+            continue
+        result.append({
+            "date": group[0]["date"],
+            "open": group[0]["open"],
+            "high": max(c["high"] for c in group),
+            "low": min(c["low"] for c in group),
+            "close": group[-1]["close"],
+            "volume": sum(c.get("volume", 0) for c in group),
+        })
+    return result
+
+
+def classify_15minute_confirmation(candles, now=None, minutes=15):
     """Return bullish/bearish/neutral only after two completed bars agree.
 
     Direction requires close/EMA20/EMA50 alignment plus RSI confirmation on
     both latest completed 15-minute candles. Neutral requires low ADX and
     balanced RSI on both bars, reducing iron-condor entries during breakouts.
     """
-    completed = completed_intraday_candles(candles, minutes=15, now=now)
+    completed = resample_intraday_candles(candles, minutes, now=now)
     if len(completed) < 52:
         return None
 

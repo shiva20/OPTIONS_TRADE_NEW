@@ -219,7 +219,7 @@ class MainEntrypointTests(unittest.TestCase):
 
     def test_volatile_option_does_not_override_lower_vix_regime(self):
         with (
-            patch.object(main.risk_settings, "get", return_value="yes") as setting,
+            patch.object(main.risk_settings, "get", side_effect=lambda key: "45" if key == "INTRADAY_REGIME_MINUTES" else "yes") as setting,
             patch.object(main, "get_historical", return_value=[]),
             patch.object(main, "classify_15minute_confirmation", return_value="bearish"),
             patch.object(main, "compute_adx", return_value=30),
@@ -228,7 +228,7 @@ class MainEntrypointTests(unittest.TestCase):
                 object(), "NIFTY", 123, 69.9, main.market_now(), "15minute",
             )
         self.assertEqual(regime, "bearish")
-        setting.assert_not_called()
+        setting.assert_called_once_with("INTRADAY_REGIME_MINUTES")
 
     def test_entry_signal_skips_missing_or_conflicting_enabled_signals(self):
         for source, daily, intraday in [
