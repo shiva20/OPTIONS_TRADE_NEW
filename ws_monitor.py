@@ -204,12 +204,44 @@ class PositionMonitor:
         stop_loss_pct = risk_settings.get("STOP_LOSS_PCT")
         take_profit_pct = risk_settings.get("TAKE_PROFIT_PCT")
 
-        if pnl_pct <= -stop_loss_pct:
+        # Custom strategies carry their own, possibly tighter stops. They can
+        # only tighten the global %-stop, never loosen it.
+        with self.lock:
+            strategy = self.strategies.get(strategy_id) or {}
+            custom_stop_rupees = strategy.get("stop_loss_rupees")
+            custom_stop_pct = strategy.get("stop_loss_pct")
+        if custom_stop_pct is not None:
+            stop_loss_pct = min(stop_loss_pct, custom_stop_pct)
+
+        if custom_stop_rupees is not None and unrealised <= -custom_stop_rupees:
+            self._set_exit_reason(strategy_id, "stop-loss")
+            send_alert(
+                f"[WS] Strategy stop-loss hit: INR {unrealised:.2f} "
+                f"(limit INR -{custom_stop_rupees:.2f}) - closing all legs."
+            )
+            self._square_off_strategy(strategy_id)
+        elif pnl_pct <= -stop_loss_pct:
+            self._set_exit_reason(strategy_id, "stop-loss")
             send_alert(f"[WS] Strategy stop-loss hit: {pnl_pct:.1f}% - closing all legs.")
             self._square_off_strategy(strategy_id)
         elif pnl_pct >= take_profit_pct:
+            self._set_exit_reason(strategy_id, "take-profit")
             send_alert(f"[WS] Strategy take-profit hit: {pnl_pct:.1f}% - closing all legs.")
             self._square_off_strategy(strategy_id)
+
+    def _set_exit_reason(self, strategy_id, reason):
+        with self.lock:
+            strategy = self.strategies.get(strategy_id)
+            if strategy is not None:
+                strategy.setdefault("exit_reason", reason)
+
+    def _add_realized(self, strategy_id, pnl):
+        if pnl is None:
+            return
+        with self.lock:
+            strategy = self.strategies.get(strategy_id)
+            if strategy is not None:
+                strategy["realized_pnl"] = strategy.get("realized_pnl", 0.0) + pnl
 
     def _strategy_metrics(self, strategy_id):
         """Return aggregate (unrealised rupees, P&L %) for one complete
@@ -330,6 +362,7 @@ class PositionMonitor:
                             current_pos["buy_value"] = pos["buy_value"] * remaining_ratio
                             current_pos["sell_value"] = pos["sell_value"] * remaining_ratio
                     if realized_pnl is not None:
+                        self._add_realized(strategy_id, realized_pnl)
                         self.risk_manager.update_pnl(realized_pnl)
                 failed_symbols.append(pos["tradingsymbol"])
                 if (
@@ -349,6 +382,7 @@ class PositionMonitor:
                     current["tokens"].discard(token)
             closed_tokens.append(token)
             if realized_pnl is not None:
+                self._add_realized(strategy_id, realized_pnl)
                 self.risk_manager.update_pnl(realized_pnl)
 
         if closed_tokens:
@@ -359,11 +393,13 @@ class PositionMonitor:
             self.subscribed_tokens.difference_update(closed_tokens)
 
         fully_closed = False
+        closed_strategy = None
         with self.lock:
             current = self.strategies.get(strategy_id)
             if current is not None and not current["tokens"]:
                 if current.get("manual_exit"):
                     self.manual_exit_results[strategy_id] = current["underlying"]
+                closed_strategy = dict(current)
                 del self.strategies[strategy_id]
                 fully_closed = True
             elif current is not None and failed_symbols:
@@ -378,6 +414,7 @@ class PositionMonitor:
             self.risk_manager.register_close(
                 strategy_meta["underlying"], strategy_meta["lots"]
             )
+            self._notify_closed(strategy_id, closed_strategy)
         elif failed_symbols:
             send_alert(
                 "[WS] Strategy exit incomplete; remaining legs: "
@@ -387,6 +424,23 @@ class PositionMonitor:
             )
 
         self._write_snapshot()
+
+    def _notify_closed(self, strategy_id, closed):
+        callback = closed.get("on_close") if closed else None
+        if callback is None:
+            return
+        reason = closed.get("exit_reason") or (
+            "manual" if closed.get("manual_exit") else "square-off"
+        )
+        try:
+            callback({
+                "strategy_id": strategy_id,
+                "exit_reason": reason,
+                "realized_pnl": closed.get("realized_pnl"),
+                "exit_ts": time.time(),
+            })
+        except Exception:
+            logging.exception("Close callback failed for strategy %s", strategy_id)
 
     def strategy_exit_states(self):
         with self.lock:
@@ -525,9 +579,15 @@ class PositionMonitor:
         except Exception as e:
             logging.error(f"Failed to write positions snapshot: {e}")
 
-    def register_strategy_fill(self, underlying, legs, results, lot_size):
-        """Register all confirmed legs as one strategy-level position."""
-        strategy_id = uuid.uuid4().hex
+    def register_strategy_fill(self, underlying, legs, results, lot_size,
+                               strategy_id=None, stop_loss_rupees=None,
+                               stop_loss_pct=None, on_close=None):
+        """Register all confirmed legs as one strategy-level position.
+
+        The optional keyword arguments are used by custom strategies: a fixed
+        strategy id, tighter stop-loss limits, and a callback invoked once the
+        strategy is fully closed."""
+        strategy_id = strategy_id or uuid.uuid4().hex
         registrations = []
         try:
             quotes = self.kite_rest.quote([
@@ -598,6 +658,9 @@ class PositionMonitor:
                 "exit_pending": False,
                 "next_retry_at": 0,
                 "requires_broker_sync": False,
+                "stop_loss_rupees": stop_loss_rupees,
+                "stop_loss_pct": stop_loss_pct,
+                "on_close": on_close,
             }
 
         # This can legitimately fail if fills are registered before the
@@ -723,7 +786,7 @@ class PositionMonitor:
                 if not strategy["tokens"]:
                     if strategy.get("manual_exit"):
                         self.manual_exit_results[strategy_id] = strategy["underlying"]
-                    closed_strategies.append(dict(strategy))
+                    closed_strategies.append((strategy_id, dict(strategy)))
                     del self.strategies[strategy_id]
 
         to_add = new_tokens - self.subscribed_tokens
@@ -743,10 +806,11 @@ class PositionMonitor:
                 f"Broker reports {len(tokens)} leg(s) of strategy {strategy_id} "
                 "already closed; remaining legs will be squared off."
             )
-        for strategy in closed_strategies:
+        for strategy_id, strategy in closed_strategies:
             self.risk_manager.register_close(
                 strategy["underlying"], strategy["lots"]
             )
+            self._notify_closed(strategy_id, {**strategy, "exit_reason": strategy.get("exit_reason") or "closed-at-broker"})
 
         self._write_snapshot()
 

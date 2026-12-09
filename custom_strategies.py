@@ -1,0 +1,311 @@
+"""
+Custom strategies launched manually from the dashboard's "Custom strategies"
+tab. They are deliberately separate from the regime-driven strategies in
+strategies.py and never go through the trade-economics screen.
+
+Every run MUST have a stop-loss: request values default from config.py,
+are bounded, and the stricter of the rupee stop, the %-of-credit stop, the
+global STOP_LOSS_PCT and the structure's defined maximum loss is the one the
+position monitor enforces on every tick (see ws_monitor._check_strategy).
+
+Registered strategy:
+
+    iron_butterfly - sell 1 ATM call + 1 ATM put (the body, collecting
+    premium) and buy 1 OTM call above and 1 OTM put below the short strike
+    (the wings, capping the loss).
+"""
+import json
+import logging
+import math
+import threading
+import time
+import uuid
+
+import config
+import custom_runs
+import risk_settings
+from alerts import send_alert
+from data_feed import (
+    get_india_vix, get_lot_size, get_nearest_expiry, get_option_chain,
+    get_spot_price,
+)
+from order_execution import execute_legs
+
+
+class CustomRunError(Exception):
+    def __init__(self, message, status_code=400):
+        super().__init__(message)
+        self.message = message
+        self.status_code = status_code
+
+
+def _strike_map(option_chain):
+    strike_map = {}
+    for inst in option_chain:
+        strike_map.setdefault(inst["strike"], {})[inst["instrument_type"]] = inst["tradingsymbol"]
+    return strike_map
+
+
+def _nearest(strikes, target):
+    return min(strikes, key=lambda strike: abs(strike - target))
+
+
+def build_iron_butterfly(spot, option_chain, qty, wing_points=None):
+    """Short ATM straddle plus a long OTM call above and long OTM put below.
+
+    Wings are bought first so the position is never naked while it is being
+    built. Returns {"legs": [...], "details": {...}} or raises CustomRunError
+    when the chain cannot support the structure."""
+    strike_map = _strike_map(option_chain)
+    both_sides = sorted(s for s, sides in strike_map.items() if "CE" in sides and "PE" in sides)
+    if not both_sides:
+        raise CustomRunError("No strike with both a call and a put is listed.")
+
+    atm = _nearest(both_sides, spot)
+    wing = wing_points if wing_points else spot * config.CUSTOM_IRON_FLY_WING_WIDTH_PCT
+    call_candidates = [s for s, sides in strike_map.items() if "CE" in sides and s > atm]
+    put_candidates = [s for s, sides in strike_map.items() if "PE" in sides and s < atm]
+    if not call_candidates or not put_candidates:
+        raise CustomRunError("No listed strikes above and below the ATM strike for the wings.")
+
+    long_call = _nearest(call_candidates, atm + wing)
+    long_put = _nearest(put_candidates, atm - wing)
+    expiry = option_chain[0].get("expiry") if option_chain else None
+
+    rows = [
+        ("BUY", long_call, "CE"),
+        ("BUY", long_put, "PE"),
+        ("SELL", atm, "CE"),
+        ("SELL", atm, "PE"),
+    ]
+    return {
+        "legs": [
+            {"symbol": strike_map[strike][kind], "side": side, "qty": qty}
+            for side, strike, kind in rows
+        ],
+        "details": {
+            "atm_strike": atm,
+            "call_wing_points": long_call - atm,
+            "put_wing_points": atm - long_put,
+            "expiry": expiry.isoformat() if hasattr(expiry, "isoformat") else expiry,
+            "legs": [
+                {"symbol": strike_map[strike][kind], "side": side, "strike": strike, "option_type": kind}
+                for side, strike, kind in rows
+            ],
+        },
+    }
+
+
+CUSTOM_STRATEGIES = {
+    "iron_butterfly": {
+        "label": "Iron butterfly (sell ATM call + put, buy OTM wings)",
+        "description": (
+            "Sell 1 ATM call and 1 ATM put for premium; buy 1 OTM call above "
+            "and 1 OTM put below the short strike to cap the loss."
+        ),
+        "builder": build_iron_butterfly,
+    },
+}
+
+
+def strategy_catalog():
+    return [
+        {"id": strategy_id, "label": meta["label"], "description": meta["description"]}
+        for strategy_id, meta in CUSTOM_STRATEGIES.items()
+    ]
+
+
+def _finite_number(value, name):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise CustomRunError(f"{name} must be a number.")
+    if not math.isfinite(value):
+        raise CustomRunError(f"{name} must be a finite number.")
+    return float(value)
+
+
+def validate_request(payload):
+    """Clean a run request. Stop-loss values are never optional: omitted
+    values fall back to config defaults, and zero/negative values are
+    rejected rather than treated as 'no stop'."""
+    strategy = payload.get("strategy")
+    if strategy not in CUSTOM_STRATEGIES:
+        raise CustomRunError(f"Unknown custom strategy: {strategy}", 404)
+    underlying = payload.get("underlying")
+    if underlying not in config.UNDERLYINGS:
+        raise CustomRunError(f"Unknown underlying: {underlying}", 404)
+
+    lots = payload.get("lots", risk_settings.get("LOTS_PER_STRATEGY"))
+    if isinstance(lots, bool) or not isinstance(lots, int) or lots < 1:
+        raise CustomRunError("Lots must be a whole number of at least 1.")
+
+    wing_points = payload.get("wing_points")
+    if wing_points in (None, ""):
+        wing_points = None
+    else:
+        wing_points = _finite_number(wing_points, "Wing width")
+        if wing_points <= 0:
+            raise CustomRunError("Wing width must be greater than zero.")
+
+    stop_pct = payload.get("stop_loss_pct")
+    stop_pct = config.CUSTOM_STOP_LOSS_PCT_OF_CREDIT if stop_pct in (None, "") else _finite_number(stop_pct, "Stop-loss %")
+    if not 0 < stop_pct <= config.CUSTOM_STOP_LOSS_MAX_PCT_OF_CREDIT:
+        raise CustomRunError(
+            f"Stop-loss % of credit must be above 0 and at most {config.CUSTOM_STOP_LOSS_MAX_PCT_OF_CREDIT}."
+        )
+    stop_rupees = payload.get("stop_loss_rupees")
+    stop_rupees = config.CUSTOM_STOP_LOSS_RUPEES if stop_rupees in (None, "") else _finite_number(stop_rupees, "Stop-loss rupees")
+    if not 0 < stop_rupees <= config.CUSTOM_STOP_LOSS_MAX_RUPEES:
+        raise CustomRunError(
+            f"Stop-loss rupees must be above 0 and at most {config.CUSTOM_STOP_LOSS_MAX_RUPEES}."
+        )
+
+    return {
+        "strategy": strategy, "underlying": underlying, "lots": lots,
+        "wing_points": wing_points,
+        "stop_loss_pct": stop_pct, "stop_loss_rupees": stop_rupees,
+    }
+
+
+def plan_stop_loss(credit_per_unit, max_loss_per_unit, qty, stop_loss_pct, stop_loss_rupees):
+    """Pick the strictest loss limit and say which one it is."""
+    credit = credit_per_unit * qty
+    max_loss = max_loss_per_unit * qty
+    if credit <= 0:
+        raise CustomRunError("Entry would not collect a net credit - skipped.")
+    if max_loss <= 0:
+        raise CustomRunError("Quotes imply no risk (credit exceeds wing width) - stale prices, skipped.")
+    limits = {
+        "rupee stop": stop_loss_rupees,
+        "% of credit stop": credit * stop_loss_pct / 100,
+        "global stop-loss": credit * risk_settings.get("STOP_LOSS_PCT") / 100,
+        "defined max loss": max_loss,
+    }
+    basis = min(limits, key=limits.get)
+    return {
+        "credit_rupees": credit,
+        "max_loss_rupees": max_loss,
+        "stop_loss_rupees": limits[basis],
+        "stop_basis": basis,
+    }
+
+
+def _opening_vix():
+    try:
+        with open("bot_status.json") as f:
+            return json.load(f).get("opening_vix")
+    except (OSError, ValueError):
+        return None
+
+
+_launch_lock = threading.Lock()
+
+
+def launch(kite, monitor, request):
+    """Validate, risk-check, place and register one custom strategy run.
+    Returns the stored run record; raises CustomRunError otherwise."""
+    params = validate_request(request)
+    if not _launch_lock.acquire(blocking=False):
+        raise CustomRunError("Another custom run is being placed. Try again in a moment.", 409)
+    try:
+        return _launch_locked(kite, monitor, params)
+    finally:
+        _launch_lock.release()
+
+
+def _launch_locked(kite, monitor, params):
+    risk = monitor.risk_manager
+    underlying = params["underlying"]
+    meta = config.UNDERLYINGS[underlying]
+
+    current_vix = get_india_vix(kite)
+    if not risk.can_trade(current_vix, _opening_vix()):
+        raise CustomRunError(
+            "Risk gate refused a new entry (kill switch, loss/drawdown limit, "
+            "open-position limit, entry cutoff or VIX spike).", 409,
+        )
+
+    lot_size = get_lot_size(kite, underlying)
+    qty = lot_size * params["lots"]
+    expiry = get_nearest_expiry(kite, underlying)
+    chain = get_option_chain(kite, underlying, expiry)
+    spot = get_spot_price(kite, underlying)
+    builder = CUSTOM_STRATEGIES[params["strategy"]]["builder"]
+    plan = builder(spot, chain, qty, params["wing_points"])
+    legs = plan["legs"]
+
+    tokens = {inst["tradingsymbol"]: inst["instrument_token"] for inst in chain}
+    for leg in legs:
+        leg["instrument_token"] = tokens[leg["symbol"]]
+        leg["exchange"] = meta["option_exchange"]
+
+    if not risk.validate_order_legs(legs, lot_size, underlying):
+        raise CustomRunError("Position-size limits rejected this run (max lots per trade or per index).", 409)
+    if monitor.has_token_overlap(legs):
+        raise CustomRunError("These strikes overlap an already-open position.", 409)
+    if config.MODE == "live" and not risk.check_margin(kite, legs):
+        raise CustomRunError("Insufficient margin for this run.", 409)
+
+    exchange = meta["option_exchange"]
+    try:
+        quotes = kite.quote([f"{exchange}:{leg['symbol']}" for leg in legs])
+        prices = {leg["symbol"]: quotes[f"{exchange}:{leg['symbol']}"]["last_price"] for leg in legs}
+    except Exception as error:
+        raise CustomRunError(f"Option quotes unavailable; nothing was placed: {error}", 503)
+    if any(not price or price <= 0 for price in prices.values()):
+        raise CustomRunError("A leg has no valid price; nothing was placed.", 503)
+
+    credit_per_unit = sum(
+        prices[leg["symbol"]] * (1 if leg["side"] == "SELL" else -1) for leg in legs
+    )
+    details = plan["details"]
+    width = max(details["call_wing_points"], details["put_wing_points"])
+    stop = plan_stop_loss(
+        credit_per_unit, width - credit_per_unit, qty,
+        params["stop_loss_pct"], params["stop_loss_rupees"],
+    )
+
+    run_id = uuid.uuid4().hex
+    tag = f"custom:{params['strategy']}"
+    results = execute_legs(kite, legs, underlying, tag)
+    if not results or len(results) != len(legs) or not all(r["status"] in ("live", "paper") for r in results):
+        raise CustomRunError(
+            "Order placement failed; any filled legs were unwound. Check the log and broker.", 502,
+        )
+
+    run = {
+        "id": run_id,
+        "strategy": params["strategy"],
+        "underlying": underlying,
+        "mode": config.MODE,
+        "status": "open",
+        "entry_ts": time.time(),
+        "spot_at_entry": spot,
+        "lots": params["lots"],
+        "lot_size": lot_size,
+        "qty": qty,
+        "wing_points": params["wing_points"],
+        "entry_credit_per_unit": credit_per_unit,
+        "stop_loss_input_pct": params["stop_loss_pct"],
+        "stop_loss_input_rupees": params["stop_loss_rupees"],
+        **stop,
+        **details,
+    }
+    custom_runs.add_run(run)
+    registered = monitor.register_strategy_fill(
+        underlying, legs, results, lot_size,
+        strategy_id=run_id,
+        stop_loss_rupees=stop["stop_loss_rupees"],
+        stop_loss_pct=params["stop_loss_pct"],
+        on_close=lambda summary: custom_runs.close_run(run_id, summary),
+    )
+    if not registered:
+        custom_runs.update_run(run_id, status="unmonitored")
+        send_alert(
+            f"CRITICAL: custom {underlying} strategy filled but could not be "
+            "registered for stop-loss monitoring. Check Kite immediately."
+        )
+        raise CustomRunError(
+            "Filled but could not be registered for monitoring. Check Kite immediately.", 500,
+        )
+    logging.info("Custom run %s started: %s", run_id, run)
+    return run
