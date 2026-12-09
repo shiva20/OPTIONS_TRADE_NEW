@@ -303,6 +303,42 @@ The option-chain panel uses the same authenticated Kite session established
 by `main.py`. If `access_token.txt` is missing or expired, the terminal shows
 one login URL and asks for one `request_token` before the server starts.
 
+### Custom strategies tab
+
+The **Custom strategies** tab lets you hand-launch strategies that are
+separate from the regime-driven ones. Pick a strategy, an index, lots and
+stop-loss values, then press **Run strategy** (confirmation required; only
+available while the bot is live, because the run is handed to the position
+monitor). Registered strategy:
+
+- **Iron butterfly** - sell 1 ATM call + 1 ATM put (the body) and buy 1 OTM
+  call above and 1 OTM put below the short strike (the wings). Wings default
+  to about 1% of spot (`CUSTOM_IRON_FLY_WING_WIDTH_PCT`); set *Wing width* to
+  override.
+
+Rules for custom runs:
+
+- **No trade-economics check** (the fee/slippage edge screen is skipped).
+  The ordinary risk gates still apply: kill switch, VIX, daily loss/drawdown,
+  position limits, order validation and (live) margin.
+- **Every run has a strict stop loss.** The monitor enforces the strictest of
+  the rupee stop, the %-of-credit stop, the global `STOP_LOSS_PCT` and the
+  structure's defined max loss. Zero, negative or oversized values are
+  rejected; omitted values use `CUSTOM_STOP_LOSS_*` in `config.py`.
+- Runs are stored in `custom_runs.json` and can be exited from the runs table.
+
+The tab shows the index candlestick chart with ENTRY and EXIT (with P&L and
+reason) markers, the strike/wing/break-even levels of an open run, and a
+right-hand metrics panel: delta, gamma, theta, vega, India VIX, VWAP and a
+High-volume flag. With no open run the greeks are a preview of what the
+current settings would trade.
+
+Caveats: greeks are Black-Scholes estimates (implied volatility per leg from
+its last price, India VIX as fallback), not exchange values. Indices have no
+traded volume, so VWAP and the high-volume flag (`CUSTOM_HIGH_VOLUME_MULTIPLE`
+times the trailing average) use the nearest index future. The chart needs
+internet access to load the lightweight-charts library from unpkg.com.
+
 ## Checking profit and loss
 
 - **`trades.csv`** now has `price` and `pnl` columns. Entries are usually

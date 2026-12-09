@@ -145,3 +145,16 @@ BEAR_PUT_WING_WIDTH_PCT = 0.01        # sell put ~1% further OTM
 # trade if the straddle is already pricing in an unreasonably large move
 # (as a % of spot) before you've even entered.
 MAX_STRADDLE_PREMIUM_PCT = 0.03  # skip if ATM call + put together cost >3% of spot
+
+# --- Custom strategies (dashboard "Custom strategies" tab) ---
+# Manually launched from the dashboard; they skip the trade-economics screen
+# but every run MUST carry a stop-loss. The stricter (smaller) of the rupee
+# stop, the %-of-credit stop and the global STOP_LOSS_PCT always applies.
+CUSTOM_IRON_FLY_WING_WIDTH_PCT = 0.01   # wings ~1% of spot away from the ATM body
+CUSTOM_STOP_LOSS_PCT_OF_CREDIT = 50     # default: lose at most this % of the credit received
+CUSTOM_STOP_LOSS_RUPEES = 2000          # default: absolute loss cap per run
+CUSTOM_STOP_LOSS_MAX_PCT_OF_CREDIT = 100  # ceiling a run may request for the %-of-credit stop
+CUSTOM_STOP_LOSS_MAX_RUPEES = 20000     # ceiling a run may request for the rupee stop
+CUSTOM_CHART_INTERVAL = "5minute"
+CUSTOM_HIGH_VOLUME_MULTIPLE = 2.0       # candle volume >= this x trailing average = "high volume"
+CUSTOM_HIGH_VOLUME_LOOKBACK = 20        # candles in the trailing average
