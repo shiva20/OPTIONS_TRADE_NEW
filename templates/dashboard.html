@@ -365,7 +365,7 @@
         <div class="panel-head"><h2>Custom runs</h2><span id="runsMsg" class="muted" style="font-size:11.5px"></span></div>
         <div class="panel-body scroll-x">
           <table>
-            <thead><tr><th>entered</th><th>index</th><th>strategy</th><th>strikes</th><th>credit</th><th>stop loss</th><th>status</th><th>p&amp;l</th><th></th></tr></thead>
+            <thead><tr><th>entered</th><th>index</th><th>strategy</th><th>strikes</th><th>credit</th><th>stop loss</th><th>status</th><th>p&amp;l</th><th>action</th></tr></thead>
             <tbody id="runsBody"></tbody>
           </table>
           <div id="runsEmpty" class="empty">No custom runs yet.</div>
@@ -395,6 +395,7 @@
         <div class="panel-head"><h2 id="openRunTitle">Open run</h2></div>
         <div class="panel-body free">
           <dl id="openRunBody" class="kv"></dl>
+          <div class="pad"><span id="openRunActions"></span> <span id="openRunMsg" class="muted" style="font-size:11.5px"></span></div>
         </div>
       </section>
 
@@ -1075,8 +1076,10 @@ function renderLegs(data) {
   });
 }
 
-function renderOpenRun(data) {
+function renderOpenRun(data, positions) {
   const run = data.open_run;
+  const actions = document.getElementById("openRunActions");
+  actions.replaceChildren();
   const dl = document.getElementById("openRunBody");
   dl.replaceChildren();
   const add = (k, v, cls = "") => { dl.append(mk("dt", {}, k)); dl.append(mk("dd", cls ? {class: cls} : {}, v)); };
@@ -1095,6 +1098,16 @@ function renderOpenRun(data) {
   add("Max loss", fmtInr(-run.max_loss_rupees));
   add("Stop loss", `${fmtInr(-run.stop_loss_rupees)} (${run.stop_basis})`, "down");
   if (run.unrealised != null) add("Open P&L", fmtInr(run.unrealised), pnlClass(run.unrealised));
+  const state = ((positions || {}).strategy_states || {})[run.id];
+  if (!positions || !positions.exit_controls_available) {
+    setText("openRunMsg", "Exit unavailable: bot not live.");
+  } else if (state && !state.closed) {
+    const btn = mk("button", {type: "button", class: "btn"}, state.pending ? "Exit pending" : "Exit now");
+    btn.disabled = !!state.pending;
+    btn.addEventListener("click", () => exitCustomRun(run));
+    actions.append(btn);
+    setText("openRunMsg", "");
+  }
 }
 
 function renderRuns(runs, positions) {
@@ -1140,9 +1153,13 @@ async function exitCustomRun(run) {
   try {
     const res = await fetch(`/api/strategies/${encodeURIComponent(run.id)}/exit`, {method: "POST", headers: {"X-Exit-Token": EXIT_TOKEN}});
     const result = await res.json();
-    setText("runsMsg", result.message || "Exit status unavailable; check broker positions.");
+    const message = result.message || "Exit status unavailable; check broker positions.";
+    setText("runsMsg", message);
+    setText("openRunMsg", message);
   } catch (e) {
-    setText("runsMsg", "Exit request failed. Check positions and broker immediately.");
+    const message = "Exit request failed. Check positions and broker immediately.";
+    setText("runsMsg", message);
+    setText("openRunMsg", message);
   }
   refreshCustom();
 }
@@ -1219,7 +1236,7 @@ async function refreshCustom() {
     renderChart(data);
     renderMetrics(data);
     renderLegs(data);
-    renderOpenRun(data);
+    renderOpenRun(data, positions);
     renderRuns(runs, positions);
     const errs = document.getElementById("customErrors");
     errs.replaceChildren(...(data.errors || []).map(e => mk("div", {class: "down"}, e)));
