@@ -211,6 +211,30 @@
   .msg.bad { color: var(--red); }
   .history { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--muted); display: grid; gap: 4px; }
   h3.sub { font-size: 12px; font-weight: 600; margin: 22px 0 8px; }
+
+  /* ---- custom strategies tab ---- */
+  .custom-view { padding: 20px 24px; }
+  .custom-view[hidden] { display: none; }
+  .custom-layout { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 16px; align-items: start; }
+  @media (max-width: 1100px) { .custom-layout { grid-template-columns: 1fr; } }
+  .custom-main { display: grid; gap: 16px; min-width: 0; }
+  .custom-side { display: grid; gap: 16px; min-width: 0; }
+  .custom-controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 16px; }
+  #customChart { width: 100%; height: 420px; }
+  .metric-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .metric { padding: 11px 16px; border-bottom: 1px solid rgba(35,40,56,0.6); }
+  .metric:nth-child(odd) { border-right: 1px solid rgba(35,40,56,0.6); }
+  .metric .m-label { font-size: 11px; color: var(--muted); }
+  .metric .m-value { font-family: 'IBM Plex Mono', monospace; font-size: 16px; font-weight: 500; margin-top: 2px; }
+  .metric .m-sub { font-size: 10.5px; color: var(--muted); margin-top: 2px; }
+  .metric.full { grid-column: 1 / -1; border-right: 0; }
+  .pill { font-family: 'IBM Plex Mono', monospace; font-size: 10.5px; padding: 2px 7px; border-radius: 3px; font-weight: 600; border: 1px solid var(--border); }
+  .pill.hot { background: rgba(232,169,68,0.15); color: var(--amber); border-color: rgba(232,169,68,0.4); }
+  .pill.calm { color: var(--muted); }
+  .kv { display: grid; grid-template-columns: auto 1fr; gap: 5px 14px; padding: 12px 16px; font-size: 12px; }
+  .kv dt { color: var(--muted); margin: 0; }
+  .kv dd { margin: 0; font-family: 'IBM Plex Mono', monospace; text-align: right; }
+  .panel-body.scroll-x { overflow-x: auto; }
 </style>
 </head>
 <body>
@@ -230,6 +254,10 @@
   <button id="dashboardTab" class="page-tab active" type="button"
           role="tab" aria-selected="true" aria-controls="dashboardView">
     Dashboard
+  </button>
+  <button id="customTab" class="page-tab" type="button"
+          role="tab" aria-selected="false" aria-controls="customView">
+    Custom strategies
   </button>
   <button id="riskTab" class="page-tab" type="button"
           role="tab" aria-selected="false" aria-controls="riskView">
@@ -296,6 +324,94 @@
 
 </div>
 
+<div id="customView" class="custom-view" role="tabpanel"
+     aria-labelledby="customTab" hidden>
+  <div class="custom-layout">
+    <div class="custom-main">
+      <section class="panel">
+        <div class="panel-head"><h2>Run a custom strategy</h2><span id="customModeNote" class="muted" style="font-size:11.5px"></span></div>
+        <div class="panel-body free pad">
+          <p id="customDescription" class="note"></p>
+          <p class="note">Every run carries a mandatory stop loss: the strictest of the rupee stop, the % of credit stop, the global stop-loss and the structure's defined max loss. Trade economics (fees/slippage edge checks) are not applied to custom strategies; the standard risk gates (kill switch, VIX, daily loss, position limits, margin) still are.</p>
+          <form id="customForm" novalidate>
+            <div class="custom-controls">
+              <div class="field"><label for="customStrategy">Strategy</label><select id="customStrategy"></select></div>
+              <div class="field"><label for="customUnderlying">Index</label><select id="customUnderlying"></select></div>
+              <div class="field"><label for="customLots">Lots</label><input id="customLots" type="number" min="1" step="1" value="1"></div>
+              <div class="field"><label for="customWing">Wing width (points)</label><input id="customWing" type="number" min="1" step="any" placeholder="auto (~1% of spot)"></div>
+              <div class="field"><label for="customStopPct">Stop loss (% of credit)</label><input id="customStopPct" type="number" min="1" step="any"></div>
+              <div class="field"><label for="customStopRs">Stop loss (INR)</label><input id="customStopRs" type="number" min="1" step="any"></div>
+            </div>
+            <div class="form-actions" style="margin-top:14px">
+              <button id="customRun" class="btn primary" type="submit">Run strategy</button>
+              <span id="customRunMsg" class="msg" role="status" aria-live="polite"></span>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head">
+          <h2 id="chartTitle">Index chart</h2>
+          <div class="tabs" id="chartIntervals"></div>
+        </div>
+        <div class="panel-body free">
+          <div id="customChart"></div>
+          <div id="chartMsg" class="empty" hidden></div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Custom runs</h2><span id="runsMsg" class="muted" style="font-size:11.5px"></span></div>
+        <div class="panel-body scroll-x">
+          <table>
+            <thead><tr><th>entered</th><th>index</th><th>strategy</th><th>strikes</th><th>credit</th><th>stop loss</th><th>status</th><th>p&amp;l</th><th></th></tr></thead>
+            <tbody id="runsBody"></tbody>
+          </table>
+          <div id="runsEmpty" class="empty">No custom runs yet.</div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="custom-side" aria-label="Custom strategy metrics">
+      <section class="panel">
+        <div class="panel-head"><h2>Metrics</h2><span id="metricsSource" class="muted" style="font-size:11px"></span></div>
+        <div class="panel-body free">
+          <div class="metric-grid">
+            <div class="metric"><div class="m-label">Delta (INR / pt)</div><div id="mDelta" class="m-value">-</div></div>
+            <div class="metric"><div class="m-label">Gamma (delta / pt)</div><div id="mGamma" class="m-value">-</div></div>
+            <div class="metric"><div class="m-label">Theta (INR / day)</div><div id="mTheta" class="m-value">-</div></div>
+            <div class="metric"><div class="m-label">Vega (INR / vol pt)</div><div id="mVega" class="m-value">-</div></div>
+            <div class="metric"><div class="m-label">India VIX</div><div id="mVix" class="m-value">-</div><div id="mVixSub" class="m-sub"></div></div>
+            <div class="metric"><div class="m-label">Spot</div><div id="mSpot" class="m-value">-</div></div>
+            <div class="metric full"><div class="m-label">VWAP</div><div id="mVwap" class="m-value">-</div><div id="mVwapSub" class="m-sub"></div></div>
+            <div class="metric full"><div class="m-label">High volume</div><div id="mVol" class="m-value">-</div><div id="mVolSub" class="m-sub"></div></div>
+          </div>
+          <p class="note" style="padding:10px 16px 12px;margin:0;font-size:11.5px">Greeks are Black-Scholes estimates for the whole position (sold legs negative). VWAP and volume come from the index future because the index itself has no volume.</p>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2 id="openRunTitle">Open run</h2></div>
+        <div class="panel-body free">
+          <dl id="openRunBody" class="kv"></dl>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Legs</h2><span id="legsSource" class="muted" style="font-size:11px"></span></div>
+        <div class="panel-body scroll-x">
+          <table>
+            <thead><tr><th>leg</th><th>ltp</th><th>iv</th><th>delta</th><th>theta</th></tr></thead>
+            <tbody id="legsBody"></tbody>
+          </table>
+        </div>
+      </section>
+      <div id="customErrors" class="note"></div>
+    </aside>
+  </div>
+</div>
+
 <div id="riskView" class="risk-view" role="tabpanel"
      aria-labelledby="riskTab" hidden>
   <section class="panel wide" id="riskPanel">
@@ -325,10 +441,13 @@
 
 </main>
 
+<script src="https://unpkg.com/lightweight-charts@4.1.3/dist/lightweight-charts.standalone.production.js"></script>
 <script>
 const UNDERLYINGS = {{ underlyings_json | safe }};
 const EXIT_TOKEN = {{ exit_token_json | safe }};
+const CUSTOM_CONFIG = {{ custom_config_json | safe }};
 let activeUnderlying = UNDERLYINGS[0];
+let activePageTab = "dashboard";
 const exitRequestsInFlight = new Set();
 let lastManualExit = null;
 
@@ -577,19 +696,22 @@ function buildTabs() {
 }
 
 function showPageTab(name, updateHash = true) {
-  const showRisk = name === "risk";
-  const dashboardTab = document.getElementById("dashboardTab");
-  const riskTab = document.getElementById("riskTab");
-  document.getElementById("dashboardView").hidden = showRisk;
-  document.getElementById("riskView").hidden = !showRisk;
-  dashboardTab.classList.toggle("active", !showRisk);
-  riskTab.classList.toggle("active", showRisk);
-  dashboardTab.setAttribute("aria-selected", String(!showRisk));
-  riskTab.setAttribute("aria-selected", String(showRisk));
-  if (updateHash) history.replaceState(null, "", showRisk ? "#risk" : "#dashboard");
+  if (!["dashboard", "custom", "risk"].includes(name)) name = "dashboard";
+  const views = {dashboard: "dashboardView", custom: "customView", risk: "riskView"};
+  const tabs = {dashboard: "dashboardTab", custom: "customTab", risk: "riskTab"};
+  for (const key of Object.keys(views)) {
+    document.getElementById(views[key]).hidden = key !== name;
+    const tab = document.getElementById(tabs[key]);
+    tab.classList.toggle("active", key === name);
+    tab.setAttribute("aria-selected", String(key === name));
+  }
+  activePageTab = name;
+  if (name === "custom") { initCustomTab(); refreshCustom(); }
+  if (updateHash) history.replaceState(null, "", "#" + name);
 }
 
 document.getElementById("dashboardTab").addEventListener("click", () => showPageTab("dashboard"));
+document.getElementById("customTab").addEventListener("click", () => showPageTab("custom"));
 document.getElementById("riskTab").addEventListener("click", () => showPageTab("risk"));
 
 // ---------- risk management panel ----------
@@ -784,8 +906,336 @@ document.getElementById("killBtn").addEventListener("click", async () => {
   }
 });
 
+// ---------- custom strategies tab ----------
+let customInitialised = false;
+let customInterval = CUSTOM_CONFIG.default_interval;
+let customChart = null, candleSeries = null, vwapSeries = null, volumeSeries = null;
+let levelLines = [];
+let customFitDone = "";
+let customRefreshing = false;
+
+function fmtInr(n, digits = 0) {
+  if (n === null || n === undefined || Number.isNaN(Number(n))) return "-";
+  const v = Number(n);
+  return (v >= 0 ? "+" : "-") + Math.abs(v).toLocaleString("en-IN", {maximumFractionDigits: digits, minimumFractionDigits: digits});
+}
+function setMetric(id, text, cls = "") {
+  const el = document.getElementById(id);
+  el.textContent = text;
+  el.className = "m-value " + cls;
+}
+function setText(id, text) { document.getElementById(id).textContent = text; }
+
+function initCustomTab() {
+  if (customInitialised) return;
+  customInitialised = true;
+  const strategySel = document.getElementById("customStrategy");
+  CUSTOM_CONFIG.strategies.forEach(s => strategySel.append(mk("option", {value: s.id}, s.label)));
+  const updateDescription = () => {
+    const s = CUSTOM_CONFIG.strategies.find(x => x.id === strategySel.value);
+    setText("customDescription", s ? s.description : "");
+  };
+  strategySel.addEventListener("change", updateDescription);
+  updateDescription();
+
+  const underlyingSel = document.getElementById("customUnderlying");
+  UNDERLYINGS.forEach(u => underlyingSel.append(mk("option", {value: u}, u)));
+  underlyingSel.addEventListener("change", () => { customFitDone = ""; refreshCustom(); });
+  ["customLots", "customWing"].forEach(id =>
+    document.getElementById(id).addEventListener("change", refreshCustom));
+  document.getElementById("customStopPct").value = CUSTOM_CONFIG.default_stop_loss_pct;
+  document.getElementById("customStopRs").value = CUSTOM_CONFIG.default_stop_loss_rupees;
+  document.getElementById("customStopPct").max = CUSTOM_CONFIG.max_stop_loss_pct;
+  document.getElementById("customStopRs").max = CUSTOM_CONFIG.max_stop_loss_rupees;
+
+  const intervals = document.getElementById("chartIntervals");
+  CUSTOM_CONFIG.intervals.forEach(iv => {
+    const btn = mk("button", {type: "button", class: "tab" + (iv === customInterval ? " active" : "")}, iv.replace("minute", "m"));
+    btn.addEventListener("click", () => {
+      customInterval = iv;
+      customFitDone = "";
+      intervals.querySelectorAll(".tab").forEach(b => b.classList.remove("active"));
+      btn.classList.add("active");
+      refreshCustom();
+    });
+    intervals.append(btn);
+  });
+
+  document.getElementById("customForm").addEventListener("submit", submitCustomRun);
+
+  if (window.LightweightCharts) {
+    const container = document.getElementById("customChart");
+    customChart = LightweightCharts.createChart(container, {
+      autoSize: true,
+      layout: {background: {color: "#12161f"}, textColor: "#9aa3b5"},
+      grid: {vertLines: {color: "#1b2030"}, horzLines: {color: "#1b2030"}},
+      timeScale: {timeVisible: true, secondsVisible: false, borderColor: "#232838"},
+      rightPriceScale: {borderColor: "#232838"},
+      crosshair: {mode: LightweightCharts.CrosshairMode.Normal},
+    });
+    candleSeries = customChart.addCandlestickSeries({
+      upColor: "#3ecf8e", downColor: "#ef5f5f", borderVisible: false,
+      wickUpColor: "#3ecf8e", wickDownColor: "#ef5f5f",
+    });
+    vwapSeries = customChart.addLineSeries({color: "#e8a944", lineWidth: 2, priceLineVisible: false, lastValueVisible: false, title: "VWAP"});
+    volumeSeries = customChart.addHistogramSeries({priceFormat: {type: "volume"}, priceScaleId: "vol", priceLineVisible: false, lastValueVisible: false});
+    customChart.priceScale("vol").applyOptions({scaleMargins: {top: 0.82, bottom: 0}});
+  } else {
+    showChartMessage("Chart library failed to load (needs internet access to unpkg.com).");
+  }
+}
+
+function showChartMessage(text) {
+  const msg = document.getElementById("chartMsg");
+  msg.hidden = !text;
+  msg.textContent = text || "";
+  document.getElementById("customChart").style.display = text ? "none" : "block";
+}
+
+function renderChart(data) {
+  if (!customChart) return;
+  const candles = data.candles || [];
+  if (!candles.length) {
+    showChartMessage(data.available === false ? (data.message || "Chart unavailable.") : "No candle data for this session yet.");
+    return;
+  }
+  showChartMessage("");
+  candleSeries.setData(candles.map(c => ({time: c.time, open: c.open, high: c.high, low: c.low, close: c.close})));
+  vwapSeries.setData(candles.filter(c => c.vwap != null).map(c => ({time: c.time, value: c.vwap})));
+  volumeSeries.setData(candles.map(c => ({
+    time: c.time, value: c.volume || 0,
+    color: c.high_volume ? "rgba(232,169,68,0.9)" : "rgba(124,132,150,0.45)",
+  })));
+  candleSeries.setMarkers((data.markers || []).map(m => m.kind === "entry"
+    ? {time: m.time, position: "belowBar", shape: "arrowUp", color: "#5b8def", text: m.text}
+    : {time: m.time, position: "aboveBar", shape: "arrowDown", color: m.pnl != null && m.pnl < 0 ? "#ef5f5f" : "#3ecf8e", text: m.text}));
+  levelLines.forEach(line => candleSeries.removePriceLine(line));
+  const colors = {body: "#e8a944", wing: "#5b8def", breakeven: "#7c8496"};
+  levelLines = (data.levels || []).map(l => candleSeries.createPriceLine({
+    price: l.price, color: colors[l.kind] || "#7c8496", lineWidth: 1,
+    lineStyle: l.kind === "breakeven" ? 2 : 0, axisLabelVisible: true, title: l.label,
+  }));
+  const fitKey = `${data.underlying}|${data.interval}`;
+  if (customFitDone !== fitKey) { customChart.timeScale().fitContent(); customFitDone = fitKey; }
+  setText("chartTitle", `${data.underlying} index (${data.interval})` + (data.volume_source ? ` - volume: ${data.volume_source}` : ""));
+}
+
+function renderMetrics(data) {
+  const g = data.greeks || {};
+  if (g.available) {
+    const n = g.net;
+    setMetric("mDelta", fmtNum(n.delta, 1), pnlClass(n.delta));
+    setMetric("mGamma", fmtNum(n.gamma, 4), pnlClass(n.gamma));
+    setMetric("mTheta", fmtInr(n.theta), pnlClass(n.theta));
+    setMetric("mVega", fmtInr(n.vega), pnlClass(n.vega));
+    setText("metricsSource", g.source);
+  } else {
+    ["mDelta", "mGamma", "mTheta", "mVega"].forEach(id => setMetric(id, "-"));
+    setText("metricsSource", "");
+  }
+  const v = data.vix || {};
+  setMetric("mVix", v.value != null ? fmtNum(v.value, 2) : "-");
+  setText("mVixSub", v.change_pct != null ? `${v.change_pct >= 0 ? "+" : ""}${fmtNum(v.change_pct, 2)}% vs prev close` : "");
+  setMetric("mSpot", data.spot != null ? fmtNum(data.spot, 2) : "-");
+
+  const w = data.vwap || {};
+  if (w.available) {
+    setMetric("mVwap", fmtNum(w.value, 2), w.side === "above" ? "up" : "down");
+    setText("mVwapSub", `Spot ${w.side} VWAP by ${fmtNum(Math.abs(w.distance_pct), 2)}%`);
+  } else {
+    setMetric("mVwap", "-");
+    setText("mVwapSub", "Unavailable (no index future volume)");
+  }
+  const hv = data.high_volume || {};
+  const volEl = document.getElementById("mVol");
+  if (hv.available) {
+    volEl.replaceChildren(mk("span", {class: "pill " + (hv.high ? "hot" : "calm")}, hv.high ? "HIGH" : "NORMAL"));
+    volEl.className = "m-value";
+    setText("mVolSub", `${fmtNum(hv.ratio, 2)}x recent average (alert at ${hv.threshold}x)`);
+  } else {
+    setMetric("mVol", "-");
+    setText("mVolSub", "Not enough volume history");
+  }
+}
+
+function renderLegs(data) {
+  const body = document.getElementById("legsBody");
+  body.replaceChildren();
+  const g = data.greeks || {};
+  setText("legsSource", g.available ? `exp ${g.expiry}` : "");
+  (g.legs || []).forEach(l => {
+    const row = mk("tr");
+    const label = `${l.side === "SELL" ? "S" : "B"} ${l.strike} ${l.option_type}`;
+    [[label, l.side === "SELL" ? "side-sell" : "side-buy"],
+     [fmtNum(l.price), ""],
+     [fmtNum(l.iv_pct, 1) + (l.iv_source === "vix" ? "*" : ""), "muted"],
+     [fmtNum(l.delta, 1), pnlClass(l.delta)],
+     [fmtInr(l.theta), pnlClass(l.theta)]].forEach(([text, cls]) => row.append(mk("td", {class: cls}, text)));
+    body.append(row);
+  });
+}
+
+function renderOpenRun(data) {
+  const run = data.open_run;
+  const dl = document.getElementById("openRunBody");
+  dl.replaceChildren();
+  const add = (k, v, cls = "") => { dl.append(mk("dt", {}, k)); dl.append(mk("dd", cls ? {class: cls} : {}, v)); };
+  if (!run) {
+    setText("openRunTitle", "Open run");
+    add("Status", "No open run for this index");
+    return;
+  }
+  setText("openRunTitle", `Open run - ${run.underlying}`);
+  add("Mode", run.mode);
+  add("Entered", new Date(run.entry_ts * 1000).toLocaleTimeString());
+  add("Spot at entry", fmtNum(run.spot_at_entry, 2));
+  add("Short strike", String(run.atm_strike));
+  add("Wings", `-${run.put_wing_points} / +${run.call_wing_points}`);
+  add("Credit", fmtInr(run.credit_rupees));
+  add("Max loss", fmtInr(-run.max_loss_rupees));
+  add("Stop loss", `${fmtInr(-run.stop_loss_rupees)} (${run.stop_basis})`, "down");
+  if (run.unrealised != null) add("Open P&L", fmtInr(run.unrealised), pnlClass(run.unrealised));
+}
+
+function renderRuns(runs, positions) {
+  const body = document.getElementById("runsBody");
+  body.replaceChildren();
+  document.getElementById("runsEmpty").style.display = runs.length ? "none" : "block";
+  const states = positions.strategy_states || {};
+  const unrealisedByRun = {};
+  (positions.positions || []).forEach(p => {
+    if (p.strategy_id && p.unrealised != null) unrealisedByRun[p.strategy_id] = (unrealisedByRun[p.strategy_id] || 0) + p.unrealised;
+  });
+  runs.forEach(run => {
+    const row = mk("tr");
+    const isOpen = run.status === "open" || run.status === "unmonitored";
+    const pnl = isOpen ? unrealisedByRun[run.id] : run.realized_pnl;
+    const status = isOpen ? run.status : `${run.status}${run.exit_reason ? " (" + run.exit_reason + ")" : ""}`;
+    const cells = [
+      [new Date(run.entry_ts * 1000).toLocaleString(), ""],
+      [run.underlying, ""],
+      [run.strategy, ""],
+      [`${run.atm_strike - run.put_wing_points} / ${run.atm_strike} / ${run.atm_strike + run.call_wing_points}`, ""],
+      [fmtInr(run.credit_rupees), ""],
+      [fmtInr(-run.stop_loss_rupees), "down"],
+      [status, ""],
+      [pnl != null ? fmtInr(pnl) : "-", pnlClass(pnl)],
+    ];
+    cells.forEach(([text, cls]) => row.append(mk("td", cls ? {class: cls} : {}, text)));
+    const action = mk("td");
+    const state = states[run.id];
+    if (isOpen && state && !state.closed && positions.exit_controls_available) {
+      const btn = mk("button", {type: "button", class: "btn"}, state.pending ? "Exit pending" : "Exit");
+      btn.disabled = !!state.pending;
+      btn.addEventListener("click", () => exitCustomRun(run));
+      action.append(btn);
+    }
+    row.append(action);
+    body.append(row);
+  });
+}
+
+async function exitCustomRun(run) {
+  if (!confirm(`Exit ALL legs of this ${run.mode} ${run.underlying} custom run now?`)) return;
+  try {
+    const res = await fetch(`/api/strategies/${encodeURIComponent(run.id)}/exit`, {method: "POST", headers: {"X-Exit-Token": EXIT_TOKEN}});
+    const result = await res.json();
+    setText("runsMsg", result.message || "Exit status unavailable; check broker positions.");
+  } catch (e) {
+    setText("runsMsg", "Exit request failed. Check positions and broker immediately.");
+  }
+  refreshCustom();
+}
+
+async function submitCustomRun(event) {
+  event.preventDefault();
+  const msg = document.getElementById("customRunMsg");
+  const btn = document.getElementById("customRun");
+  const num = id => {
+    const raw = document.getElementById(id).value.trim();
+    return raw === "" ? null : Number(raw);
+  };
+  const body = {
+    strategy: document.getElementById("customStrategy").value,
+    underlying: document.getElementById("customUnderlying").value,
+    lots: num("customLots"),
+    wing_points: num("customWing"),
+    stop_loss_pct: num("customStopPct"),
+    stop_loss_rupees: num("customStopRs"),
+  };
+  if (!Number.isInteger(body.lots) || body.lots < 1) { msg.textContent = "Lots must be a whole number of at least 1."; msg.className = "msg bad"; return; }
+  if (!(body.stop_loss_pct > 0) || !(body.stop_loss_rupees > 0)) { msg.textContent = "A stop loss is mandatory: enter values above zero."; msg.className = "msg bad"; return; }
+  const mode = document.getElementById("modeBadge").textContent;
+  if (!confirm(`Place ${body.lots} lot(s) of ${body.strategy} on ${body.underlying} in ${mode} mode?\n\nStop loss: ${body.stop_loss_pct}% of credit or INR ${body.stop_loss_rupees} (strictest of all limits applies).`)) return;
+  btn.disabled = true;
+  msg.textContent = "Placing orders...";
+  msg.className = "msg";
+  try {
+    const res = await fetch("/api/custom/run", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-Exit-Token": EXIT_TOKEN},
+      body: JSON.stringify(body),
+    });
+    const result = await res.json();
+    if (res.ok) {
+      const r = result.run;
+      msg.textContent = `Placed. Stop loss INR ${Math.round(r.stop_loss_rupees)} (${r.stop_basis}). Verify fills in Positions.`;
+      msg.className = "msg ok";
+    } else {
+      msg.textContent = result.message || "Run rejected.";
+      msg.className = "msg bad";
+    }
+  } catch (e) {
+    msg.textContent = "Request failed. Check positions and broker before retrying.";
+    msg.className = "msg bad";
+  } finally {
+    btn.disabled = false;
+    refreshCustom();
+  }
+}
+
+async function refreshCustom() {
+  if (activePageTab !== "custom" || customRefreshing) return;
+  customRefreshing = true;
+  try {
+    const underlying = document.getElementById("customUnderlying").value;
+    const lots = Math.max(1, parseInt(document.getElementById("customLots").value, 10) || 1);
+    const wing = document.getElementById("customWing").value.trim();
+    const params = new URLSearchParams({interval: customInterval, lots: String(lots)});
+    if (wing !== "") params.set("wing_points", wing);
+    const [viewRes, runsRes, posRes] = await Promise.all([
+      fetch(`/api/custom/view/${encodeURIComponent(underlying)}?${params}`, {cache: "no-store"}),
+      fetch("/api/custom/runs", {cache: "no-store"}),
+      fetch("/api/positions", {cache: "no-store"}),
+    ]);
+    const data = await viewRes.json();
+    const runs = (await runsRes.json()).runs || [];
+    const positions = await posRes.json();
+    if (data.open_run) {
+      data.open_run.unrealised = (positions.positions || [])
+        .filter(p => p.strategy_id === data.open_run.id && p.unrealised != null)
+        .reduce((sum, p) => sum + p.unrealised, 0);
+    }
+    renderChart(data);
+    renderMetrics(data);
+    renderLegs(data);
+    renderOpenRun(data);
+    renderRuns(runs, positions);
+    const errs = document.getElementById("customErrors");
+    errs.replaceChildren(...(data.errors || []).map(e => mk("div", {class: "down"}, e)));
+    if (data.available === false) errs.append(mk("div", {class: "down"}, data.message || "Data unavailable."));
+    setText("customModeNote", positions.exit_controls_available ? "bot live: runs enabled" : "bot not live: runs disabled (view only)");
+    document.getElementById("customRun").disabled = !positions.exit_controls_available;
+  } catch (e) {
+    console.error(e);
+    document.getElementById("customErrors").replaceChildren(mk("div", {class: "down"}, "Could not refresh custom strategy data."));
+  } finally {
+    customRefreshing = false;
+  }
+}
+
 buildTabs();
-showPageTab(location.hash === "#risk" ? "risk" : "dashboard", false);
+showPageTab(["#risk", "#custom"].includes(location.hash) ? location.hash.slice(1) : "dashboard", false);
 refreshStatus(); refreshPositions(); refreshTrades(); refreshLogs(); refreshChain(); loadRisk();
 
 setInterval(refreshStatus, 3000);
@@ -793,6 +1243,7 @@ setInterval(refreshPositions, 2000);
 setInterval(refreshTrades, 5000);
 setInterval(refreshLogs, 3000);
 setInterval(refreshChain, 5000);
+setInterval(refreshCustom, 10000);
 setInterval(refreshKill, 5000);
 </script>
 

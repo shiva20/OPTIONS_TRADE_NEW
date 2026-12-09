@@ -1,0 +1,240 @@
+import datetime
+import json
+import os
+import tempfile
+import threading
+import unittest
+from unittest.mock import Mock, patch
+
+import config
+import custom_analytics
+import custom_runs
+import custom_strategies
+import dashboard
+from custom_strategies import CustomRunError
+from pricing import bs_greeks, bs_price, implied_volatility
+from risk_manager import RiskManager
+from ws_monitor import PositionMonitor
+
+IST = config.MARKET_TIMEZONE
+
+
+def chain(expiry=datetime.date(2026, 1, 29)):
+    rows = []
+    for strike in range(24800, 25301, 50):
+        for kind in ("CE", "PE"):
+            rows.append({
+                "strike": strike, "instrument_type": kind, "expiry": expiry,
+                "tradingsymbol": f"NIFTY{strike}{kind}",
+            })
+    return rows
+
+
+class BuildIronButterflyTests(unittest.TestCase):
+    def test_body_at_atm_with_wings_and_wings_bought_first(self):
+        plan = custom_strategies.build_iron_butterfly(25012, chain(), 65, wing_points=200)
+        self.assertEqual(
+            [(leg["side"], leg["symbol"]) for leg in plan["legs"]],
+            [("BUY", "NIFTY25200CE"), ("BUY", "NIFTY24800PE"),
+             ("SELL", "NIFTY25000CE"), ("SELL", "NIFTY25000PE")],
+        )
+        self.assertEqual(plan["details"]["atm_strike"], 25000)
+        self.assertEqual(plan["details"]["call_wing_points"], 200)
+        self.assertEqual(plan["details"]["put_wing_points"], 200)
+        self.assertEqual({leg["qty"] for leg in plan["legs"]}, {65})
+
+    def test_default_wing_is_about_one_percent_of_spot(self):
+        plan = custom_strategies.build_iron_butterfly(25000, chain(), 65)
+        self.assertEqual(plan["details"]["call_wing_points"], 250)
+
+    def test_rejects_chain_without_room_for_wings(self):
+        edge = [row for row in chain() if row["strike"] == 25300]
+        with self.assertRaises(CustomRunError):
+            custom_strategies.build_iron_butterfly(25300, edge, 65)
+
+
+class StopLossTests(unittest.TestCase):
+    def test_defaults_are_filled_so_a_stop_always_exists(self):
+        request = custom_strategies.validate_request({"strategy": "iron_butterfly", "underlying": "NIFTY"})
+        self.assertEqual(request["stop_loss_pct"], config.CUSTOM_STOP_LOSS_PCT_OF_CREDIT)
+        self.assertEqual(request["stop_loss_rupees"], config.CUSTOM_STOP_LOSS_RUPEES)
+
+    def test_zero_negative_or_oversized_stops_are_rejected(self):
+        base = {"strategy": "iron_butterfly", "underlying": "NIFTY"}
+        for field, value in (
+            ("stop_loss_pct", 0), ("stop_loss_rupees", 0), ("stop_loss_rupees", -5),
+            ("stop_loss_pct", config.CUSTOM_STOP_LOSS_MAX_PCT_OF_CREDIT + 1),
+            ("stop_loss_rupees", config.CUSTOM_STOP_LOSS_MAX_RUPEES + 1),
+            ("stop_loss_pct", float("nan")), ("lots", 0),
+        ):
+            with self.subTest(field=field, value=value):
+                with self.assertRaises(CustomRunError):
+                    custom_strategies.validate_request({**base, field: value})
+
+    def test_strictest_limit_wins(self):
+        with patch("custom_strategies.risk_settings.get", return_value=80):
+            tight_rupees = custom_strategies.plan_stop_loss(100, 150, 10, 50, 300)
+            self.assertEqual((tight_rupees["stop_loss_rupees"], tight_rupees["stop_basis"]), (300, "rupee stop"))
+            tight_pct = custom_strategies.plan_stop_loss(100, 150, 10, 20, 5000)
+            self.assertEqual((tight_pct["stop_loss_rupees"], tight_pct["stop_basis"]), (200, "% of credit stop"))
+            capped = custom_strategies.plan_stop_loss(100, 5, 10, 100, 5000)
+            self.assertEqual((capped["stop_loss_rupees"], capped["stop_basis"]), (50, "defined max loss"))
+
+    def test_no_credit_is_refused(self):
+        with self.assertRaises(CustomRunError):
+            custom_strategies.plan_stop_loss(-1, 10, 10, 50, 1000)
+
+
+class MonitorCustomStopTests(unittest.TestCase):
+    def setUp(self):
+        self.monitor = PositionMonitor.__new__(PositionMonitor)
+        self.monitor.lock = threading.Lock()
+        self.monitor.risk_manager = RiskManager(starting_capital=100_000)
+        self.monitor.positions = {
+            1: {"tradingsymbol": "SHORT", "quantity": -10, "buy_value": 0, "sell_value": 1000,
+                "last_price": 112, "strategy_id": "run"},
+            2: {"tradingsymbol": "LONG", "quantity": 10, "buy_value": 200, "sell_value": 0,
+                "last_price": 20, "strategy_id": "run"},
+        }
+        self.closed = []
+        self.monitor.strategies = {"run": {
+            "underlying": "NIFTY", "tokens": {1, 2}, "lots": 1,
+            "stop_loss_rupees": 100, "stop_loss_pct": 90,
+            "on_close": self.closed.append,
+        }}
+        self.monitor.exits_in_progress = set()
+        self.monitor.manual_exit_results = {}
+        self.monitor._square_off_strategy = Mock()
+
+    def test_rupee_stop_fires_before_percent_stop(self):
+        # Unrealised -120 on an 800 credit basis (-15%): only the rupee stop is hit.
+        with patch("ws_monitor.send_alert"), patch("ws_monitor.risk_settings.get", side_effect=lambda k: {"STOP_LOSS_PCT": 80, "TAKE_PROFIT_PCT": 90}[k]):
+            self.monitor._check_strategy("run")
+        self.monitor._square_off_strategy.assert_called_once_with("run")
+        self.assertEqual(self.monitor.strategies["run"]["exit_reason"], "stop-loss")
+
+    def test_no_exit_inside_stop(self):
+        self.monitor.strategies["run"]["stop_loss_rupees"] = 500
+        with patch("ws_monitor.send_alert"), patch("ws_monitor.risk_settings.get", side_effect=lambda k: {"STOP_LOSS_PCT": 80, "TAKE_PROFIT_PCT": 90}[k]):
+            self.monitor._check_strategy("run")
+        self.monitor._square_off_strategy.assert_not_called()
+
+    def test_close_callback_reports_reason_and_pnl(self):
+        self.monitor._notify_closed("run", {
+            "on_close": self.closed.append, "exit_reason": "stop-loss", "realized_pnl": -250.0,
+        })
+        self.assertEqual(self.closed[0]["strategy_id"], "run")
+        self.assertEqual(self.closed[0]["exit_reason"], "stop-loss")
+        self.assertEqual(self.closed[0]["realized_pnl"], -250.0)
+
+
+class RunStoreTests(unittest.TestCase):
+    def test_add_update_and_close_persist(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with patch.object(custom_runs, "RUNS_FILE", os.path.join(tmp, "runs.json")):
+                custom_runs.add_run({"id": "a", "status": "open", "entry_ts": 1})
+                custom_runs.close_run("a", {"exit_ts": 5, "exit_reason": "stop-loss", "realized_pnl": -10})
+                run = custom_runs.list_runs()[0]
+                self.assertEqual((run["status"], run["exit_reason"], run["realized_pnl"]), ("closed", "stop-loss", -10))
+                self.assertFalse(custom_runs.update_run("missing", status="x"))
+
+
+class GreeksTests(unittest.TestCase):
+    def test_implied_vol_round_trips_and_greeks_have_expected_signs(self):
+        price = bs_price(25000, 25000, 0.02, 0.15, "CE")
+        self.assertAlmostEqual(implied_volatility(price, 25000, 25000, 0.02, "CE"), 0.15, places=3)
+        call = bs_greeks(25000, 25000, 0.02, 0.15, "CE")
+        put = bs_greeks(25000, 25000, 0.02, 0.15, "PE")
+        self.assertTrue(0 < call["delta"] < 1 and -1 < put["delta"] < 0)
+        self.assertGreater(call["gamma"], 0)
+        self.assertLess(call["theta"], 0)
+
+    def test_short_iron_butterfly_has_positive_theta_and_near_zero_delta(self):
+        now = datetime.datetime(2026, 1, 27, 11, 0, tzinfo=IST)
+        legs = [
+            {"symbol": "BC", "side": "BUY", "strike": 25200, "option_type": "CE", "qty": 65},
+            {"symbol": "BP", "side": "BUY", "strike": 24800, "option_type": "PE", "qty": 65},
+            {"symbol": "SC", "side": "SELL", "strike": 25000, "option_type": "CE", "qty": 65},
+            {"symbol": "SP", "side": "SELL", "strike": 25000, "option_type": "PE", "qty": 65},
+        ]
+        t = custom_analytics.years_to_expiry("2026-01-29", now)
+        prices = {
+            leg["symbol"]: bs_price(25000, leg["strike"], t, 0.14, leg["option_type"])
+            for leg in legs
+        }
+        result = custom_analytics.position_greeks(legs, prices, 25000, "2026-01-29", 14, now)
+        self.assertGreater(result["net"]["theta"], 0)
+        self.assertLess(result["net"]["gamma"], 0)
+        self.assertLess(abs(result["net"]["delta"]), 10)
+
+
+def candle(minute, close, volume_price=None):
+    start = datetime.datetime(2026, 1, 27, 9, 15, tzinfo=IST) + datetime.timedelta(minutes=5 * minute)
+    return {"date": start, "open": close, "high": close + 1, "low": close - 1, "close": close}
+
+
+class ChartSeriesTests(unittest.TestCase):
+    def test_vwap_and_high_volume_flag(self):
+        index = [candle(i, 25000 + i) for i in range(8)]
+        volume = [dict(c, volume=100) for c in index[:7]] + [dict(index[7], volume=500)]
+        now_ts = index[-1]["date"].timestamp() + 3600
+        series = custom_analytics.build_chart_series(index, volume, 5, now_ts)
+        self.assertEqual(len(series), 8)
+        self.assertTrue(series[-1]["high_volume"])
+        self.assertFalse(series[-2]["high_volume"])
+        self.assertTrue(series[0]["low"] <= series[0]["vwap"] <= series[0]["high"])
+        self.assertTrue(custom_analytics.volume_signal(series)["high"])
+        self.assertEqual(custom_analytics.vwap_signal(series, 25100)["side"], "above")
+
+    def test_without_volume_source_vwap_is_missing(self):
+        index = [candle(i, 25000) for i in range(3)]
+        series = custom_analytics.build_chart_series(index, [], 5, 0)
+        self.assertIsNone(series[0]["vwap"])
+        self.assertFalse(custom_analytics.volume_signal(series)["available"])
+
+    def test_markers_snap_to_candles_for_matching_underlying_only(self):
+        index = [candle(i, 25000) for i in range(6)]
+        series = custom_analytics.build_chart_series(index, [], 5, index[-1]["date"].timestamp() + 600)
+        base = index[0]["date"].timestamp()
+        runs = [
+            {"id": "a", "underlying": "NIFTY", "entry_ts": base + 5 * 60 + 30, "spot_at_entry": 25000,
+             "exit_ts": base + 20 * 60, "realized_pnl": -120.0, "exit_reason": "stop-loss"},
+            {"id": "b", "underlying": "SENSEX", "entry_ts": base + 60, "spot_at_entry": 80000},
+        ]
+        markers = custom_analytics.build_markers(series, runs, "NIFTY")
+        self.assertEqual([m["kind"] for m in markers], ["entry", "exit"])
+        self.assertEqual(markers[0]["time"], series[1]["time"])
+        self.assertEqual(markers[1]["time"], series[4]["time"])
+        self.assertIn("-120", markers[1]["text"])
+
+
+class DashboardCustomApiTests(unittest.TestCase):
+    def test_run_requires_token_and_active_monitor(self):
+        payload = dashboard.CustomRunRequest(strategy="iron_butterfly", underlying="NIFTY")
+        self.assertEqual(dashboard.api_custom_run(payload, x_exit_token="bad").status_code, 403)
+        with patch.object(dashboard, "_monitor", None):
+            response = dashboard.api_custom_run(payload, x_exit_token=dashboard._exit_token)
+        self.assertEqual(response.status_code, 503)
+
+    def test_run_maps_rejections_and_success(self):
+        payload = dashboard.CustomRunRequest(strategy="iron_butterfly", underlying="NIFTY", stop_loss_rupees=0)
+        with patch.object(dashboard, "_monitor", Mock()), patch.object(dashboard, "_kite", Mock()):
+            response = dashboard.api_custom_run(payload, x_exit_token=dashboard._exit_token)
+            self.assertEqual(response.status_code, 400)
+            with patch.object(custom_strategies, "launch", return_value={"id": "r"}) as launch:
+                ok = dashboard.api_custom_run(
+                    dashboard.CustomRunRequest(strategy="iron_butterfly", underlying="NIFTY"),
+                    x_exit_token=dashboard._exit_token,
+                )
+        self.assertEqual(ok.status_code, 201)
+        self.assertEqual(json.loads(ok.body)["run"]["id"], "r")
+        self.assertNotIn("lots", launch.call_args.args[2])
+
+    def test_view_rejects_unknown_underlying_and_interval(self):
+        with patch.object(dashboard, "_kite", Mock()):
+            self.assertEqual(dashboard.api_custom_view("BANKNIFTY").status_code, 404)
+            self.assertEqual(dashboard.api_custom_view("NIFTY", interval="7minute").status_code, 400)
+
+
+if __name__ == "__main__":
+    unittest.main()

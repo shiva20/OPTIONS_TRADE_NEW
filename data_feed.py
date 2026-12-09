@@ -135,3 +135,16 @@ def get_option_chain(kite, underlying_symbol, expiry_date):
         and inst["segment"] == segment
         and inst["expiry"] == expiry_date
     ]
+
+
+def get_nearest_future(kite, underlying_symbol):
+    """Nearest-expiry index future, or None. Indices carry no traded volume,
+    so the future supplies the volume behind VWAP and high-volume signals."""
+    today = datetime.date.today()
+    futures = [
+        inst for inst in _get_nfo_instruments(kite)
+        if inst["name"] == underlying_symbol
+        and inst.get("instrument_type") == "FUT"
+        and inst["expiry"] >= today
+    ]
+    return min(futures, key=lambda inst: inst["expiry"]) if futures else None

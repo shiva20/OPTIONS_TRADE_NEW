@@ -15,6 +15,7 @@ server the way Flask does, so uvicorn.run() is how this actually starts
 listening).
 """
 import csv
+import datetime
 import json
 import os
 import secrets
@@ -25,6 +26,9 @@ from fastapi.templating import Jinja2Templates
 from pydantic import BaseModel, StrictBool
 
 import config
+import custom_analytics
+import custom_runs
+import custom_strategies
 import risk_settings
 from data_feed import get_spot_price, get_nearest_expiry, get_option_chain
 
@@ -72,6 +76,15 @@ class KillSwitchUpdate(BaseModel):
     active: StrictBool
 
 
+class CustomRunRequest(BaseModel):
+    strategy: str
+    underlying: str
+    lots: int | None = None
+    wing_points: float | None = None
+    stop_loss_pct: float | None = None
+    stop_loss_rupees: float | None = None
+
+
 def _try_connect_kite():
     global _kite
     try:
@@ -88,10 +101,10 @@ def _try_connect_kite():
 @app.get("/")
 def index(request: Request):
     underlyings = list(config.UNDERLYINGS.keys())
-    return templates.TemplateResponse("dashboard.html", {
-        "request": request,
+    return templates.TemplateResponse(request, "dashboard.html", {
         "underlyings_json": json.dumps(underlyings),
         "exit_token_json": json.dumps(_exit_token),
+        "custom_config_json": json.dumps(_custom_config()),
     })
 
 
@@ -151,6 +164,76 @@ def api_exit_strategy(strategy_id: str, x_exit_token: str = Header(default="")):
         "status": result,
         "message": "Exit requested; monitor the remaining legs and broker orders until fully closed.",
     }, status_code=202)
+
+def _custom_config():
+    return {
+        "strategies": custom_strategies.strategy_catalog(),
+        "default_stop_loss_pct": config.CUSTOM_STOP_LOSS_PCT_OF_CREDIT,
+        "default_stop_loss_rupees": config.CUSTOM_STOP_LOSS_RUPEES,
+        "max_stop_loss_pct": config.CUSTOM_STOP_LOSS_MAX_PCT_OF_CREDIT,
+        "max_stop_loss_rupees": config.CUSTOM_STOP_LOSS_MAX_RUPEES,
+        "default_interval": config.CUSTOM_CHART_INTERVAL,
+        "intervals": list(custom_analytics.INTERVAL_MINUTES),
+        "high_volume_multiple": config.CUSTOM_HIGH_VOLUME_MULTIPLE,
+    }
+
+
+@app.get("/api/custom/strategies")
+def api_custom_strategies():
+    return _custom_config()
+
+
+@app.get("/api/custom/runs")
+def api_custom_runs():
+    runs = custom_runs.list_runs()
+    runs.sort(key=lambda run: run.get("entry_ts") or 0, reverse=True)
+    return {"runs": runs[:50]}
+
+
+@app.post("/api/custom/run")
+def api_custom_run(payload: CustomRunRequest, x_exit_token: str = Header(default="")):
+    if not secrets.compare_digest(x_exit_token, _exit_token):
+        return JSONResponse({"status": "forbidden", "message": "Invalid token. Reload the dashboard."}, status_code=403)
+    with _monitor_lock:
+        monitor = _monitor
+    if monitor is None or _kite is None:
+        return JSONResponse({
+            "status": "unavailable",
+            "message": "No active position monitor/Kite session. Custom strategies can only be run while the bot is live during market hours.",
+        }, status_code=503)
+    try:
+        run = custom_strategies.launch(_kite, monitor, payload.model_dump(exclude_none=True))
+    except custom_strategies.CustomRunError as error:
+        return JSONResponse({"status": "rejected", "message": str(error)}, status_code=error.status_code)
+    except Exception as error:
+        return JSONResponse({"status": "error", "message": f"Run failed: {error}. Check positions and broker."}, status_code=500)
+    return JSONResponse({"status": "placed", "run": run}, status_code=201)
+
+
+@app.get("/api/custom/view/{underlying}")
+def api_custom_view(underlying: str, interval: str = "", lots: int = 1, wing_points: float | None = None):
+    if _kite is None:
+        return {"available": False, "message": "No Kite session. Run main.py to log in first, then restart the dashboard."}
+    if underlying not in config.UNDERLYINGS:
+        return JSONResponse({"available": False, "message": f"Unknown underlying: {underlying}"}, status_code=404)
+    interval = interval or config.CUSTOM_CHART_INTERVAL
+    if interval not in custom_analytics.INTERVAL_MINUTES:
+        return JSONResponse({"available": False, "message": f"Unsupported interval: {interval}"}, status_code=400)
+    runs = custom_runs.list_runs()
+    open_run = next(
+        (run for run in sorted(runs, key=lambda r: r.get("entry_ts") or 0, reverse=True)
+         if run.get("underlying") == underlying and run.get("status") == "open"),
+        None,
+    )
+    try:
+        return custom_analytics.build_view(
+            _kite, underlying, interval, open_run, runs,
+            custom_strategies.build_iron_butterfly, max(1, lots), wing_points,
+            datetime.datetime.now(config.MARKET_TIMEZONE),
+        ) | {"open_run": open_run}
+    except Exception as error:
+        return {"available": False, "message": f"Could not build view: {error}"}
+
 
 @app.get("/api/trades")
 def api_trades():
