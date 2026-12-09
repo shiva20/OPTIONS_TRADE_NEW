@@ -158,3 +158,4 @@ CUSTOM_STOP_LOSS_MAX_RUPEES = 20000     # ceiling a run may request for the rupe
 CUSTOM_CHART_INTERVAL = "5minute"
 CUSTOM_HIGH_VOLUME_MULTIPLE = 2.0       # candle volume >= this x trailing average = "high volume"
 CUSTOM_HIGH_VOLUME_LOOKBACK = 20        # candles in the trailing average
+CUSTOM_CANDLE_CACHE_SECONDS = 10        # candle history is re-fetched at most this often

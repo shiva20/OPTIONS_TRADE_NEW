@@ -208,6 +208,65 @@ class ChartSeriesTests(unittest.TestCase):
         self.assertIn("-120", markers[1]["text"])
 
 
+class LivePriceFeedTests(unittest.TestCase):
+    def setUp(self):
+        custom_analytics._quote_meta.clear()
+        custom_analytics._candle_cache.clear()
+        self.addCleanup(custom_analytics._quote_meta.clear)
+        self.addCleanup(custom_analytics._candle_cache.clear)
+        self.monitor = PositionMonitor.__new__(PositionMonitor)
+        self.monitor.lock = threading.Lock()
+        self.monitor.kws = Mock()
+        self.monitor.kws.is_connected.return_value = True
+        self.monitor.positions = {}
+        self.monitor.strategies = {}
+        self.monitor.watched_tokens = set()
+        self.monitor.watched_prices = {}
+
+    def test_rest_once_then_socket_prices(self):
+        kite = Mock()
+        kite.quote.return_value = {"NSE:X": {"instrument_token": 7, "last_price": 100.0, "ohlc": {"close": 90}}}
+        first = custom_analytics.get_prices(kite, self.monitor, ["NSE:X"])
+        self.assertEqual(first, {"NSE:X": 100.0})
+        self.monitor.kws.subscribe.assert_called_once_with([7])
+
+        self.monitor._on_ticks(None, [{"instrument_token": 7, "last_price": 105.5}])
+        second = custom_analytics.get_prices(kite, self.monitor, ["NSE:X"])
+        self.assertEqual(second, {"NSE:X": 105.5})
+        kite.quote.assert_called_once()
+
+    def test_falls_back_to_rest_when_socket_is_down(self):
+        kite = Mock()
+        kite.quote.return_value = {"NSE:X": {"instrument_token": 7, "last_price": 100.0}}
+        custom_analytics.get_prices(kite, self.monitor, ["NSE:X"])
+        self.monitor.kws.is_connected.return_value = False
+        kite.quote.return_value = {"NSE:X": {"instrument_token": 7, "last_price": 101.0}}
+        self.assertEqual(custom_analytics.get_prices(kite, self.monitor, ["NSE:X"]), {"NSE:X": 101.0})
+        self.assertEqual(kite.quote.call_count, 2)
+
+    def test_watched_tokens_survive_position_close_unsubscribe(self):
+        self.monitor.watch_tokens([7])
+        self.assertIn(7, self.monitor.watched_tokens)
+        self.assertNotIn(7, getattr(self.monitor, "subscribed_tokens", set()))
+
+    def test_candle_history_is_cached_between_refreshes(self):
+        kite = Mock()
+        kite.historical_data.return_value = []
+        now = datetime.datetime(2026, 1, 5, 10, 0, tzinfo=config.MARKET_TIMEZONE)
+        custom_analytics.fetch_candles_cached(kite, 1, "5minute", now)
+        custom_analytics.fetch_candles_cached(kite, 1, "5minute", now)
+        self.assertEqual(kite.historical_data.call_count, 1)
+
+    def test_live_price_updates_only_the_forming_candle(self):
+        start = datetime.datetime(2026, 1, 5, 10, 0, tzinfo=config.MARKET_TIMEZONE)
+        candles = [{"date": start, "open": 100, "high": 101, "low": 99, "close": 100.5}]
+        forming = custom_analytics.apply_live_price(candles, 103, 5, start.timestamp() + 60)
+        self.assertEqual((forming[0]["close"], forming[0]["high"]), (103, 103))
+        self.assertEqual(candles[0]["close"], 100.5)
+        closed = custom_analytics.apply_live_price(candles, 103, 5, start.timestamp() + 400)
+        self.assertEqual(closed[0]["close"], 100.5)
+
+
 class DashboardCustomApiTests(unittest.TestCase):
     def test_run_requires_token_and_active_monitor(self):
         payload = dashboard.CustomRunRequest(strategy="iron_butterfly", underlying="NIFTY")

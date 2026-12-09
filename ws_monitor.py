@@ -78,6 +78,11 @@ class PositionMonitor:
         self.positions = {}                 # instrument_token -> {tradingsymbol, quantity, buy_value, sell_value, last_price}
         self.strategies = {}                # strategy_id -> {underlying, tokens, lots}
         self.subscribed_tokens = set()
+        # Read-only price feed for the dashboard (custom strategies tab). Kept
+        # apart from subscribed_tokens so position reconciliation never
+        # unsubscribes a token the dashboard is still watching.
+        self.watched_tokens = set()
+        self.watched_prices = {}            # instrument_token -> last_price
         self.exits_in_progress = set()       # strategy IDs currently being closed
         self.manual_exit_results = {}
         self._last_snapshot_write = 0.0
@@ -126,7 +131,9 @@ class PositionMonitor:
         # those positions begin receiving ticks as soon as the socket is ready.
         with self.lock:
             tracked_tokens = set(self.positions)
+            watched = set(self.watched_tokens)
         self._subscribe_tokens(tracked_tokens)
+        self._subscribe_watched(watched)
 
     def _on_close(self, ws, code, reason):
         logging.warning(f"Position-monitor WebSocket closed: {code} {reason}")
@@ -150,7 +157,10 @@ class PositionMonitor:
         with self.lock:
             for tick in ticks:
                 price = tick.get("last_price")
-                pos = self.positions.get(tick.get("instrument_token"))
+                token = tick.get("instrument_token")
+                if price is not None and token in self.watched_tokens:
+                    self.watched_prices[token] = price
+                pos = self.positions.get(token)
                 if price is None or pos is None:
                     continue
                 pos["last_price"] = price
@@ -178,6 +188,46 @@ class PositionMonitor:
         with self.lock:
             self.subscribed_tokens.update(tokens)
         return True
+
+    def _subscribe_watched(self, tokens):
+        tokens = list(tokens)
+        if not tokens:
+            return True
+        try:
+            self.kws.subscribe(tokens)
+            self.kws.set_mode(self.kws.MODE_LTP, tokens)
+        except Exception as e:
+            logging.error(f"WebSocket watch subscribe failed for tokens {sorted(tokens)}: {e}")
+            return False
+        return True
+
+    def watch_tokens(self, tokens):
+        """Stream last prices for tokens the dashboard displays (index, VIX,
+        option legs) so it need not poll REST quotes. Read-only: these never
+        affect positions or stop-loss checks."""
+        with self.lock:
+            new_tokens = {t for t in tokens if t is not None} - self.watched_tokens
+            self.watched_tokens.update(new_tokens)
+        if new_tokens:
+            self._subscribe_watched(new_tokens)
+
+    def seed_watched_price(self, token, price):
+        """Record a REST price for a watched token until its first tick."""
+        with self.lock:
+            if token in self.watched_tokens and price is not None:
+                self.watched_prices.setdefault(token, price)
+
+    def get_watched_price(self, token):
+        """Latest streamed price, or None when the socket is down or the
+        token has no price yet (callers then fall back to REST)."""
+        try:
+            connected = self.kws.is_connected()
+        except Exception:
+            connected = False
+        if not connected:
+            return None
+        with self.lock:
+            return self.watched_prices.get(token)
 
     # --- core logic: the fast path ---
 
@@ -393,7 +443,7 @@ class PositionMonitor:
 
         if closed_tokens:
             try:
-                self.kws.unsubscribe(closed_tokens)
+                self.kws.unsubscribe([t for t in closed_tokens if t not in self.watched_tokens])
             except Exception:
                 pass
             self.subscribed_tokens.difference_update(closed_tokens)
@@ -799,8 +849,9 @@ class PositionMonitor:
         to_add = new_tokens - self.subscribed_tokens
         to_remove = self.subscribed_tokens - new_tokens
         try:
-            if to_remove:
-                self.kws.unsubscribe(list(to_remove))
+            to_unsubscribe = [t for t in to_remove if t not in self.watched_tokens]
+            if to_unsubscribe:
+                self.kws.unsubscribe(to_unsubscribe)
             if to_add:
                 self._subscribe_tokens(to_add)
         except Exception as e:

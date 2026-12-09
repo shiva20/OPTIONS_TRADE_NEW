@@ -226,10 +226,12 @@ def api_custom_view(underlying: str, interval: str = "", lots: int = 1, wing_poi
         None,
     )
     try:
+        with _monitor_lock:
+            monitor = _monitor
         return custom_analytics.build_view(
             _kite, underlying, interval, open_run, runs,
             custom_strategies.build_iron_butterfly, max(1, lots), wing_points,
-            datetime.datetime.now(config.MARKET_TIMEZONE),
+            datetime.datetime.now(config.MARKET_TIMEZONE), monitor=monitor,
         ) | {"open_run": open_run}
     except Exception as error:
         return {"available": False, "message": f"Could not build view: {error}"}

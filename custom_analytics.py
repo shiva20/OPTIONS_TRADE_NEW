@@ -13,6 +13,8 @@ Notes on the numbers:
 """
 import datetime
 import statistics
+import threading
+import time
 
 import config
 from data_feed import get_lot_size, get_nearest_expiry, get_nearest_future, get_option_chain
@@ -23,12 +25,79 @@ IST_OFFSET_SECONDS = 19800  # chart times are shifted so the axis reads in IST
 HISTORY_DAYS = 6            # enough calendar days to include the previous session
 MIN_VOLUME_HISTORY = 5
 
+# "EXCHANGE:SYMBOL" -> {"instrument_token", "prev_close"}, learned from REST quotes
+# so later refreshes can read the monitor's WebSocket prices instead.
+_quote_meta = {}
+_candle_cache = {}  # (token, interval) -> (monotonic fetch time, candles)
+_cache_lock = threading.Lock()
+
 
 def fetch_candles(kite, token, interval, now):
     start = now - datetime.timedelta(days=HISTORY_DAYS)
     return kite.historical_data(
         token, start.replace(tzinfo=None), now.replace(tzinfo=None), interval,
     )
+
+
+def fetch_candles_cached(kite, token, interval, now):
+    """Candle history only changes when a bar closes, so a refresh every few
+    seconds reuses the last fetch instead of calling the REST API each time."""
+    key = (token, interval)
+    with _cache_lock:
+        cached = _candle_cache.get(key)
+        if cached and time.monotonic() - cached[0] < config.CUSTOM_CANDLE_CACHE_SECONDS:
+            return cached[1]
+    candles = fetch_candles(kite, token, interval, now)
+    with _cache_lock:
+        _candle_cache[key] = (time.monotonic(), candles)
+    return candles
+
+
+def apply_live_price(candles, price, interval_minutes, now_ts):
+    """Fold the live price into a still-forming last candle (cached history
+    can lag it by a few seconds). Returns a new list; the input is untouched."""
+    if not candles or price is None:
+        return candles
+    last = candles[-1]
+    start = last["date"].timestamp()
+    if not start <= now_ts < start + interval_minutes * 60:
+        return candles
+    updated = dict(last)
+    updated["close"] = price
+    updated["high"] = max(last["high"], price)
+    updated["low"] = min(last["low"], price)
+    return candles[:-1] + [updated]
+
+
+def get_prices(kite, monitor, keys):
+    """Last prices for "EXCHANGE:SYMBOL" keys. Streams from the position
+    monitor's WebSocket when it has them and falls back to one batched REST
+    quote for the rest (first sight of a key, or the socket is down)."""
+    prices = {}
+    missing = []
+    for key in keys:
+        token = (_quote_meta.get(key) or {}).get("instrument_token")
+        price = monitor.get_watched_price(token) if monitor and token else None
+        if price is None:
+            missing.append(key)
+        else:
+            prices[key] = price
+    if missing:
+        quotes = kite.quote(missing)
+        for key in missing:
+            quote = quotes.get(key)
+            if not quote:
+                continue
+            token = quote.get("instrument_token")
+            _quote_meta[key] = {
+                "instrument_token": token,
+                "prev_close": (quote.get("ohlc") or {}).get("close"),
+            }
+            prices[key] = quote["last_price"]
+            if monitor and token:
+                monitor.watch_tokens([token])
+                monitor.seed_watched_price(token, quote["last_price"])
+    return prices
 
 
 def _session_date(candle):
@@ -207,9 +276,12 @@ def run_levels(run):
     ]
 
 
-def build_view(kite, underlying, interval, open_run, runs, builder, lots, wing_points, now):
+def build_view(kite, underlying, interval, open_run, runs, builder, lots, wing_points, now,
+               monitor=None):
     """Assemble everything the tab needs. Each section degrades on its own:
-    a failure adds a message to `errors` instead of blanking the whole view."""
+    a failure adds a message to `errors` instead of blanking the whole view.
+    When the position monitor is passed, live prices stream from its
+    WebSocket instead of being polled over REST."""
     meta = config.UNDERLYINGS[underlying]
     errors = []
     view = {
@@ -219,10 +291,19 @@ def build_view(kite, underlying, interval, open_run, runs, builder, lots, wing_p
     }
 
     index_symbol = f"{meta['index_exchange']}:{meta['index_symbol']}"
+    vix_symbol = "NSE:INDIA VIX"
     spot = vix = vix_prev = None
     greek_legs = None
     greek_expiry = None
     source = None
+
+    try:
+        base = get_prices(kite, monitor, [index_symbol, vix_symbol])
+        spot = base[index_symbol]
+        vix = base.get(vix_symbol)
+        vix_prev = (_quote_meta.get(vix_symbol) or {}).get("prev_close")
+    except Exception as error:
+        errors.append(f"Quotes unavailable: {error}")
 
     try:
         if open_run:
@@ -231,30 +312,25 @@ def build_view(kite, underlying, interval, open_run, runs, builder, lots, wing_p
             ]
             greek_expiry = open_run["expiry"]
             source = "open position"
-        else:
+        elif spot:
             expiry = get_nearest_expiry(kite, underlying)
             chain = get_option_chain(kite, underlying, expiry)
             qty = get_lot_size(kite, underlying) * lots
-            quote = kite.quote([index_symbol])
-            plan = builder(quote[index_symbol]["last_price"], chain, qty, wing_points)
+            plan = builder(spot, chain, qty, wing_points)
             greek_legs = [{**leg, "qty": qty} for leg in plan["details"]["legs"]]
             greek_expiry = plan["details"]["expiry"]
             source = "preview (not entered)"
     except Exception as error:
         errors.append(f"Greeks unavailable: {error}")
 
-    quote_keys = [index_symbol, "NSE:INDIA VIX"]
+    leg_prices = {}
     if greek_legs:
-        quote_keys += [f"{meta['option_exchange']}:{leg['symbol']}" for leg in greek_legs]
-    quotes = {}
-    try:
-        quotes = kite.quote(quote_keys)
-        spot = quotes[index_symbol]["last_price"]
-        vix_quote = quotes.get("NSE:INDIA VIX") or {}
-        vix = vix_quote.get("last_price")
-        vix_prev = (vix_quote.get("ohlc") or {}).get("close")
-    except Exception as error:
-        errors.append(f"Quotes unavailable: {error}")
+        try:
+            keys = {leg["symbol"]: f"{meta['option_exchange']}:{leg['symbol']}" for leg in greek_legs}
+            fetched = get_prices(kite, monitor, list(keys.values()))
+            leg_prices = {symbol: fetched.get(key) for symbol, key in keys.items()}
+        except Exception as error:
+            errors.append(f"Option quotes unavailable: {error}")
 
     view["spot"] = spot
     view["vix"] = {
@@ -264,12 +340,15 @@ def build_view(kite, underlying, interval, open_run, runs, builder, lots, wing_p
 
     series = []
     try:
-        index_token = quotes[index_symbol]["instrument_token"]
-        index_candles = fetch_candles(kite, index_token, interval, now)
+        index_token = _quote_meta[index_symbol]["instrument_token"]
+        index_candles = apply_live_price(
+            fetch_candles_cached(kite, index_token, interval, now),
+            spot, INTERVAL_MINUTES[interval], now.timestamp(),
+        )
         volume_candles = []
         future = get_nearest_future(kite, underlying)
         if future is not None:
-            volume_candles = fetch_candles(kite, future["instrument_token"], interval, now)
+            volume_candles = fetch_candles_cached(kite, future["instrument_token"], interval, now)
             view["volume_source"] = future["tradingsymbol"]
         else:
             errors.append("No index future found: VWAP and volume are unavailable.")
@@ -291,10 +370,7 @@ def build_view(kite, underlying, interval, open_run, runs, builder, lots, wing_p
     view["greeks"] = {"available": False}
     if greek_legs and spot:
         try:
-            prices = {
-                leg["symbol"]: (quotes.get(f"{meta['option_exchange']}:{leg['symbol']}") or {}).get("last_price")
-                for leg in greek_legs
-            }
+            prices = leg_prices
             computed = position_greeks(greek_legs, prices, spot, greek_expiry, vix, now)
             view["greeks"] = {"available": True, "source": source, "expiry": greek_expiry, **computed}
         except Exception as error:

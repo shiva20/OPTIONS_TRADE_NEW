@@ -339,6 +339,13 @@ traded volume, so VWAP and the high-volume flag (`CUSTOM_HIGH_VOLUME_MULTIPLE`
 times the trailing average) use the nearest index future. The chart needs
 internet access to load the lightweight-charts library from unpkg.com.
 
+The tab refreshes every 2 seconds. To stay inside Kite's REST rate limits,
+live prices (index, India VIX, option legs) stream from the position
+monitor's WebSocket after the first REST quote, with REST as the fallback if
+the socket is down. Candle history is re-fetched at most every
+`CUSTOM_CANDLE_CACHE_SECONDS` (10) and the still-forming candle is updated
+from the live price.
+
 ## Checking profit and loss
 
 - **`trades.csv`** now has `price` and `pnl` columns. Entries are usually

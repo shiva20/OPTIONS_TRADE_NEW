@@ -93,6 +93,8 @@ class StrategyRiskTests(unittest.TestCase):
         self.monitor.risk_manager = self.risk
         self.monitor.kite_rest = object()
         self.monitor.kws = FakeTicker()
+        self.monitor.watched_tokens = set()
+        self.monitor.watched_prices = {}
         self.monitor.positions = {
             1: {
                 "tradingsymbol": "SHORT-CE",
