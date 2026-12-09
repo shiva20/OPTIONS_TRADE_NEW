@@ -315,6 +315,15 @@ monitor). Registered strategy:
   call above and 1 OTM put below the short strike (the wings). Wings default
   to about 1% of spot (`CUSTOM_IRON_FLY_WING_WIDTH_PCT`); set *Wing width* to
   override.
+- **Bull put spread** - bullish credit spread: sell 1 OTM put and buy 1
+  further OTM put below it.
+- **Bear call spread** - bearish credit spread: sell 1 OTM call and buy 1
+  further OTM call above it.
+
+  For both spreads the short strike is about `CUSTOM_SPREAD_SHORT_OTM_PCT`
+  (0.5%) of spot out of the money and the protective strike is
+  `CUSTOM_SPREAD_WING_WIDTH_PCT` (1%) of spot further out; *Wing / spread
+  width* overrides the distance. The long leg is always bought first.
 
 Rules for custom runs:
 

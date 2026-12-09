@@ -211,11 +211,14 @@ def api_custom_run(payload: CustomRunRequest, x_exit_token: str = Header(default
 
 
 @app.get("/api/custom/view/{underlying}")
-def api_custom_view(underlying: str, interval: str = "", lots: int = 1, wing_points: float | None = None):
+def api_custom_view(underlying: str, interval: str = "", lots: int = 1, wing_points: float | None = None,
+                    strategy: str = "iron_butterfly"):
     if _kite is None:
         return {"available": False, "message": "No Kite session. Run main.py to log in first, then restart the dashboard."}
     if underlying not in config.UNDERLYINGS:
         return JSONResponse({"available": False, "message": f"Unknown underlying: {underlying}"}, status_code=404)
+    if strategy not in custom_strategies.CUSTOM_STRATEGIES:
+        return JSONResponse({"available": False, "message": f"Unknown custom strategy: {strategy}"}, status_code=404)
     interval = interval or config.CUSTOM_CHART_INTERVAL
     if interval not in custom_analytics.INTERVAL_MINUTES:
         return JSONResponse({"available": False, "message": f"Unsupported interval: {interval}"}, status_code=400)
@@ -230,7 +233,7 @@ def api_custom_view(underlying: str, interval: str = "", lots: int = 1, wing_poi
             monitor = _monitor
         return custom_analytics.build_view(
             _kite, underlying, interval, open_run, runs,
-            custom_strategies.build_iron_butterfly, max(1, lots), wing_points,
+            custom_strategies.CUSTOM_STRATEGIES[strategy]["builder"], max(1, lots), wing_points,
             datetime.datetime.now(config.MARKET_TIMEZONE), monitor=monitor,
         ) | {"open_run": open_run}
     except Exception as error:

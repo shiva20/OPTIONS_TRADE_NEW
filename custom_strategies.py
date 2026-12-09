@@ -13,6 +13,12 @@ Registered strategy:
     iron_butterfly - sell 1 ATM call + 1 ATM put (the body, collecting
     premium) and buy 1 OTM call above and 1 OTM put below the short strike
     (the wings, capping the loss).
+
+    bull_put_spread - bullish credit spread: sell 1 OTM put and buy 1 further
+    OTM put below it. Profits if the index stays above the short put.
+
+    bear_call_spread - bearish credit spread: sell 1 OTM call and buy 1
+    further OTM call above it. Profits if the index stays below the short call.
 """
 import json
 import logging
@@ -96,6 +102,60 @@ def build_iron_butterfly(spot, option_chain, qty, wing_points=None):
     }
 
 
+def _build_credit_spread(spot, option_chain, qty, wing_points, option_type):
+    """Shared builder for the two vertical credit spreads. The short strike
+    sits CUSTOM_SPREAD_SHORT_OTM_PCT of spot out of the money and the long
+    strike one wing further out. The long leg is listed first so the position
+    is never naked while it is being built."""
+    strike_map = _strike_map(option_chain)
+    strikes = sorted(s for s, sides in strike_map.items() if option_type in sides)
+    if not strikes:
+        raise CustomRunError(f"No {option_type} strikes are listed.")
+
+    bullish = option_type == "PE"
+    direction = -1 if bullish else 1
+    short = _nearest(strikes, spot + direction * spot * config.CUSTOM_SPREAD_SHORT_OTM_PCT)
+    wing = wing_points if wing_points else spot * config.CUSTOM_SPREAD_WING_WIDTH_PCT
+    beyond = [s for s in strikes if (s < short if bullish else s > short)]
+    if not beyond:
+        raise CustomRunError("No listed strike beyond the short strike for the protective leg.")
+    long = _nearest(beyond, short + direction * wing)
+    expiry = option_chain[0].get("expiry") if option_chain else None
+
+    rows = [("BUY", long), ("SELL", short)]
+    width = abs(long - short)
+    return {
+        "legs": [
+            {"symbol": strike_map[strike][option_type], "side": side, "qty": qty}
+            for side, strike in rows
+        ],
+        "details": {
+            "atm_strike": short,
+            "call_wing_points": 0 if bullish else width,
+            "put_wing_points": width if bullish else 0,
+            "bias": "bullish" if bullish else "bearish",
+            "strikes_label": f"{long} / {short}",
+            "wings_label": f"{'-' if bullish else '+'}{width:g}",
+            "expiry": expiry.isoformat() if hasattr(expiry, "isoformat") else expiry,
+            "legs": [
+                {"symbol": strike_map[strike][option_type], "side": side,
+                 "strike": strike, "option_type": option_type}
+                for side, strike in rows
+            ],
+        },
+    }
+
+
+def build_bull_put_spread(spot, option_chain, qty, wing_points=None):
+    """Sell an OTM put, buy a further OTM put. Credit spread, bullish."""
+    return _build_credit_spread(spot, option_chain, qty, wing_points, "PE")
+
+
+def build_bear_call_spread(spot, option_chain, qty, wing_points=None):
+    """Sell an OTM call, buy a further OTM call. Credit spread, bearish."""
+    return _build_credit_spread(spot, option_chain, qty, wing_points, "CE")
+
+
 CUSTOM_STRATEGIES = {
     "iron_butterfly": {
         "label": "Iron butterfly (sell ATM call + put, buy OTM wings)",
@@ -104,6 +164,22 @@ CUSTOM_STRATEGIES = {
             "and 1 OTM put below the short strike to cap the loss."
         ),
         "builder": build_iron_butterfly,
+    },
+    "bull_put_spread": {
+        "label": "Bull put spread (sell OTM put, buy further OTM put)",
+        "description": (
+            "Bullish credit spread: sell 1 OTM put and buy 1 further OTM put "
+            "to cap the loss. Profits if the index stays above the short put."
+        ),
+        "builder": build_bull_put_spread,
+    },
+    "bear_call_spread": {
+        "label": "Bear call spread (sell OTM call, buy further OTM call)",
+        "description": (
+            "Bearish credit spread: sell 1 OTM call and buy 1 further OTM call "
+            "to cap the loss. Profits if the index stays below the short call."
+        ),
+        "builder": build_bear_call_spread,
     },
 }
 

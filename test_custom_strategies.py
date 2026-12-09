@@ -53,6 +53,47 @@ class BuildIronButterflyTests(unittest.TestCase):
             custom_strategies.build_iron_butterfly(25300, edge, 65)
 
 
+class CreditSpreadTests(unittest.TestCase):
+    def test_bull_put_spread_sells_otm_put_and_buys_lower_put_first(self):
+        plan = custom_strategies.build_bull_put_spread(25030, chain(), 65, wing_points=100)
+        self.assertEqual(
+            [(leg["side"], leg["symbol"]) for leg in plan["legs"]],
+            [("BUY", "NIFTY24800PE"), ("SELL", "NIFTY24900PE")],
+        )
+        details = plan["details"]
+        self.assertEqual((details["atm_strike"], details["put_wing_points"], details["call_wing_points"]), (24900, 100, 0))
+        self.assertEqual(details["bias"], "bullish")
+
+    def test_bear_call_spread_sells_otm_call_and_buys_higher_call_first(self):
+        plan = custom_strategies.build_bear_call_spread(25030, chain(), 65, wing_points=100)
+        self.assertEqual(
+            [(leg["side"], leg["symbol"]) for leg in plan["legs"]],
+            [("BUY", "NIFTY25250CE"), ("SELL", "NIFTY25150CE")],
+        )
+        self.assertEqual(plan["details"]["call_wing_points"], 100)
+        self.assertEqual(plan["details"]["put_wing_points"], 0)
+
+    def test_spread_without_room_beyond_short_strike_is_rejected(self):
+        edge = [row for row in chain() if row["strike"] >= 25000]
+        with self.assertRaises(CustomRunError):
+            custom_strategies.build_bull_put_spread(25000, [r for r in edge if r["strike"] == 25000], 65)
+
+    def test_all_strategies_are_listed_for_the_dropdown(self):
+        ids = [s["id"] for s in custom_strategies.strategy_catalog()]
+        self.assertEqual(ids, ["iron_butterfly", "bull_put_spread", "bear_call_spread"])
+
+    def test_levels_only_show_the_sides_a_structure_has(self):
+        base = {"atm_strike": 25000, "entry_credit_per_unit": 40}
+        butterfly = custom_analytics.run_levels({**base, "call_wing_points": 250, "put_wing_points": 250})
+        bull = custom_analytics.run_levels({**base, "call_wing_points": 0, "put_wing_points": 100})
+        bear = custom_analytics.run_levels({**base, "call_wing_points": 100, "put_wing_points": 0})
+        self.assertEqual(len(butterfly), 5)
+        self.assertEqual([(l["label"], l["price"]) for l in bull if l["kind"] != "body"],
+                         [("Long put wing", 24900), ("Lower break-even", 24960)])
+        self.assertEqual([(l["label"], l["price"]) for l in bear if l["kind"] != "body"],
+                         [("Long call wing", 25100), ("Upper break-even", 25040)])
+
+
 class StopLossTests(unittest.TestCase):
     def test_defaults_are_filled_so_a_stop_always_exists(self):
         request = custom_strategies.validate_request({"strategy": "iron_butterfly", "underlying": "NIFTY"})

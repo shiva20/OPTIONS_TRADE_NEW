@@ -261,19 +261,25 @@ def build_markers(series, runs, underlying):
 
 
 def run_levels(run):
-    """Horizontal chart levels for an open run: body strike, wings and the
-    approximate expiry break-evens (strike +/- entry credit)."""
+    """Horizontal chart levels for an open run: short strike, protective
+    strikes and the approximate expiry break-evens (short strike +/- entry
+    credit). Only the sides a structure actually has are drawn."""
     if not run:
         return []
     atm = run["atm_strike"]
     credit = run.get("entry_credit_per_unit") or 0
-    return [
-        {"price": atm, "label": "Short strike", "kind": "body"},
-        {"price": atm + run["call_wing_points"], "label": "Long call wing", "kind": "wing"},
-        {"price": atm - run["put_wing_points"], "label": "Long put wing", "kind": "wing"},
-        {"price": atm + credit, "label": "Upper break-even", "kind": "breakeven"},
-        {"price": atm - credit, "label": "Lower break-even", "kind": "breakeven"},
-    ]
+    call_wing = run.get("call_wing_points") or 0
+    put_wing = run.get("put_wing_points") or 0
+    levels = [{"price": atm, "label": "Short strike", "kind": "body"}]
+    if call_wing:
+        levels.append({"price": atm + call_wing, "label": "Long call wing", "kind": "wing"})
+    if put_wing:
+        levels.append({"price": atm - put_wing, "label": "Long put wing", "kind": "wing"})
+    if call_wing:
+        levels.append({"price": atm + credit, "label": "Upper break-even", "kind": "breakeven"})
+    if put_wing:
+        levels.append({"price": atm - credit, "label": "Lower break-even", "kind": "breakeven"})
+    return levels
 
 
 def build_view(kite, underlying, interval, open_run, runs, builder, lots, wing_points, now,

@@ -338,7 +338,7 @@
               <div class="field"><label for="customStrategy">Strategy</label><select id="customStrategy"></select></div>
               <div class="field"><label for="customUnderlying">Index</label><select id="customUnderlying"></select></div>
               <div class="field"><label for="customLots">Lots</label><input id="customLots" type="number" min="1" step="1" value="1"></div>
-              <div class="field"><label for="customWing">Wing width (points)</label><input id="customWing" type="number" min="1" step="any" placeholder="auto (~1% of spot)"></div>
+              <div class="field"><label for="customWing">Wing / spread width (points)</label><input id="customWing" type="number" min="1" step="any" placeholder="auto (~1% of spot)"></div>
               <div class="field"><label for="customStopPct">Stop loss (% of credit)</label><input id="customStopPct" type="number" min="1" step="any"></div>
               <div class="field"><label for="customStopRs">Stop loss (INR)</label><input id="customStopRs" type="number" min="1" step="any"></div>
             </div>
@@ -935,7 +935,7 @@ function initCustomTab() {
     const s = CUSTOM_CONFIG.strategies.find(x => x.id === strategySel.value);
     setText("customDescription", s ? s.description : "");
   };
-  strategySel.addEventListener("change", updateDescription);
+  strategySel.addEventListener("change", () => { updateDescription(); refreshCustom(); });
   updateDescription();
 
   const underlyingSel = document.getElementById("customUnderlying");
@@ -1090,7 +1090,7 @@ function renderOpenRun(data) {
   add("Entered", new Date(run.entry_ts * 1000).toLocaleTimeString());
   add("Spot at entry", fmtNum(run.spot_at_entry, 2));
   add("Short strike", String(run.atm_strike));
-  add("Wings", `-${run.put_wing_points} / +${run.call_wing_points}`);
+  add("Wings", run.wings_label || `-${run.put_wing_points} / +${run.call_wing_points}`);
   add("Credit", fmtInr(run.credit_rupees));
   add("Max loss", fmtInr(-run.max_loss_rupees));
   add("Stop loss", `${fmtInr(-run.stop_loss_rupees)} (${run.stop_basis})`, "down");
@@ -1115,7 +1115,7 @@ function renderRuns(runs, positions) {
       [new Date(run.entry_ts * 1000).toLocaleString(), ""],
       [run.underlying, ""],
       [run.strategy, ""],
-      [`${run.atm_strike - run.put_wing_points} / ${run.atm_strike} / ${run.atm_strike + run.call_wing_points}`, ""],
+      [run.strikes_label || `${run.atm_strike - run.put_wing_points} / ${run.atm_strike} / ${run.atm_strike + run.call_wing_points}`, ""],
       [fmtInr(run.credit_rupees), ""],
       [fmtInr(-run.stop_loss_rupees), "down"],
       [status, ""],
@@ -1201,7 +1201,7 @@ async function refreshCustom() {
     const underlying = document.getElementById("customUnderlying").value;
     const lots = Math.max(1, parseInt(document.getElementById("customLots").value, 10) || 1);
     const wing = document.getElementById("customWing").value.trim();
-    const params = new URLSearchParams({interval: customInterval, lots: String(lots)});
+    const params = new URLSearchParams({interval: customInterval, lots: String(lots), strategy: document.getElementById("customStrategy").value});
     if (wing !== "") params.set("wing_points", wing);
     const [viewRes, runsRes, posRes] = await Promise.all([
       fetch(`/api/custom/view/${encodeURIComponent(underlying)}?${params}`, {cache: "no-store"}),

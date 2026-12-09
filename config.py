@@ -151,6 +151,8 @@ MAX_STRADDLE_PREMIUM_PCT = 0.03  # skip if ATM call + put together cost >3% of s
 # but every run MUST carry a stop-loss. The stricter (smaller) of the rupee
 # stop, the %-of-credit stop and the global STOP_LOSS_PCT always applies.
 CUSTOM_IRON_FLY_WING_WIDTH_PCT = 0.01   # wings ~1% of spot away from the ATM body
+CUSTOM_SPREAD_WING_WIDTH_PCT = 0.01     # credit-spread protective leg ~1% of spot beyond the short strike
+CUSTOM_SPREAD_SHORT_OTM_PCT = 0.005     # credit-spread short strike ~0.5% of spot out of the money
 CUSTOM_STOP_LOSS_PCT_OF_CREDIT = 50     # default: lose at most this % of the credit received
 CUSTOM_STOP_LOSS_RUPEES = 2000          # default: absolute loss cap per run
 CUSTOM_STOP_LOSS_MAX_PCT_OF_CREDIT = 100  # ceiling a run may request for the %-of-credit stop
