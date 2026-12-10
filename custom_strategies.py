@@ -235,9 +235,15 @@ def validate_request(payload):
             f"Stop-loss rupees must be above 0 and at most {config.CUSTOM_STOP_LOSS_MAX_RUPEES}."
         )
 
+    mode = payload.get("mode") or config.CUSTOM_DEFAULT_MODE
+    if mode not in ("paper", "live"):
+        raise CustomRunError("Mode must be 'paper' or 'live'.")
+    if mode == "live" and payload.get("confirm_live") is not True:
+        raise CustomRunError("Live runs place real orders and must be confirmed explicitly.", 400)
+
     return {
         "strategy": strategy, "underlying": underlying, "lots": lots,
-        "wing_points": wing_points,
+        "wing_points": wing_points, "mode": mode,
         "stop_loss_pct": stop_pct, "stop_loss_rupees": stop_rupees,
     }
 
@@ -318,7 +324,7 @@ def _launch_locked(kite, monitor, params):
         raise CustomRunError("Position-size limits rejected this run (max lots per trade or per index).", 409)
     if monitor.has_token_overlap(legs):
         raise CustomRunError("These strikes overlap an already-open position.", 409)
-    if config.MODE == "live" and not risk.check_margin(kite, legs):
+    if params["mode"] == "live" and not risk.check_margin(kite, legs):
         raise CustomRunError("Insufficient margin for this run.", 409)
 
     exchange = meta["option_exchange"]
@@ -342,7 +348,7 @@ def _launch_locked(kite, monitor, params):
 
     run_id = uuid.uuid4().hex
     tag = f"custom:{params['strategy']}"
-    results = execute_legs(kite, legs, underlying, tag)
+    results = execute_legs(kite, legs, underlying, tag, mode=params["mode"])
     if not results or len(results) != len(legs) or not all(r["status"] in ("live", "paper") for r in results):
         raise CustomRunError(
             "Order placement failed; any filled legs were unwound. Check the log and broker.", 502,
@@ -352,7 +358,7 @@ def _launch_locked(kite, monitor, params):
         "id": run_id,
         "strategy": params["strategy"],
         "underlying": underlying,
-        "mode": config.MODE,
+        "mode": params["mode"],
         "status": "open",
         "entry_ts": time.time(),
         "spot_at_entry": spot,
@@ -373,6 +379,7 @@ def _launch_locked(kite, monitor, params):
         stop_loss_rupees=stop["stop_loss_rupees"],
         stop_loss_pct=params["stop_loss_pct"],
         on_close=lambda summary: custom_runs.close_run(run_id, summary),
+        mode=params["mode"],
     )
     if not registered:
         custom_runs.update_run(run_id, status="unmonitored")

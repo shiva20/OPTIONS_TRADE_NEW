@@ -29,8 +29,10 @@ logging.basicConfig(
 )
 
 
-def place_order_leg(kite, leg, tag="algo1"):
-    if config.MODE == "paper":
+def place_order_leg(kite, leg, tag="algo1", mode=None):
+    """mode overrides config.MODE for one order ("paper" or "live"), so a
+    strategy family can run in a different mode from the rest of the bot."""
+    if (mode or config.MODE) == "paper":
         logging.info(f"[PAPER] Simulating market order: {leg}")
         result = simulate_market_fill(kite, leg)
         print(f"[PAPER] {leg} -> {result['status']} @ {result.get('average_price')}")
@@ -171,19 +173,20 @@ def _wait_for_fill(kite, order_id):
     }
 
 
-def execute_legs(kite, legs, underlying, regime, tag=None):
+def execute_legs(kite, legs, underlying, regime, tag=None, mode=None):
     """Places every leg of a strategy in sequence, logging each attempt to
     trades.csv. If any leg fails after earlier legs already filled,
     immediately unwinds those filled legs rather than leaving a naked
     position sitting in your account unmonitored by the strategy that was
     supposed to manage it."""
     tag = tag or f"{underlying}-{regime}"
+    mode = mode or config.MODE
     results = []
     filled_legs = []
 
     for leg in legs:
-        result = place_order_leg(kite, leg, tag)
-        log_trade(config.MODE, underlying, regime, leg, result)
+        result = place_order_leg(kite, leg, tag, mode=mode)
+        log_trade(mode, underlying, regime, leg, result)
         results.append(result)
 
         if result["status"] in ("live", "paper"):
@@ -196,13 +199,13 @@ def execute_legs(kite, legs, underlying, regime, tag=None):
                     f"Leg failed mid-strategy ({leg}) - unwinding "
                     f"{len(filled_legs)} already-filled leg(s)."
                 )
-                _unwind(kite, filled_legs, underlying, tag)
+                _unwind(kite, filled_legs, underlying, tag, mode)
             break
 
     return results
 
 
-def _unwind(kite, filled_legs, underlying, tag):
+def _unwind(kite, filled_legs, underlying, tag, mode):
     # Buy back short legs before selling long hedges.
     for leg in sorted(filled_legs, key=lambda item: item["side"] != "SELL"):
         reverse_side = "SELL" if leg["side"] == "BUY" else "BUY"
@@ -215,8 +218,8 @@ def _unwind(kite, filled_legs, underlying, tag):
                 "qty": remaining,
                 "exchange": leg.get("exchange", "NFO"),
             }
-            last_result = place_order_leg(kite, reverse_leg, tag=f"{tag}-unwind")
-            log_trade(config.MODE, underlying, "unwind", reverse_leg, last_result)
+            last_result = place_order_leg(kite, reverse_leg, tag=f"{tag}-unwind", mode=mode)
+            log_trade(mode, underlying, "unwind", reverse_leg, last_result)
             if last_result["status"] in ("live", "paper"):
                 remaining = 0
                 break

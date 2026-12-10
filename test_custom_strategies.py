@@ -308,6 +308,95 @@ class LivePriceFeedTests(unittest.TestCase):
         self.assertEqual(closed[0]["close"], 100.5)
 
 
+class IndependentModeTests(unittest.TestCase):
+    def test_mode_defaults_to_paper_and_live_needs_confirmation(self):
+        base = {"strategy": "iron_butterfly", "underlying": "NIFTY"}
+        with patch.object(config, "CUSTOM_DEFAULT_MODE", "paper"):
+            self.assertEqual(custom_strategies.validate_request(base)["mode"], "paper")
+        with self.assertRaises(CustomRunError):
+            custom_strategies.validate_request({**base, "mode": "live"})
+        with self.assertRaises(CustomRunError):
+            custom_strategies.validate_request({**base, "mode": "live", "confirm_live": "yes"})
+        with self.assertRaises(CustomRunError):
+            custom_strategies.validate_request({**base, "mode": "demo"})
+        live = custom_strategies.validate_request({**base, "mode": "live", "confirm_live": True})
+        self.assertEqual(live["mode"], "live")
+
+    def test_order_mode_overrides_bot_mode(self):
+        from order_execution import place_order_leg
+        leg = {"symbol": "NIFTY25000CE", "side": "SELL", "qty": 75}
+        kite = Mock()
+        with patch.object(config, "MODE", "live"), \
+                patch("order_execution.simulate_market_fill", return_value={"status": "paper"}) as sim:
+            self.assertEqual(place_order_leg(kite, leg, mode="paper")["status"], "paper")
+        sim.assert_called_once()
+        kite.place_order.assert_not_called()
+
+        kite = Mock()
+        kite.order_history.return_value = [{"status": "COMPLETE", "average_price": 10, "filled_quantity": 75}]
+        with patch.object(config, "MODE", "paper"), \
+                patch("order_execution.simulate_market_fill") as sim:
+            self.assertEqual(place_order_leg(kite, leg, mode="live")["status"], "live")
+        sim.assert_not_called()
+        kite.place_order.assert_called_once()
+
+    def monitor_with(self, bot_mode):
+        monitor = PositionMonitor.__new__(PositionMonitor)
+        monitor.lock = threading.Lock()
+        monitor.risk_manager = Mock()
+        monitor.kws = Mock()
+        monitor.kite_rest = Mock()
+        monitor.watched_tokens = set()
+        monitor.subscribed_tokens = {1, 2}
+        monitor.exits_in_progress = set()
+        monitor.manual_exit_results = {}
+        monitor._write_snapshot = Mock()
+        monitor.positions = {
+            1: {"tradingsymbol": "PAPER", "quantity": -75, "buy_value": 0, "sell_value": 750,
+                "last_price": 9, "strategy_id": "paper-run"},
+            2: {"tradingsymbol": "REAL", "quantity": -75, "buy_value": 0, "sell_value": 900,
+                "last_price": 11, "strategy_id": "live-run"},
+        }
+        monitor.strategies = {
+            "paper-run": {"underlying": "NIFTY", "tokens": {1}, "lots": 1, "mode": "paper"},
+            "live-run": {"underlying": "NIFTY", "tokens": {2}, "lots": 1, "mode": "live"},
+        }
+        self.bot_mode = bot_mode
+        return monitor
+
+    def test_sync_leaves_paper_runs_alone_when_bot_is_live(self):
+        monitor = self.monitor_with("live")
+        broker = [{"instrument_token": 2, "tradingsymbol": "REAL", "quantity": -75,
+                   "buy_value": 0, "sell_value": 900, "last_price": 10}]
+        with patch.object(config, "MODE", "live"), patch("ws_monitor.get_live_positions", return_value=broker):
+            monitor.refresh_positions()
+        self.assertEqual(set(monitor.strategies), {"paper-run", "live-run"})
+        self.assertEqual(monitor.positions[1]["tradingsymbol"], "PAPER")
+        self.assertEqual(monitor.positions[2]["last_price"], 10)
+
+    def test_sync_checks_only_live_runs_when_bot_is_paper(self):
+        monitor = self.monitor_with("paper")
+        broker = [
+            {"instrument_token": 2, "tradingsymbol": "REAL", "quantity": 0,
+             "buy_value": 0, "sell_value": 0, "last_price": 10},
+            {"instrument_token": 99, "tradingsymbol": "UNRELATED", "quantity": 50,
+             "buy_value": 100, "sell_value": 0, "last_price": 2},
+        ]
+        with patch.object(config, "MODE", "paper"), patch("ws_monitor.get_live_positions", return_value=broker):
+            monitor.refresh_positions()
+        self.assertNotIn("live-run", monitor.strategies)
+        self.assertIn("paper-run", monitor.strategies)
+        self.assertIn(1, monitor.positions)
+        self.assertNotIn(99, monitor.positions)
+
+    def test_no_broker_sync_when_everything_is_paper(self):
+        monitor = self.monitor_with("paper")
+        monitor.strategies.pop("live-run")
+        with patch.object(config, "MODE", "paper"), patch("ws_monitor.get_live_positions") as fetch:
+            monitor.refresh_positions()
+        fetch.assert_not_called()
+
+
 class DashboardCustomApiTests(unittest.TestCase):
     def test_run_requires_token_and_active_monitor(self):
         payload = dashboard.CustomRunRequest(strategy="iron_butterfly", underlying="NIFTY")

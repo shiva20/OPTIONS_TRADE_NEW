@@ -305,6 +305,15 @@ one login URL and asks for one `request_token` before the server starts.
 
 ### Custom strategies tab
 
+**Paper or live, per run.** Each custom run has its own *Order mode* dropdown
+(Paper or Live), independent of `BOT_MODE`, which still governs the regime
+strategies. So you can keep the bot in paper and run a custom strategy live,
+or the reverse. Live runs place real orders, need a second explicit
+confirmation, and show in red in the Runs table. The dropdown defaults to
+paper; set `CUSTOM_BOT_MODE=live` to default it to live. The stop loss, exit
+button and chart behave identically in both modes; broker sync only touches
+live runs, and paper runs are never sent to Kite.
+
 The **Custom strategies** tab lets you hand-launch strategies that are
 separate from the regime-driven ones. Pick a strategy, an index, lots and
 stop-loss values, then press **Run strategy** (confirmation required; only

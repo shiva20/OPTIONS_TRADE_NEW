@@ -69,7 +69,7 @@ class OrderFillTests(unittest.TestCase):
     def test_partial_entry_is_unwound_at_filled_quantity(self):
         calls = []
 
-        def place(_kite, leg, tag=None):
+        def place(_kite, leg, tag=None, mode=None):
             calls.append(dict(leg))
             if len(calls) == 1:
                 return {"status": "partial", "filled_quantity": 3, "error": "cancelled"}
@@ -154,7 +154,7 @@ class StrategyRiskTests(unittest.TestCase):
         self.assertTrue(self.monitor.strategy_exit_states()["strategy-1"]["pending"])
         submitted = []
         with (
-            patch("ws_monitor.place_order_leg", side_effect=lambda kite, leg, tag: (
+            patch("ws_monitor.place_order_leg", side_effect=lambda kite, leg, tag, mode=None: (
                 submitted.append((leg["symbol"], tag)) or {"status": "paper"}
             )),
             patch("ws_monitor.log_trade") as ledger,
@@ -374,7 +374,7 @@ class StrategyRiskTests(unittest.TestCase):
     def test_failed_leg_stays_monitored_and_retries(self):
         submitted = []
 
-        def first_attempt(_kite, leg, tag):
+        def first_attempt(_kite, leg, tag, mode=None):
             submitted.append(leg["symbol"])
             if leg["symbol"] == "LONG-CE":
                 return {"status": "error", "error": "rejected"}
@@ -417,7 +417,7 @@ class StrategyRiskTests(unittest.TestCase):
     def test_intraday_square_off_closes_every_strategy_short_leg_first(self):
         submitted = []
 
-        def close_leg(_kite, leg, tag=None):
+        def close_leg(_kite, leg, tag=None, mode=None):
             submitted.append(leg["symbol"])
             return {"status": "paper"}
 
@@ -516,7 +516,7 @@ class StrategyRiskTests(unittest.TestCase):
         })
         submitted = []
 
-        def partial_exit(_kite, leg, tag=None):
+        def partial_exit(_kite, leg, tag=None, mode=None):
             submitted.append(dict(leg))
             if leg["symbol"] == "SHORT-CE":
                 return {
@@ -542,7 +542,7 @@ class StrategyRiskTests(unittest.TestCase):
         self.monitor.strategies["strategy-1"]["next_retry_at"] = 0
         retried = []
 
-        def complete_exit(_kite, leg, tag=None):
+        def complete_exit(_kite, leg, tag=None, mode=None):
             retried.append(dict(leg))
             return {"status": "paper"}
 

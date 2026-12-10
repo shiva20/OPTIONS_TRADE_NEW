@@ -337,6 +337,7 @@
             <div class="custom-controls">
               <div class="field"><label for="customStrategy">Strategy</label><select id="customStrategy"></select></div>
               <div class="field"><label for="customUnderlying">Index</label><select id="customUnderlying"></select></div>
+              <div class="field"><label for="customMode">Order mode (this run only)</label><select id="customMode"><option value="paper">Paper (simulated)</option><option value="live">Live (real orders)</option></select></div>
               <div class="field"><label for="customLots">Lots</label><input id="customLots" type="number" min="1" step="1" value="1"></div>
               <div class="field"><label for="customWing">Wing / spread width (points)</label><input id="customWing" type="number" min="1" step="any" placeholder="auto (~1% of spot)"></div>
               <div class="field"><label for="customStopPct">Stop loss (% of credit)</label><input id="customStopPct" type="number" min="1" step="any"></div>
@@ -558,7 +559,7 @@ async function refreshPositions() {
         : state.requires_broker_sync ? "Exit awaiting broker check"
         : state.pending || exitRequestsInFlight.has(id) ? "Exit pending" : "Exit strategy";
       button.disabled = state.pending || exitRequestsInFlight.has(id);
-      button.addEventListener("click", () => requestStrategyExit(id, state.underlying, legs, data.mode));
+      button.addEventListener("click", () => requestStrategyExit(id, state.underlying, legs, legs[0]?.mode || data.mode));
       groupCell.append(button);
     } else {
       groupCell.append(document.createTextNode("(manual exit unavailable; check broker)"));
@@ -944,6 +945,11 @@ function initCustomTab() {
   underlyingSel.addEventListener("change", () => { customFitDone = ""; refreshCustom(); });
   ["customLots", "customWing"].forEach(id =>
     document.getElementById(id).addEventListener("change", refreshCustom));
+  const modeSel = document.getElementById("customMode");
+  modeSel.value = CUSTOM_CONFIG.default_mode;
+  const syncModeStyle = () => { modeSel.style.color = modeSel.value === "live" ? "var(--red)" : ""; };
+  modeSel.addEventListener("change", syncModeStyle);
+  syncModeStyle();
   document.getElementById("customStopPct").value = CUSTOM_CONFIG.default_stop_loss_pct;
   document.getElementById("customStopRs").value = CUSTOM_CONFIG.default_stop_loss_rupees;
   document.getElementById("customStopPct").max = CUSTOM_CONFIG.max_stop_loss_pct;
@@ -1127,7 +1133,7 @@ function renderRuns(runs, positions) {
     const cells = [
       [new Date(run.entry_ts * 1000).toLocaleString(), ""],
       [run.underlying, ""],
-      [run.strategy, ""],
+      [`${run.strategy} (${run.mode || "paper"})`, run.mode === "live" ? "down" : ""],
       [run.strikes_label || `${run.atm_strike - run.put_wing_points} / ${run.atm_strike} / ${run.atm_strike + run.call_wing_points}`, ""],
       [fmtInr(run.credit_rupees), ""],
       [fmtInr(-run.stop_loss_rupees), "down"],
@@ -1179,11 +1185,14 @@ async function submitCustomRun(event) {
     wing_points: num("customWing"),
     stop_loss_pct: num("customStopPct"),
     stop_loss_rupees: num("customStopRs"),
+    mode: document.getElementById("customMode").value,
   };
   if (!Number.isInteger(body.lots) || body.lots < 1) { msg.textContent = "Lots must be a whole number of at least 1."; msg.className = "msg bad"; return; }
   if (!(body.stop_loss_pct > 0) || !(body.stop_loss_rupees > 0)) { msg.textContent = "A stop loss is mandatory: enter values above zero."; msg.className = "msg bad"; return; }
-  const mode = document.getElementById("modeBadge").textContent;
-  if (!confirm(`Place ${body.lots} lot(s) of ${body.strategy} on ${body.underlying} in ${mode} mode?\n\nStop loss: ${body.stop_loss_pct}% of credit or INR ${body.stop_loss_rupees} (strictest of all limits applies).`)) return;
+  const mode = body.mode.toUpperCase();
+  const liveWarning = body.mode === "live" ? "THIS PLACES REAL ORDERS WITH REAL MONEY.\n\n" : "Simulated paper trade; no real orders.\n\n";
+  if (body.mode === "live") body.confirm_live = true;
+  if (!confirm(`${liveWarning}Place ${body.lots} lot(s) of ${body.strategy} on ${body.underlying} in ${mode} mode?\n\nStop loss: ${body.stop_loss_pct}% of credit or INR ${body.stop_loss_rupees} (strictest of all limits applies).`)) return;
   btn.disabled = true;
   msg.textContent = "Placing orders...";
   msg.className = "msg";

@@ -135,6 +135,16 @@ class PositionMonitor:
         self._subscribe_tokens(tracked_tokens)
         self._subscribe_watched(watched)
 
+    def _strategy_mode(self, strategy):
+        """Paper or live for one strategy; defaults to the bot-wide MODE."""
+        return (strategy or {}).get("mode") or config.MODE
+
+    def _any_live(self):
+        with self.lock:
+            return config.MODE == "live" or any(
+                self._strategy_mode(s) == "live" for s in self.strategies.values()
+            )
+
     def _on_close(self, ws, code, reason):
         logging.warning(f"Position-monitor WebSocket closed: {code} {reason}")
 
@@ -142,11 +152,11 @@ class PositionMonitor:
         logging.error(f"Position-monitor WebSocket error: {code} {reason}")
 
     def _on_reconnect(self, ws, attempts_count):
-        fallback_note = "relying on the REST fallback until it's back" if config.MODE == "live" else "no fallback in paper mode - stop-loss/take-profit checks are paused until it's back"
+        fallback_note = "relying on the REST fallback until it's back" if self._any_live() else "no fallback in paper mode - stop-loss/take-profit checks are paused until it's back"
         send_alert(f"Position-monitor WebSocket reconnecting (attempt {attempts_count}) - {fallback_note}.")
 
     def _on_noreconnect(self, ws):
-        if config.MODE == "live":
+        if self._any_live():
             send_alert("Position-monitor WebSocket gave up reconnecting. Real-time protection is DOWN - REST fallback only. Check the server.")
         else:
             send_alert("Position-monitor WebSocket gave up reconnecting. Paper-mode stop-loss/take-profit checking is DOWN with no fallback. Check the server.")
@@ -347,6 +357,7 @@ class PositionMonitor:
                 ]
                 positions.sort(key=lambda item: item[1]["quantity"] >= 0)
                 strategy_meta = dict(strategy)
+        mode = self._strategy_mode(strategy)
         if missing:
             send_alert(
                 f"CRITICAL: strategy {strategy_id} has untracked legs; exit paused. "
@@ -376,7 +387,7 @@ class PositionMonitor:
                     + pos["quantity"] * exit_price
                 )
             exit_tag = "manualexit" if strategy_meta.get("manual_exit") else "risk-exit-ws"
-            result = place_order_leg(self.kite_rest, leg, tag=exit_tag)
+            result = place_order_leg(self.kite_rest, leg, tag=exit_tag, mode=mode)
             fill_price = result.get("average_price") or exit_price
             requested_qty = abs(pos["quantity"])
             if result["status"] in ("live", "paper"):
@@ -395,13 +406,13 @@ class PositionMonitor:
                 else:
                     entry_price = pos["sell_value"] / requested_qty
                     realized_pnl = (entry_price - fill_price) * confirmed_qty
-            if config.MODE == "paper" and realized_pnl is not None:
+            if mode == "paper" and realized_pnl is not None:
                 realized_pnl -= round_trip_charges(
                     self.kite_rest, leg["symbol"], leg["exchange"],
                     pos["quantity"] > 0, confirmed_qty, entry_price, fill_price,
                 )
             log_trade(
-                config.MODE, strategy_meta["underlying"], exit_tag, leg, result,
+                mode, strategy_meta["underlying"], exit_tag, leg, result,
                 price=fill_price, pnl=realized_pnl,
             )
             if remaining_qty:
@@ -422,7 +433,7 @@ class PositionMonitor:
                         self.risk_manager.update_pnl(realized_pnl)
                 failed_symbols.append(pos["tradingsymbol"])
                 if (
-                    config.MODE == "live"
+                    mode == "live"
                     and (
                         result["status"] in {"error", "unknown"}
                         or "Cancellation could not be confirmed" in result.get("error", "")
@@ -554,8 +565,9 @@ class PositionMonitor:
                 if strategy:
                     strategy["exit_pending"] = True
                     strategy["next_retry_at"] = time.time() + config.EXIT_RETRY_SECONDS
-                    strategy["requires_broker_sync"] = config.MODE == "live"
-                    strategy["requires_operator_check"] = config.MODE == "live"
+                    is_live = self._strategy_mode(strategy) == "live"
+                    strategy["requires_broker_sync"] = is_live
+                    strategy["requires_operator_check"] = is_live
             send_alert(f"CRITICAL: manual exit failed for {strategy_id}; check positions and broker orders immediately.")
 
     def square_off_all(self):
@@ -564,10 +576,11 @@ class PositionMonitor:
         Existing per-strategy backoff and broker-reconciliation guards remain
         in force, so a timed-out exit is never blindly duplicated.
         """
-        if config.MODE == "live":
+        if self._any_live():
             with self.lock:
                 needs_sync = any(
                     strategy.get("requires_broker_sync")
+                    and self._strategy_mode(strategy) == "live"
                     for strategy in self.strategies.values()
                 )
             if needs_sync:
@@ -614,6 +627,7 @@ class PositionMonitor:
                 snapshot.append({
                     "instrument_token": token,
                     "strategy_id": pos.get("strategy_id"),
+                    "mode": self._strategy_mode(self.strategies.get(pos.get("strategy_id"))),
                     "tradingsymbol": pos["tradingsymbol"],
                     "quantity": pos["quantity"],
                     "buy_value": pos["buy_value"],
@@ -638,13 +652,14 @@ class PositionMonitor:
     def register_strategy_fill(self, underlying, legs, results, lot_size,
                                entry_time=None, strategy_id=None,
                                stop_loss_rupees=None, stop_loss_pct=None,
-                               on_close=None):
+                               on_close=None, mode=None):
         """Register all confirmed legs as one strategy-level position.
 
         The optional keyword arguments are used by custom strategies: a fixed
         strategy id, tighter stop-loss limits, and a callback invoked once the
         strategy is fully closed."""
         strategy_id = strategy_id or uuid.uuid4().hex
+        mode = mode or config.MODE
         registrations = []
         try:
             quotes = self.kite_rest.quote([
@@ -660,13 +675,13 @@ class PositionMonitor:
                 quote_key = f"{leg.get('exchange', 'NFO')}:{leg['symbol']}"
                 quote = quotes[quote_key]
             except Exception as e:
-                if token is None or config.MODE == "paper":
+                if token is None or mode == "paper":
                     send_alert(
                         f"CRITICAL: filled leg {leg['symbol']} could not be registered "
                         f"for monitoring: {e}"
                     )
-                    if config.MODE == "live":
-                        self._unwind_unregistered_strategy(underlying, legs)
+                    if mode == "live":
+                        self._unwind_unregistered_strategy(underlying, legs, mode)
                     return False
 
             token = token or quote["instrument_token"]
@@ -678,8 +693,8 @@ class PositionMonitor:
                     f"CRITICAL: no confirmed entry price for {leg['symbol']}; "
                     "strategy was not registered."
                 )
-                if config.MODE == "live":
-                    self._unwind_unregistered_strategy(underlying, legs)
+                if mode == "live":
+                    self._unwind_unregistered_strategy(underlying, legs, mode)
                 return False
             last_price = quote["last_price"] if quote is not None else None
             qty = leg["qty"]
@@ -693,8 +708,8 @@ class PositionMonitor:
                 "CRITICAL: newly filled strategy overlaps an existing broker "
                 "position and cannot be grouped safely. Check Kite immediately."
             )
-            if config.MODE == "live":
-                self._unwind_unregistered_strategy(underlying, legs)
+            if mode == "live":
+                self._unwind_unregistered_strategy(underlying, legs, mode)
             return False
 
         with self.lock:
@@ -718,6 +733,7 @@ class PositionMonitor:
                 "stop_loss_rupees": stop_loss_rupees,
                 "stop_loss_pct": stop_loss_pct,
                 "on_close": on_close,
+                "mode": mode,
             }
 
         # This can legitimately fail if fills are registered before the
@@ -729,8 +745,9 @@ class PositionMonitor:
         self._write_snapshot()
         return True
 
-    def _unwind_unregistered_strategy(self, underlying, legs):
+    def _unwind_unregistered_strategy(self, underlying, legs, mode=None):
         """Emergency cleanup when confirmed fills cannot be grouped safely."""
+        mode = mode or config.MODE
         for leg in sorted(legs, key=lambda item: item["side"] != "SELL"):
             reverse_leg = {
                 "symbol": leg["symbol"],
@@ -739,10 +756,10 @@ class PositionMonitor:
                 "exchange": leg.get("exchange", "NFO"),
             }
             result = place_order_leg(
-                self.kite_rest, reverse_leg, tag="registration-unwind"
+                self.kite_rest, reverse_leg, tag="registration-unwind", mode=mode
             )
             log_trade(
-                config.MODE, underlying, "registration-unwind", reverse_leg, result
+                mode, underlying, "registration-unwind", reverse_leg, result
             )
             if result["status"] not in ("live", "paper"):
                 send_alert(
@@ -771,13 +788,21 @@ class PositionMonitor:
         near-instant pickup, in addition to the periodic safety-net timer
         below.
 
-        No-op in paper mode: there's nothing on the broker to sync from
-        (paper fills never reach Zerodha), and calling this would wrongly
-        wipe out the locally-tracked paper positions with an empty REST
-        result. See register_paper_fill() for how paper positions get into
-        the cache instead.
+        Paper positions never reach Zerodha, so they are excluded from the
+        sync and left untouched; wiping them with an empty REST result would
+        lose them. A strategy can be paper or live independently of the
+        bot-wide MODE (see register_strategy_fill's mode). When the bot is in
+        paper mode, only the broker positions of live strategies are synced.
         """
-        if config.MODE == "paper":
+        with self.lock:
+            live_tokens = set()
+            paper_tokens = set()
+            for strategy in self.strategies.values():
+                if self._strategy_mode(strategy) == "live":
+                    live_tokens.update(strategy["tokens"])
+                else:
+                    paper_tokens.update(strategy["tokens"])
+        if config.MODE == "paper" and not live_tokens:
             return
 
         try:
@@ -785,6 +810,10 @@ class PositionMonitor:
         except Exception as e:
             logging.error(f"refresh_positions REST call failed: {e}")
             return
+        if config.MODE == "paper":
+            net = [pos for pos in net if pos["instrument_token"] in live_tokens]
+        else:
+            net = [pos for pos in net if pos["instrument_token"] not in paper_tokens]
 
         externally_changed = []
         closed_strategies = []
@@ -822,12 +851,19 @@ class PositionMonitor:
             }
             # A position snapshot cannot prove that an uncertain order has
             # stopped filling. Keep its tracked state until an operator checks.
+            paper_strategy_ids = {
+                strategy_id for strategy_id, strategy in self.strategies.items()
+                if self._strategy_mode(strategy) == "paper"
+            }
             for token, pos in previous_positions.items():
-                if pos.get("strategy_id") in operator_locked:
+                if (
+                    pos.get("strategy_id") in operator_locked
+                    or pos.get("strategy_id") in paper_strategy_ids
+                ):
                     self.positions[token] = pos
             new_tokens = set(self.positions.keys())
             for strategy_id, strategy in list(self.strategies.items()):
-                if strategy_id in operator_locked:
+                if strategy_id in operator_locked or strategy_id in paper_strategy_ids:
                     continue
                 confirmed_closed = {
                     token
@@ -901,7 +937,7 @@ class PositionMonitor:
                     if not requires_sync and exit_due:
                         self._square_off_strategy(strategy_id)
                     continue
-                if config.MODE != "live":
+                if self._strategy_mode(strategy) != "live":
                     continue
                 metrics = self._strategy_metrics(strategy_id)
                 if metrics is None:

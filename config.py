@@ -150,6 +150,9 @@ MAX_STRADDLE_PREMIUM_PCT = 0.03  # skip if ATM call + put together cost >3% of s
 # Manually launched from the dashboard; they skip the trade-economics screen
 # but every run MUST carry a stop-loss. The stricter (smaller) of the rupee
 # stop, the %-of-credit stop and the global STOP_LOSS_PCT always applies.
+# Paper/live for custom strategies is chosen per run and is independent of
+# MODE above. This is only the dropdown's default; live always needs a confirm.
+CUSTOM_DEFAULT_MODE = "live" if os.environ.get("CUSTOM_BOT_MODE") == "live" else "paper"
 CUSTOM_IRON_FLY_WING_WIDTH_PCT = 0.01   # wings ~1% of spot away from the ATM body
 CUSTOM_SPREAD_WING_WIDTH_PCT = 0.01     # credit-spread protective leg ~1% of spot beyond the short strike
 CUSTOM_SPREAD_SHORT_OTM_PCT = 0.005     # credit-spread short strike ~0.5% of spot out of the money

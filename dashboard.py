@@ -83,6 +83,8 @@ class CustomRunRequest(BaseModel):
     wing_points: float | None = None
     stop_loss_pct: float | None = None
     stop_loss_rupees: float | None = None
+    mode: str | None = None
+    confirm_live: bool | None = None
 
 
 def _try_connect_kite():
@@ -175,6 +177,8 @@ def _custom_config():
         "default_interval": config.CUSTOM_CHART_INTERVAL,
         "intervals": list(custom_analytics.INTERVAL_MINUTES),
         "high_volume_multiple": config.CUSTOM_HIGH_VOLUME_MULTIPLE,
+        "default_mode": config.CUSTOM_DEFAULT_MODE,
+        "bot_mode": config.MODE,
     }
 
 
