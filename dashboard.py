@@ -126,7 +126,30 @@ def api_status():
     with open(STATUS_FILE) as f:
         data = json.load(f)
     data["available"] = True
+    with _monitor_lock:
+        monitor = _monitor
+    if monitor is not None:
+        # The status file is rewritten only by the entry loop (up to every 5
+        # minutes), but exits - including custom runs - update the risk
+        # manager the moment they fill. Read the live totals instead.
+        risk = monitor.risk_manager
+        with risk.lock:
+            data["daily_pnl"] = risk.daily_pnl
+            data["open_positions"] = risk.open_positions
+    elif _snapshot_is_from_earlier_day(data.get("updated_at")):
+        # A leftover file from a previous session must not be shown as today's P&L.
+        data["daily_pnl"] = None
+        data["open_positions"] = None
     return data
+
+
+def _snapshot_is_from_earlier_day(updated_at):
+    try:
+        stamp = datetime.datetime.fromisoformat(updated_at)
+    except (TypeError, ValueError):
+        return True
+    today = datetime.datetime.now(config.MARKET_TIMEZONE).date()
+    return stamp.astimezone(config.MARKET_TIMEZONE).date() != today
 
 
 @app.get("/api/positions")

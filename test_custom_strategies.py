@@ -397,6 +397,35 @@ class IndependentModeTests(unittest.TestCase):
         fetch.assert_not_called()
 
 
+class DailyPnlStatusTests(unittest.TestCase):
+    def status(self, snapshot, monitor):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "bot_status.json")
+            with open(path, "w") as f:
+                json.dump(snapshot, f)
+            with patch.object(dashboard, "STATUS_FILE", path), patch.object(dashboard, "_monitor", monitor):
+                return dashboard.api_status()
+
+    def test_live_risk_totals_override_stale_snapshot(self):
+        risk = RiskManager(starting_capital=100_000)
+        risk.update_pnl(-350.5)
+        monitor = Mock(risk_manager=risk)
+        stale_today = datetime.datetime.now(IST).isoformat(timespec="seconds")
+        data = self.status({"daily_pnl": 0, "open_positions": 5, "updated_at": stale_today}, monitor)
+        self.assertEqual(data["daily_pnl"], -350.5)
+        self.assertEqual(data["open_positions"], 0)
+
+    def test_previous_day_snapshot_is_not_shown_as_todays_pnl(self):
+        yesterday = (datetime.datetime.now(IST) - datetime.timedelta(days=1)).isoformat(timespec="seconds")
+        data = self.status({"daily_pnl": 1234, "open_positions": 1, "updated_at": yesterday}, None)
+        self.assertIsNone(data["daily_pnl"])
+
+    def test_same_day_snapshot_is_kept_without_a_monitor(self):
+        today = datetime.datetime.now(IST).isoformat(timespec="seconds")
+        data = self.status({"daily_pnl": 42, "open_positions": 0, "updated_at": today}, None)
+        self.assertEqual(data["daily_pnl"], 42)
+
+
 class DashboardCustomApiTests(unittest.TestCase):
     def test_run_requires_token_and_active_monitor(self):
         payload = dashboard.CustomRunRequest(strategy="iron_butterfly", underlying="NIFTY")
