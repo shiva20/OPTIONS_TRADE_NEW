@@ -80,7 +80,7 @@ class CreditSpreadTests(unittest.TestCase):
 
     def test_all_strategies_are_listed_for_the_dropdown(self):
         ids = [s["id"] for s in custom_strategies.strategy_catalog()]
-        self.assertEqual(ids, ["iron_butterfly", "bull_put_spread", "bear_call_spread"])
+        self.assertEqual(ids, ["iron_butterfly", "bull_put_spread", "bear_call_spread", "bear_put_spread"])
 
     def test_levels_only_show_the_sides_a_structure_has(self):
         base = {"atm_strike": 25000, "entry_credit_per_unit": 40}
@@ -92,6 +92,39 @@ class CreditSpreadTests(unittest.TestCase):
                          [("Long put wing", 24900), ("Lower break-even", 24960)])
         self.assertEqual([(l["label"], l["price"]) for l in bear if l["kind"] != "body"],
                          [("Long call wing", 25100), ("Upper break-even", 25040)])
+
+
+class BearPutSpreadTests(unittest.TestCase):
+    def test_buys_atm_put_and_sells_the_further_otm_put(self):
+        plan = custom_strategies.build_bear_put_spread(25030, chain(), 75)
+        self.assertEqual([(leg["side"], leg["symbol"]) for leg in plan["legs"]],
+                         [("BUY", "NIFTY25050PE"), ("SELL", "NIFTY24800PE")])
+        details = plan["details"]
+        self.assertEqual(details["net_premium"], "debit")
+        self.assertEqual((details["atm_strike"], details["put_wing_points"], details["call_wing_points"]), (25050, 250, 0))
+
+    def test_explicit_width_is_respected(self):
+        plan = custom_strategies.build_bear_put_spread(25030, chain(), 75, 100)
+        self.assertEqual(plan["details"]["strikes_label"], "25050 / 24950")
+
+    def test_debit_is_the_max_loss_and_the_strictest_stop_applies(self):
+        with patch("custom_strategies.risk_settings.get", return_value=80):
+            plan = custom_strategies.plan_debit_stop_loss(40, 100, 10, 100, 5000)
+            self.assertEqual((plan["max_loss_rupees"], plan["credit_rupees"]), (400, -400))
+            self.assertEqual((plan["stop_loss_rupees"], plan["stop_basis"]), (320, "global stop-loss"))
+            tight = custom_strategies.plan_debit_stop_loss(40, 100, 10, 25, 5000)
+            self.assertEqual((tight["stop_loss_rupees"], tight["stop_basis"]), (100, "% of debit stop"))
+
+    def test_credit_or_unprofitable_debit_is_refused(self):
+        for debit in (-5, 0, 100, 120):
+            with self.subTest(debit=debit), self.assertRaises(CustomRunError):
+                custom_strategies.plan_debit_stop_loss(debit, 100, 10, 50, 1000)
+
+    def test_chart_levels_use_the_debit_for_the_break_even(self):
+        run = {"atm_strike": 25050, "put_wing_points": 250, "call_wing_points": 0,
+               "net_premium": "debit", "entry_credit_per_unit": -60}
+        levels = {level["label"]: level["price"] for level in custom_analytics.run_levels(run)}
+        self.assertEqual(levels, {"Long strike": 25050, "Short strike": 24800, "Break-even": 24990})
 
 
 class StopLossTests(unittest.TestCase):

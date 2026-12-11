@@ -156,6 +156,8 @@ CUSTOM_DEFAULT_MODE = "live" if os.environ.get("CUSTOM_BOT_MODE") == "live" else
 CUSTOM_IRON_FLY_WING_WIDTH_PCT = 0.01   # wings ~1% of spot away from the ATM body
 CUSTOM_SPREAD_WING_WIDTH_PCT = 0.01     # credit-spread protective leg ~1% of spot beyond the short strike
 CUSTOM_SPREAD_SHORT_OTM_PCT = 0.005     # credit-spread short strike ~0.5% of spot out of the money
+CUSTOM_DEBIT_SPREAD_LONG_OTM_PCT = 0.0  # debit spread: buy the nearest-to-ATM strike (this % of spot OTM)
+CUSTOM_DEBIT_SPREAD_WING_WIDTH_PCT = 0.01  # debit spread: sell the further strike ~1% of spot beyond it
 CUSTOM_STOP_LOSS_PCT_OF_CREDIT = 50     # default: lose at most this % of the credit received
 CUSTOM_STOP_LOSS_RUPEES = 2000          # default: absolute loss cap per run
 CUSTOM_STOP_LOSS_MAX_PCT_OF_CREDIT = 100  # ceiling a run may request for the %-of-credit stop

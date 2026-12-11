@@ -334,6 +334,14 @@ monitor). Registered strategy:
   `CUSTOM_SPREAD_WING_WIDTH_PCT` (1%) of spot further out; *Wing / spread
   width* overrides the distance. The long leg is always bought first.
 
+- **Bear put spread (debit)** - from `strategies.py`'s `bear_put`: buy 1
+  near-ATM put (`CUSTOM_DEBIT_SPREAD_LONG_OTM_PCT`, default at the money) and
+  sell 1 put about `CUSTOM_DEBIT_SPREAD_WING_WIDTH_PCT` (1%) of spot lower. You
+  pay a net debit, which is the most you can lose; the stop loss is the
+  strictest of the rupee stop, the % of debit stop, the global stop-loss and
+  that debit. Runs are refused if the quotes show no net debit or a debit at
+  or above the spread width.
+
 Rules for custom runs:
 
 - **No trade-economics check** (the fee/slippage edge screen is skipped).

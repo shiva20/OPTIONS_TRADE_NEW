@@ -270,6 +270,13 @@ def run_levels(run):
     credit = run.get("entry_credit_per_unit") or 0
     call_wing = run.get("call_wing_points") or 0
     put_wing = run.get("put_wing_points") or 0
+    if run.get("net_premium") == "debit":
+        # Debit put spread: atm_strike is the long put; credit is negative.
+        return [
+            {"price": atm, "label": "Long strike", "kind": "body"},
+            {"price": atm - put_wing, "label": "Short strike", "kind": "wing"},
+            {"price": atm + credit, "label": "Break-even", "kind": "breakeven"},
+        ]
     levels = [{"price": atm, "label": "Short strike", "kind": "body"}]
     if call_wing:
         levels.append({"price": atm + call_wing, "label": "Long call wing", "kind": "wing"})

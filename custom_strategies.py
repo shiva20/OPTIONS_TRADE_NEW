@@ -156,6 +156,48 @@ def build_bear_call_spread(spot, option_chain, qty, wing_points=None):
     return _build_credit_spread(spot, option_chain, qty, wing_points, "CE")
 
 
+def build_bear_put_spread(spot, option_chain, qty, wing_points=None):
+    """Buy a put at (about) the money and sell a further OTM put. A net-debit,
+    defined-risk bearish spread: the most you can lose is the debit paid. The
+    long leg is listed first so the position is never naked while it is built."""
+    strike_map = _strike_map(option_chain)
+    strikes = sorted(s for s, sides in strike_map.items() if "PE" in sides)
+    if not strikes:
+        raise CustomRunError("No PE strikes are listed.")
+
+    long = _nearest(strikes, spot * (1 - config.CUSTOM_DEBIT_SPREAD_LONG_OTM_PCT))
+    wing = wing_points if wing_points else spot * config.CUSTOM_DEBIT_SPREAD_WING_WIDTH_PCT
+    below = [s for s in strikes if s < long]
+    if not below:
+        raise CustomRunError("No listed put strike below the long strike for the short leg.")
+    short = _nearest(below, long - wing)
+    expiry = option_chain[0].get("expiry") if option_chain else None
+
+    rows = [("BUY", long), ("SELL", short)]
+    width = long - short
+    return {
+        "legs": [
+            {"symbol": strike_map[strike]["PE"], "side": side, "qty": qty}
+            for side, strike in rows
+        ],
+        "details": {
+            "atm_strike": long,
+            "call_wing_points": 0,
+            "put_wing_points": width,
+            "bias": "bearish",
+            "net_premium": "debit",
+            "strikes_label": f"{long} / {short}",
+            "wings_label": f"-{width:g}",
+            "expiry": expiry.isoformat() if hasattr(expiry, "isoformat") else expiry,
+            "legs": [
+                {"symbol": strike_map[strike]["PE"], "side": side,
+                 "strike": strike, "option_type": "PE"}
+                for side, strike in rows
+            ],
+        },
+    }
+
+
 CUSTOM_STRATEGIES = {
     "iron_butterfly": {
         "label": "Iron butterfly (sell ATM call + put, buy OTM wings)",
@@ -180,6 +222,15 @@ CUSTOM_STRATEGIES = {
             "to cap the loss. Profits if the index stays below the short call."
         ),
         "builder": build_bear_call_spread,
+    },
+    "bear_put_spread": {
+        "label": "Bear put spread (buy ATM put, sell further OTM put) - debit",
+        "description": (
+            "Bearish debit spread: buy 1 near-ATM put and sell 1 further OTM put. "
+            "You pay a net debit, which is also the most you can lose. Profits if "
+            "the index falls below the long put by more than the debit."
+        ),
+        "builder": build_bear_put_spread,
     },
 }
 
@@ -271,6 +322,29 @@ def plan_stop_loss(credit_per_unit, max_loss_per_unit, qty, stop_loss_pct, stop_
     }
 
 
+def plan_debit_stop_loss(debit_per_unit, width_per_unit, qty, stop_loss_pct, stop_loss_rupees):
+    """Stop planning for a net-debit spread. The debit paid is the defined max
+    loss; the strictest of that and the configured stops is used."""
+    if debit_per_unit <= 0:
+        raise CustomRunError("Entry would not cost a net debit - stale prices, skipped.")
+    if debit_per_unit >= width_per_unit:
+        raise CustomRunError("Net debit is not below the spread width, so it cannot profit - skipped.")
+    debit = debit_per_unit * qty
+    limits = {
+        "rupee stop": stop_loss_rupees,
+        "% of debit stop": debit * stop_loss_pct / 100,
+        "global stop-loss": debit * risk_settings.get("STOP_LOSS_PCT") / 100,
+        "defined max loss": debit,
+    }
+    basis = min(limits, key=limits.get)
+    return {
+        "credit_rupees": -debit,
+        "max_loss_rupees": debit,
+        "stop_loss_rupees": limits[basis],
+        "stop_basis": basis,
+    }
+
+
 def _opening_vix():
     try:
         with open("bot_status.json") as f:
@@ -341,10 +415,16 @@ def _launch_locked(kite, monitor, params):
     )
     details = plan["details"]
     width = max(details["call_wing_points"], details["put_wing_points"])
-    stop = plan_stop_loss(
-        credit_per_unit, width - credit_per_unit, qty,
-        params["stop_loss_pct"], params["stop_loss_rupees"],
-    )
+    if details.get("net_premium") == "debit":
+        stop = plan_debit_stop_loss(
+            -credit_per_unit, width, qty,
+            params["stop_loss_pct"], params["stop_loss_rupees"],
+        )
+    else:
+        stop = plan_stop_loss(
+            credit_per_unit, width - credit_per_unit, qty,
+            params["stop_loss_pct"], params["stop_loss_rupees"],
+        )
 
     run_id = uuid.uuid4().hex
     tag = f"custom:{params['strategy']}"
