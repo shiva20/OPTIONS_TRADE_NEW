@@ -80,7 +80,7 @@ class CreditSpreadTests(unittest.TestCase):
 
     def test_all_strategies_are_listed_for_the_dropdown(self):
         ids = [s["id"] for s in custom_strategies.strategy_catalog()]
-        self.assertEqual(ids, ["iron_butterfly", "bull_put_spread", "bear_call_spread", "bear_put_spread"])
+        self.assertEqual(ids, ["iron_butterfly", "bull_put_spread", "bear_call_spread", "bear_put_spread", "bull_call_spread"])
 
     def test_levels_only_show_the_sides_a_structure_has(self):
         base = {"atm_strike": 25000, "entry_credit_per_unit": 40}
@@ -125,6 +125,26 @@ class BearPutSpreadTests(unittest.TestCase):
                "net_premium": "debit", "entry_credit_per_unit": -60}
         levels = {level["label"]: level["price"] for level in custom_analytics.run_levels(run)}
         self.assertEqual(levels, {"Long strike": 25050, "Short strike": 24800, "Break-even": 24990})
+
+
+class BullCallSpreadTests(unittest.TestCase):
+    def test_buys_atm_call_and_sells_the_further_otm_call(self):
+        plan = custom_strategies.build_bull_call_spread(25030, chain(), 75)
+        self.assertEqual([(leg["side"], leg["symbol"]) for leg in plan["legs"]],
+                         [("BUY", "NIFTY25050CE"), ("SELL", "NIFTY25300CE")])
+        details = plan["details"]
+        self.assertEqual(details["net_premium"], "debit")
+        self.assertEqual((details["atm_strike"], details["call_wing_points"], details["put_wing_points"]), (25050, 250, 0))
+
+    def test_explicit_width_is_respected(self):
+        plan = custom_strategies.build_bull_call_spread(25030, chain(), 75, 100)
+        self.assertEqual(plan["details"]["strikes_label"], "25050 / 25150")
+
+    def test_chart_levels_put_the_break_even_above_the_long_strike(self):
+        run = {"atm_strike": 25050, "call_wing_points": 250, "put_wing_points": 0,
+               "net_premium": "debit", "entry_credit_per_unit": -60}
+        levels = {level["label"]: level["price"] for level in custom_analytics.run_levels(run)}
+        self.assertEqual(levels, {"Long strike": 25050, "Short strike": 25300, "Break-even": 25110})
 
 
 class StopLossTests(unittest.TestCase):

@@ -271,11 +271,15 @@ def run_levels(run):
     call_wing = run.get("call_wing_points") or 0
     put_wing = run.get("put_wing_points") or 0
     if run.get("net_premium") == "debit":
-        # Debit put spread: atm_strike is the long put; credit is negative.
+        # Debit spread: atm_strike is the long strike; credit is negative.
+        if call_wing:
+            short, breakeven = atm + call_wing, atm - credit
+        else:
+            short, breakeven = atm - put_wing, atm + credit
         return [
             {"price": atm, "label": "Long strike", "kind": "body"},
-            {"price": atm - put_wing, "label": "Short strike", "kind": "wing"},
-            {"price": atm + credit, "label": "Break-even", "kind": "breakeven"},
+            {"price": short, "label": "Short strike", "kind": "wing"},
+            {"price": breakeven, "label": "Break-even", "kind": "breakeven"},
         ]
     levels = [{"price": atm, "label": "Short strike", "kind": "body"}]
     if call_wing:

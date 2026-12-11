@@ -342,6 +342,11 @@ monitor). Registered strategy:
   that debit. Runs are refused if the quotes show no net debit or a debit at
   or above the spread width.
 
+- **Bull call spread (debit)** - from `strategies.py`'s `bull_call`: the mirror
+  image. Buy 1 near-ATM call and sell 1 call about 1% of spot higher. Same
+  debit, stop-loss and refusal rules; the break-even is the long strike plus
+  the debit.
+
 Rules for custom runs:
 
 - **No trade-economics check** (the fee/slippage edge screen is skipped).

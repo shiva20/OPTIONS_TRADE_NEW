@@ -19,6 +19,9 @@ Registered strategy:
 
     bear_call_spread - bearish credit spread: sell 1 OTM call and buy 1
     further OTM call above it. Profits if the index stays below the short call.
+
+    bear_put_spread / bull_call_spread - net-debit directional spreads: buy a
+    near-ATM option and sell a further OTM one. The debit paid is the max loss.
 """
 import json
 import logging
@@ -156,46 +159,60 @@ def build_bear_call_spread(spot, option_chain, qty, wing_points=None):
     return _build_credit_spread(spot, option_chain, qty, wing_points, "CE")
 
 
-def build_bear_put_spread(spot, option_chain, qty, wing_points=None):
-    """Buy a put at (about) the money and sell a further OTM put. A net-debit,
-    defined-risk bearish spread: the most you can lose is the debit paid. The
-    long leg is listed first so the position is never naked while it is built."""
+def _build_debit_spread(spot, option_chain, qty, wing_points, option_type):
+    """Buy a strike at (about) the money and sell a further OTM strike of the
+    same type. A net-debit, defined-risk spread: the most you can lose is the
+    debit paid. The long leg is listed first so the position is never naked
+    while it is built."""
+    is_call = option_type == "CE"
     strike_map = _strike_map(option_chain)
-    strikes = sorted(s for s, sides in strike_map.items() if "PE" in sides)
+    strikes = sorted(s for s, sides in strike_map.items() if option_type in sides)
     if not strikes:
-        raise CustomRunError("No PE strikes are listed.")
+        raise CustomRunError(f"No {option_type} strikes are listed.")
 
-    long = _nearest(strikes, spot * (1 - config.CUSTOM_DEBIT_SPREAD_LONG_OTM_PCT))
+    pct = config.CUSTOM_DEBIT_SPREAD_LONG_OTM_PCT
+    long = _nearest(strikes, spot * (1 + pct if is_call else 1 - pct))
     wing = wing_points if wing_points else spot * config.CUSTOM_DEBIT_SPREAD_WING_WIDTH_PCT
-    below = [s for s in strikes if s < long]
-    if not below:
-        raise CustomRunError("No listed put strike below the long strike for the short leg.")
-    short = _nearest(below, long - wing)
+    further = [s for s in strikes if (s > long if is_call else s < long)]
+    if not further:
+        side = "above" if is_call else "below"
+        raise CustomRunError(f"No listed {'call' if is_call else 'put'} strike {side} the long strike for the short leg.")
+    short = _nearest(further, long + wing if is_call else long - wing)
     expiry = option_chain[0].get("expiry") if option_chain else None
 
     rows = [("BUY", long), ("SELL", short)]
-    width = long - short
+    width = abs(short - long)
     return {
         "legs": [
-            {"symbol": strike_map[strike]["PE"], "side": side, "qty": qty}
+            {"symbol": strike_map[strike][option_type], "side": side, "qty": qty}
             for side, strike in rows
         ],
         "details": {
             "atm_strike": long,
-            "call_wing_points": 0,
-            "put_wing_points": width,
-            "bias": "bearish",
+            "call_wing_points": width if is_call else 0,
+            "put_wing_points": 0 if is_call else width,
+            "bias": "bullish" if is_call else "bearish",
             "net_premium": "debit",
             "strikes_label": f"{long} / {short}",
-            "wings_label": f"-{width:g}",
+            "wings_label": f"{'+' if is_call else '-'}{width:g}",
             "expiry": expiry.isoformat() if hasattr(expiry, "isoformat") else expiry,
             "legs": [
-                {"symbol": strike_map[strike]["PE"], "side": side,
-                 "strike": strike, "option_type": "PE"}
+                {"symbol": strike_map[strike][option_type], "side": side,
+                 "strike": strike, "option_type": option_type}
                 for side, strike in rows
             ],
         },
     }
+
+
+def build_bear_put_spread(spot, option_chain, qty, wing_points=None):
+    """Buy a near-ATM put, sell a further OTM put. Debit spread, bearish."""
+    return _build_debit_spread(spot, option_chain, qty, wing_points, "PE")
+
+
+def build_bull_call_spread(spot, option_chain, qty, wing_points=None):
+    """Buy a near-ATM call, sell a further OTM call. Debit spread, bullish."""
+    return _build_debit_spread(spot, option_chain, qty, wing_points, "CE")
 
 
 CUSTOM_STRATEGIES = {
@@ -231,6 +248,15 @@ CUSTOM_STRATEGIES = {
             "the index falls below the long put by more than the debit."
         ),
         "builder": build_bear_put_spread,
+    },
+    "bull_call_spread": {
+        "label": "Bull call spread (buy ATM call, sell further OTM call) - debit",
+        "description": (
+            "Bullish debit spread: buy 1 near-ATM call and sell 1 further OTM call. "
+            "You pay a net debit, which is also the most you can lose. Profits if "
+            "the index rises above the long call by more than the debit."
+        ),
+        "builder": build_bull_call_spread,
     },
 }
 
