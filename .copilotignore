@@ -1,0 +1,37 @@
+# --- Dependencies & Heavy Package Ecosystems ---
+node_modules/
+.pnp/
+.yarn/
+vendor/
+
+# --- Build Outputs, Bundles & Compiled Assets ---
+dist/
+build/
+.next/
+out/
+.nuxt/
+*.gem
+*.egg-info/
+__pycache__/
+*.pyc
+
+# --- Massive Media, Static Data & Logs (Token Burners) ---
+*.csv
+*.xlsx
+*.jsonld
+*.xml
+*.mp4
+*.mov
+*.zip
+*.tar.gz
+*.rar
+*.log
+logs/
+*.sqlite
+*.db
+
+# --- Local Configurations & Secrets ---
+.env
+.env.*
+*.pem
+*.key
