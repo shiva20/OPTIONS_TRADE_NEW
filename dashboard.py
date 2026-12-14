@@ -202,6 +202,7 @@ def _custom_config():
         "high_volume_multiple": config.CUSTOM_HIGH_VOLUME_MULTIPLE,
         "default_mode": config.CUSTOM_DEFAULT_MODE,
         "bot_mode": config.MODE,
+        "dynamic_max_shifts": config.DYN_STRADDLE_MAX_SHIFTS,
     }
 
 

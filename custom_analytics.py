@@ -220,6 +220,40 @@ def position_greeks(legs, prices, spot, expiry, vix, now):
     return {"net": net, "legs": rows}
 
 
+def _adjustment_markers(run, snap):
+    """Markers for a managed run's legs opened or closed after entry (shifts,
+    stop-outs, gamma exits). The run's own entry/exit markers cover the rest."""
+    state = run.get("state") or {}
+    start = run.get("entry_ts") or 0
+    end = run.get("exit_ts") or float("inf")
+    markers = []
+    for event in state.get("events", []):
+        if event["kind"] not in ("leg-open", "leg-close"):
+            continue
+        if event["ts"] <= start + 1 or event["ts"] >= end - 1:
+            continue
+        time_ = snap(event["ts"])
+        if time_ is not None:
+            markers.append({
+                "time": time_, "kind": "adjust", "run_id": run["id"], "text": event["text"],
+            })
+    return markers
+
+
+def open_leg_rows(run):
+    """The legs currently held, as greek/level inputs: [{symbol, side, strike,
+    option_type, qty}]. Managed runs change their legs over the day, so they
+    come from the engine's state; other runs hold their original legs."""
+    if run.get("managed"):
+        return [
+            {"symbol": leg["symbol"], "side": "SELL", "strike": leg["strike"],
+             "option_type": leg["side"], "qty": leg["qty"]}
+            for leg in (run.get("state") or {}).get("legs", [])
+            if leg["status"] == "OPEN"
+        ]
+    return [{**leg, "qty": run["qty"]} for leg in run["legs"]]
+
+
 def build_markers(series, runs, underlying):
     """Entry/exit markers snapped to the candle containing each event, for
     runs on the charted session."""
@@ -243,6 +277,7 @@ def build_markers(series, runs, underlying):
     for run in runs:
         if run.get("underlying") != underlying:
             continue
+        markers.extend(_adjustment_markers(run, snap))
         entry_time = snap(run["entry_ts"]) if run.get("entry_ts") else None
         if entry_time is not None:
             markers.append({
@@ -266,6 +301,14 @@ def run_levels(run):
     credit). Only the sides a structure actually has are drawn."""
     if not run:
         return []
+    if run.get("managed"):
+        return [
+            {
+                "price": leg["strike"], "kind": "body" if leg["role"] == "initial" else "wing",
+                "label": f"Short {leg['side']} {leg['strike']} (SL {leg['sl_price']:g})",
+            }
+            for leg in (run.get("state") or {}).get("legs", []) if leg["status"] == "OPEN"
+        ]
     atm = run["atm_strike"]
     credit = run.get("entry_credit_per_unit") or 0
     call_wing = run.get("call_wing_points") or 0
@@ -324,9 +367,7 @@ def build_view(kite, underlying, interval, open_run, runs, builder, lots, wing_p
 
     try:
         if open_run:
-            greek_legs = [
-                {**leg, "qty": open_run["qty"]} for leg in open_run["legs"]
-            ]
+            greek_legs = open_leg_rows(open_run)
             greek_expiry = open_run["expiry"]
             source = "open position"
         elif spot:

@@ -274,6 +274,24 @@ class PositionMonitor:
         if custom_stop_pct is not None:
             stop_loss_pct = min(stop_loss_pct, custom_stop_pct)
 
+        # A managed strategy runs its own per-leg stops, trails and targets, so
+        # the global %-stop/take-profit (which would fire on the open legs
+        # alone) does not apply. Only its run-level rupee backstop does, on
+        # realised plus open P&L.
+        with self.lock:
+            managed = bool((self.strategies.get(strategy_id) or {}).get("managed"))
+            realized = (self.strategies.get(strategy_id) or {}).get("realized_pnl", 0.0)
+        if managed:
+            total = unrealised + realized
+            if custom_stop_rupees is not None and total <= -custom_stop_rupees:
+                self._set_exit_reason(strategy_id, "stop-loss")
+                send_alert(
+                    f"[WS] Managed strategy run-level stop hit: INR {total:.2f} "
+                    f"(limit INR -{custom_stop_rupees:.2f}) - closing all legs."
+                )
+                self._square_off_strategy(strategy_id)
+            return
+
         if custom_stop_rupees is not None and unrealised <= -custom_stop_rupees:
             self._set_exit_reason(strategy_id, "stop-loss")
             send_alert(
@@ -652,7 +670,7 @@ class PositionMonitor:
     def register_strategy_fill(self, underlying, legs, results, lot_size,
                                entry_time=None, strategy_id=None,
                                stop_loss_rupees=None, stop_loss_pct=None,
-                               on_close=None, mode=None):
+                               on_close=None, mode=None, managed=False):
         """Register all confirmed legs as one strategy-level position.
 
         The optional keyword arguments are used by custom strategies: a fixed
@@ -734,6 +752,7 @@ class PositionMonitor:
                 "stop_loss_pct": stop_loss_pct,
                 "on_close": on_close,
                 "mode": mode,
+                "managed": managed,
             }
 
         # This can legitimately fail if fills are registered before the
@@ -766,6 +785,182 @@ class PositionMonitor:
                     f"CRITICAL: registration unwind failed for {leg['symbol']}. "
                     "Check Kite immediately."
                 )
+
+    # --- per-leg control for managed strategies (straddle_adjust.py) ---
+
+    def get_strategy_legs(self, strategy_id):
+        """Snapshot for a strategy's engine: its status and, per token, the
+        symbol, signed quantity, entry price and last price. None when the
+        strategy is gone."""
+        with self.lock:
+            strategy = self.strategies.get(strategy_id)
+            if strategy is None:
+                return None
+            exiting = bool(
+                strategy.get("exit_pending") or strategy_id in self.exits_in_progress
+            )
+            legs = {}
+            for token in strategy["tokens"]:
+                pos = self.positions.get(token)
+                if not pos or not pos["quantity"]:
+                    continue
+                quantity = abs(pos["quantity"])
+                value = pos["sell_value"] if pos["quantity"] < 0 else pos["buy_value"]
+                legs[token] = {
+                    "symbol": pos["tradingsymbol"], "quantity": pos["quantity"],
+                    "entry_price": value / quantity if quantity else None,
+                    "last_price": pos.get("last_price"),
+                }
+            return {"exiting": exiting, "legs": legs}
+
+    def close_strategy_leg(self, strategy_id, token, tag="leg-exit"):
+        """Close one leg of a managed strategy at market and keep the strategy
+        registered (even with no legs left; the engine finishes it). Returns
+        {"status": "closed"|"partial"|"failed"|"unavailable", "exit_price",
+        "pnl"}; anything but "closed" leaves the leg tracked and open."""
+        with self.lock:
+            strategy = self.strategies.get(strategy_id)
+            if (
+                strategy is None or token not in strategy["tokens"]
+                or token not in self.positions
+                or strategy.get("exit_pending") or strategy.get("requires_broker_sync")
+                or strategy_id in self.exits_in_progress
+            ):
+                return {"status": "unavailable"}
+            pos = dict(self.positions[token])
+            underlying = strategy["underlying"]
+            mode = self._strategy_mode(strategy)
+            self.exits_in_progress.add(strategy_id)
+        try:
+            return self._close_leg_order(strategy_id, token, pos, underlying, mode, tag)
+        finally:
+            with self.lock:
+                self.exits_in_progress.discard(strategy_id)
+            self._write_snapshot()
+
+    def _close_leg_order(self, strategy_id, token, pos, underlying, mode, tag):
+        requested_qty = abs(pos["quantity"])
+        side = "SELL" if pos["quantity"] > 0 else "BUY"
+        leg = {
+            "symbol": pos["tradingsymbol"], "side": side, "qty": requested_qty,
+            "exchange": pos.get("exchange", "NFO"),
+        }
+        result = place_order_leg(self.kite_rest, leg, tag=tag, mode=mode)
+        fill_price = result.get("average_price") or pos.get("last_price")
+        if result["status"] in ("live", "paper"):
+            confirmed_qty = requested_qty
+        else:
+            confirmed_qty = min(requested_qty, result.get("filled_quantity") or 0)
+        remaining_qty = requested_qty - confirmed_qty
+
+        realized_pnl = None
+        entry_price = None
+        if fill_price is not None and confirmed_qty:
+            if pos["quantity"] > 0:
+                entry_price = pos["buy_value"] / requested_qty
+                realized_pnl = (fill_price - entry_price) * confirmed_qty
+            else:
+                entry_price = pos["sell_value"] / requested_qty
+                realized_pnl = (entry_price - fill_price) * confirmed_qty
+        if mode == "paper" and realized_pnl is not None:
+            realized_pnl -= round_trip_charges(
+                self.kite_rest, leg["symbol"], leg["exchange"],
+                pos["quantity"] > 0, confirmed_qty, entry_price, fill_price,
+            )
+        log_trade(mode, underlying, tag, leg, result, price=fill_price, pnl=realized_pnl)
+
+        if remaining_qty:
+            if confirmed_qty:
+                ratio = remaining_qty / requested_qty
+                with self.lock:
+                    current = self.positions.get(token)
+                    if current:
+                        current["quantity"] = remaining_qty if pos["quantity"] > 0 else -remaining_qty
+                        current["buy_value"] = pos["buy_value"] * ratio
+                        current["sell_value"] = pos["sell_value"] * ratio
+                if realized_pnl is not None:
+                    self._add_realized(strategy_id, realized_pnl)
+                    self.risk_manager.update_pnl(realized_pnl)
+            send_alert(
+                f"Leg exit incomplete for {leg['symbol']}: {confirmed_qty} of "
+                f"{requested_qty} closed. Check broker positions."
+            )
+            return {
+                "status": "partial" if confirmed_qty else "failed",
+                "exit_price": fill_price, "pnl": realized_pnl,
+            }
+
+        with self.lock:
+            self.positions.pop(token, None)
+            current = self.strategies.get(strategy_id)
+            if current:
+                current["tokens"].discard(token)
+        try:
+            if token not in self.watched_tokens:
+                self.kws.unsubscribe([token])
+        except Exception:
+            pass
+        self.subscribed_tokens.discard(token)
+        if realized_pnl is not None:
+            self._add_realized(strategy_id, realized_pnl)
+            self.risk_manager.update_pnl(realized_pnl)
+        return {"status": "closed", "exit_price": fill_price, "pnl": realized_pnl}
+
+    def add_strategy_legs(self, strategy_id, legs, results):
+        """Attach newly filled legs (already placed by the caller) to an open
+        managed strategy. Returns {token: entry_price} or None, in which case
+        a live fill is unwound so nothing is left untracked."""
+        with self.lock:
+            strategy = self.strategies.get(strategy_id)
+            usable = (
+                strategy is not None
+                and not strategy.get("exit_pending")
+                and strategy_id not in self.exits_in_progress
+            )
+            underlying = strategy["underlying"] if strategy else None
+            mode = self._strategy_mode(strategy) if strategy else config.MODE
+            known = set(self.positions)
+        entries = {}
+        for leg, result in zip(legs, results):
+            token = leg.get("instrument_token")
+            price = result.get("average_price")
+            if price is None:
+                try:
+                    key = f"{leg.get('exchange', 'NFO')}:{leg['symbol']}"
+                    price = self.kite_rest.quote([key])[key]["last_price"]
+                except Exception:
+                    price = None
+            if not usable or token is None or token in known or price is None:
+                if mode == "live":
+                    self._unwind_unregistered_strategy(underlying or leg.get("underlying", ""), legs, mode)
+                send_alert(
+                    f"CRITICAL: could not attach new leg {leg['symbol']} to strategy "
+                    f"{strategy_id}. Check Kite immediately."
+                )
+                return None
+            entries[token] = (leg, price)
+        with self.lock:
+            for token, (leg, price) in entries.items():
+                qty = leg["qty"]
+                self.positions[token] = {
+                    "tradingsymbol": leg["symbol"],
+                    "exchange": leg.get("exchange", "NFO"),
+                    "quantity": qty if leg["side"] == "BUY" else -qty,
+                    "buy_value": price * qty if leg["side"] == "BUY" else 0,
+                    "sell_value": price * qty if leg["side"] == "SELL" else 0,
+                    "last_price": price,
+                    "strategy_id": strategy_id,
+                }
+                strategy["tokens"].add(token)
+        self._subscribe_tokens(set(entries))
+        self._write_snapshot()
+        return {token: price for token, (_, price) in entries.items()}
+
+    def exit_strategy(self, strategy_id, reason):
+        """Close everything left in a strategy (or finish it when nothing is
+        left) with a recorded reason. Runs in the caller's thread."""
+        self._set_exit_reason(strategy_id, reason)
+        self._square_off_strategy(strategy_id)
 
     def has_token_overlap(self, legs):
         tokens = {
@@ -937,7 +1132,7 @@ class PositionMonitor:
                     if not requires_sync and exit_due:
                         self._square_off_strategy(strategy_id)
                     continue
-                if self._strategy_mode(strategy) != "live":
+                if self._strategy_mode(strategy) != "live" or strategy.get("managed"):
                     continue
                 metrics = self._strategy_metrics(strategy_id)
                 if metrics is None:
