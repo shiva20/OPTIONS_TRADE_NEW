@@ -158,6 +158,42 @@ CUSTOM_SPREAD_WING_WIDTH_PCT = 0.01     # credit-spread protective leg ~1% of sp
 CUSTOM_SPREAD_SHORT_OTM_PCT = 0.005     # credit-spread short strike ~0.5% of spot out of the money
 CUSTOM_DEBIT_SPREAD_LONG_OTM_PCT = 0.0  # debit spread: buy the nearest-to-ATM strike (this % of spot OTM)
 CUSTOM_DEBIT_SPREAD_WING_WIDTH_PCT = 0.01  # debit spread: sell the further strike ~1% of spot beyond it
+# --- Dynamic straddle -> strangle (custom strategy "dynamic_straddle") ---
+# Sell the ATM straddle, stop each leg at +DYN_STRADDLE_SL_PCT %, trail the
+# survivor to cost, and at hourly checkpoints re-centre / ladder into a
+# strangle (see straddle_adjust.py). All times are IST.
+DYN_STRADDLE_LOT_SIZE = None                    # None = exchange lot size from the instrument list (75 for NIFTY at the time of writing)
+DYN_STRADDLE_STRIKE_STEP = 50                   # strike grid used to round spot to the ATM strike
+DYN_STRADDLE_ENTRY_TIME = datetime.time(9, 20)  # earliest manual entry
+DYN_STRADDLE_LATEST_ENTRY = datetime.time(10, 0)  # entries after this are refused (checkpoint ladder would be cut short)
+DYN_STRADDLE_CHECKPOINTS = (
+    datetime.time(10, 15), datetime.time(11, 15), datetime.time(12, 15),
+    datetime.time(13, 15), datetime.time(14, 15),
+)
+DYN_STRADDLE_EOD_EXIT = datetime.time(14, 50)   # mandatory square-off, before the 15:05 broker auto square-off
+DYN_STRADDLE_SL_PCT = 30                        # per-leg hard SL: entry * (1 + this/100)
+DYN_STRADDLE_MAX_SHIFTS = 2                     # shifted legs sold per day
+DYN_STRADDLE_DECAY_TRAIL_PCT = 40               # leg premium decayed this % from entry -> SL to cost
+DYN_STRADDLE_SHIFTED_TRAIL_CHECKPOINTS = (datetime.time(12, 15), datetime.time(13, 15))  # when shifted legs get the decay trail
+DYN_STRADDLE_MIN_CHECKPOINTS_AFTER_SL = 1       # whole checkpoints that must pass after an SL before any shift
+DYN_STRADDLE_STALL_BAND_PCT = 0.25              # "consolidation": spot within this % of the previous checkpoint extreme
+DYN_STRADDLE_RUNAWAY_PCT = 0.35                 # "runaway": spot moved this % (or more) since the previous checkpoint
+DYN_STRADDLE_FLAT_CANDLES = 3                   # momentum check looks at the last N candles (5-minute)
+DYN_STRADDLE_FLAT_MOMENTUM_PCT = 0.10           # ...net move at most this % of spot
+DYN_STRADDLE_FLAT_RANGE_PCT = 0.30              # ...and high-low range at most this % of spot
+DYN_STRADDLE_GAMMA_CHECKPOINT = datetime.time(14, 15)
+DYN_STRADDLE_GAMMA_EXIT_LTP = 22                # close a leg trading at or below this (Rs 20-25 band)
+DYN_STRADDLE_GAMMA_SL_BUFFER = 12               # other legs: SL = LTP + this (Rs 10-15 band)
+DYN_STRADDLE_RUN_STOP_PCT_OF_CREDIT = 60        # run-level backstop on realised + open loss, % of the opening credit
+# Placement of shifted legs: (min points from spot, max points from spot, target |delta| or None).
+# With a delta the strike in that band closest to it wins; without one, the strike nearest the band's middle.
+DYN_STRADDLE_BULL_STALL_PUT = (50, 100, 0.375)     # CE stopped, consolidating: re-centre the PE
+DYN_STRADDLE_BULL_STALL_CALL = (150, 200, 0.225)   # ...then add a safe OTM CE
+DYN_STRADDLE_BULL_RUNAWAY_PUT = (100, 100, None)   # CE stopped, runaway up: roll the PE up (no CE sold)
+DYN_STRADDLE_BEAR_STALL_CALL = (50, 100, None)     # PE stopped, support holds: roll the CE down
+DYN_STRADDLE_BEAR_STALL_PUT = (200, 250, 0.175)    # ...then a wider OTM PE
+DYN_STRADDLE_BEAR_RUNAWAY_CALL = (100, 100, None)  # PE stopped, runaway down: roll the CE down (no PE sold)
+
 CUSTOM_STOP_LOSS_PCT_OF_CREDIT = 50     # default: lose at most this % of the credit received
 CUSTOM_STOP_LOSS_RUPEES = 2000          # default: absolute loss cap per run
 CUSTOM_STOP_LOSS_MAX_PCT_OF_CREDIT = 100  # ceiling a run may request for the %-of-credit stop

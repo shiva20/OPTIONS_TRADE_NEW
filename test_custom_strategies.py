@@ -80,7 +80,7 @@ class CreditSpreadTests(unittest.TestCase):
 
     def test_all_strategies_are_listed_for_the_dropdown(self):
         ids = [s["id"] for s in custom_strategies.strategy_catalog()]
-        self.assertEqual(ids, ["iron_butterfly", "bull_put_spread", "bear_call_spread", "bear_put_spread", "bull_call_spread"])
+        self.assertEqual(ids, ["iron_butterfly", "bull_put_spread", "bear_call_spread", "bear_put_spread", "bull_call_spread", "dynamic_straddle"])
 
     def test_levels_only_show_the_sides_a_structure_has(self):
         base = {"atm_strike": 25000, "entry_credit_per_unit": 40}

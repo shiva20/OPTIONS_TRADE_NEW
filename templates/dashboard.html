@@ -939,6 +939,9 @@ function initCustomTab() {
   const updateDescription = () => {
     const s = CUSTOM_CONFIG.strategies.find(x => x.id === strategySel.value);
     setText("customDescription", s ? s.description : "");
+    // A managed strategy runs its own per-leg stops, so the generic inputs do not apply.
+    const managed = !!(s && s.managed);
+    ["customWing", "customStopPct", "customStopRs"].forEach(id => { document.getElementById(id).disabled = managed; });
   };
   strategySel.addEventListener("change", () => { updateDescription(); refreshCustom(); });
   updateDescription();
@@ -1018,6 +1021,8 @@ function renderChart(data) {
   })));
   candleSeries.setMarkers((data.markers || []).map(m => m.kind === "entry"
     ? {time: m.time, position: "belowBar", shape: "arrowUp", color: "#5b8def", text: m.text}
+    : m.kind === "adjust"
+    ? {time: m.time, position: "inBar", shape: "circle", color: "#e8a944", text: m.text}
     : {time: m.time, position: "aboveBar", shape: "arrowDown", color: m.pnl != null && m.pnl < 0 ? "#ef5f5f" : "#3ecf8e", text: m.text}));
   levelLines.forEach(line => candleSeries.removePriceLine(line));
   const colors = {body: "#e8a944", wing: "#5b8def", breakeven: "#7c8496"};
@@ -1102,12 +1107,32 @@ function renderOpenRun(data, positions) {
   add("Entered", new Date(run.entry_ts * 1000).toLocaleTimeString());
   add("Spot at entry", fmtNum(run.spot_at_entry, 2));
   const isDebit = run.net_premium === "debit";
+  const sa = run.managed ? (run.state || {}) : null;
+  if (sa) {
+    add("Phase", `${sa.phase} - shifts ${sa.shift_count}/${CUSTOM_CONFIG.dynamic_max_shifts}${sa.halted ? " - HALTED" : ""}`);
+    add("Credit", fmtInr(run.credit_rupees));
+    add("Stop loss", `${run.stop_summary} (+ ${fmtInr(-run.stop_loss_rupees)} run backstop)`, "down");
+    (sa.legs || []).forEach(leg => {
+      const text = leg.status === "OPEN"
+        ? `${leg.role} - in ${fmtNum(leg.entry_price, 2)}, SL ${fmtNum(leg.sl_price, 2)} (${leg.sl_kind})`
+        : `${leg.role} - ${leg.exit_reason}: ${fmtNum(leg.entry_price, 2)} -> ${leg.exit_price != null ? fmtNum(leg.exit_price, 2) : "-"}`;
+      add(`${leg.status === "OPEN" ? "" : "(closed) "}SELL ${leg.side} ${leg.strike}`, text);
+    });
+    (sa.log || []).slice(-5).forEach(line =>
+      add(new Date(line.ts * 1000).toLocaleTimeString(), line.msg));
+  }
+  if (!sa) {
   add(isDebit ? "Long strike" : "Short strike", String(run.atm_strike));
   add(isDebit ? "Short leg" : "Wings", run.wings_label || `-${run.put_wing_points} / +${run.call_wing_points}`);
   add(isDebit ? "Debit paid" : "Credit", isDebit ? fmtAbsInr(run.credit_rupees) : fmtInr(run.credit_rupees));
   add("Max loss", fmtInr(-run.max_loss_rupees));
   add("Stop loss", `${fmtInr(-run.stop_loss_rupees)} (${run.stop_basis})`, "down");
+  }
   if (run.unrealised != null) add("Open P&L", fmtInr(run.unrealised), pnlClass(run.unrealised));
+  if (sa) {
+    const realised = (sa.legs || []).reduce((sum, leg) => sum + (leg.status === "CLOSED" && leg.pnl != null ? leg.pnl : 0), 0);
+    add("Realised (closed legs)", fmtInr(realised), pnlClass(realised));
+  }
   const state = ((positions || {}).strategy_states || {})[run.id];
   if (!positions || !positions.exit_controls_available) {
     setText("openRunMsg", "Exit unavailable: bot not live.");
@@ -1140,7 +1165,7 @@ function renderRuns(runs, positions) {
       [`${run.strategy} (${run.mode || "paper"})`, run.mode === "live" ? "down" : ""],
       [run.strikes_label || `${run.atm_strike - run.put_wing_points} / ${run.atm_strike} / ${run.atm_strike + run.call_wing_points}`, ""],
       [run.net_premium === "debit" ? `${fmtAbsInr(run.credit_rupees)} debit` : fmtInr(run.credit_rupees), ""],
-      [fmtInr(-run.stop_loss_rupees), "down"],
+      [run.stop_summary || fmtInr(-run.stop_loss_rupees), "down"],
       [status, ""],
       [pnl != null ? fmtInr(pnl) : "-", pnlClass(pnl)],
     ];

@@ -22,7 +22,13 @@ Registered strategy:
 
     bear_put_spread / bull_call_spread - net-debit directional spreads: buy a
     near-ATM option and sell a further OTM one. The debit paid is the max loss.
+
+    dynamic_straddle - managed intraday strategy: sell the ATM straddle at
+    09:20 with a 30% SL per leg, then adjust at hourly checkpoints. It runs
+    its own per-leg stops (see straddle_adjust.py), so the %/rupee stop inputs
+    and the wing width do not apply; a run-level backstop is still enforced.
 """
+import datetime
 import json
 import logging
 import math
@@ -33,6 +39,7 @@ import uuid
 import config
 import custom_runs
 import risk_settings
+import straddle_adjust
 from alerts import send_alert
 from data_feed import (
     get_india_vix, get_lot_size, get_nearest_expiry, get_option_chain,
@@ -215,6 +222,36 @@ def build_bull_call_spread(spot, option_chain, qty, wing_points=None):
     return _build_debit_spread(spot, option_chain, qty, wing_points, "CE")
 
 
+def build_dynamic_straddle(spot, option_chain, qty, wing_points=None):
+    """Short ATM straddle (no wings); the adjustments happen later, in
+    straddle_adjust.StraddleEngine. The ATM strike is spot rounded to the
+    configured step, snapped to a listed strike with both a call and a put."""
+    strike_map = _strike_map(option_chain)
+    both_sides = sorted(s for s, sides in strike_map.items() if "CE" in sides and "PE" in sides)
+    if not both_sides:
+        raise CustomRunError("No strike with both a call and a put is listed.")
+    atm = straddle_adjust.atm_strike(spot, both_sides)
+    expiry = option_chain[0].get("expiry") if option_chain else None
+    rows = [("SELL", atm, "CE"), ("SELL", atm, "PE")]
+    return {
+        "legs": [
+            {"symbol": strike_map[strike][kind], "side": side, "qty": qty}
+            for side, strike, kind in rows
+        ],
+        "details": {
+            "atm_strike": atm,
+            "call_wing_points": 0,
+            "put_wing_points": 0,
+            "managed": "dynamic_straddle",
+            "expiry": expiry.isoformat() if hasattr(expiry, "isoformat") else expiry,
+            "legs": [
+                {"symbol": strike_map[strike][kind], "side": side, "strike": strike, "option_type": kind}
+                for side, strike, kind in rows
+            ],
+        },
+    }
+
+
 CUSTOM_STRATEGIES = {
     "iron_butterfly": {
         "label": "Iron butterfly (sell ATM call + put, buy OTM wings)",
@@ -258,12 +295,28 @@ CUSTOM_STRATEGIES = {
         ),
         "builder": build_bull_call_spread,
     },
+    "dynamic_straddle": {
+        "label": "Dynamic straddle-to-strangle (09:20 short ATM, hourly adjustments)",
+        "managed": True,
+        "description": (
+            "Intraday NIFTY: sell the ATM call + put at 09:20, 30% hard SL per "
+            "leg. A stopped leg trails the survivor to cost, then at the "
+            "10:15-14:15 checkpoints the survivor is re-centred and a wider "
+            "leg is added (max 2 shifts). Gamma protection at 14:15, mandatory "
+            "square-off at 14:50. Per-leg stops are managed by the bot; the "
+            "stop % / rupee / width inputs do not apply."
+        ),
+        "builder": build_dynamic_straddle,
+    },
 }
 
 
 def strategy_catalog():
     return [
-        {"id": strategy_id, "label": meta["label"], "description": meta["description"]}
+        {
+            "id": strategy_id, "label": meta["label"],
+            "description": meta["description"], "managed": bool(meta.get("managed")),
+        }
         for strategy_id, meta in CUSTOM_STRATEGIES.items()
     ]
 
@@ -398,6 +451,13 @@ def _launch_locked(kite, monitor, params):
     risk = monitor.risk_manager
     underlying = params["underlying"]
     meta = config.UNDERLYINGS[underlying]
+    managed = bool(CUSTOM_STRATEGIES[params["strategy"]].get("managed"))
+    if managed:
+        if underlying != "NIFTY":
+            raise CustomRunError("The dynamic straddle is defined for NIFTY only.")
+        window_error = straddle_adjust.entry_window_error(datetime.datetime.now(config.MARKET_TIMEZONE))
+        if window_error:
+            raise CustomRunError(window_error, 409)
 
     current_vix = get_india_vix(kite)
     if not risk.can_trade(current_vix, _opening_vix()):
@@ -406,7 +466,7 @@ def _launch_locked(kite, monitor, params):
             "open-position limit, entry cutoff or VIX spike).", 409,
         )
 
-    lot_size = get_lot_size(kite, underlying)
+    lot_size = (config.DYN_STRADDLE_LOT_SIZE if managed else None) or get_lot_size(kite, underlying)
     qty = lot_size * params["lots"]
     expiry = get_nearest_expiry(kite, underlying)
     chain = get_option_chain(kite, underlying, expiry)
@@ -441,7 +501,18 @@ def _launch_locked(kite, monitor, params):
     )
     details = plan["details"]
     width = max(details["call_wing_points"], details["put_wing_points"])
-    if details.get("net_premium") == "debit":
+    if managed:
+        credit = credit_per_unit * qty
+        if credit <= 0:
+            raise CustomRunError("Entry would not collect a net credit - skipped.")
+        stop = {
+            "credit_rupees": credit,
+            "max_loss_rupees": None,
+            "stop_loss_rupees": credit * config.DYN_STRADDLE_RUN_STOP_PCT_OF_CREDIT / 100,
+            "stop_basis": "run backstop",
+            "stop_summary": f"{config.DYN_STRADDLE_SL_PCT:g}% per leg",
+        }
+    elif details.get("net_premium") == "debit":
         stop = plan_debit_stop_loss(
             -credit_per_unit, width, qty,
             params["stop_loss_pct"], params["stop_loss_rupees"],
@@ -478,14 +549,24 @@ def _launch_locked(kite, monitor, params):
         **stop,
         **details,
     }
+    if managed:
+        run["stop_loss_input_pct"] = run["stop_loss_input_rupees"] = None
+        run["state"] = straddle_adjust.new_state(run["entry_ts"], spot)
+
+    def on_close(summary):
+        if managed:
+            straddle_adjust.notify_closed(run_id, summary)
+        custom_runs.close_run(run_id, summary)
+
     custom_runs.add_run(run)
     registered = monitor.register_strategy_fill(
         underlying, legs, results, lot_size,
         strategy_id=run_id,
         stop_loss_rupees=stop["stop_loss_rupees"],
-        stop_loss_pct=params["stop_loss_pct"],
-        on_close=lambda summary: custom_runs.close_run(run_id, summary),
+        stop_loss_pct=None if managed else params["stop_loss_pct"],
+        on_close=on_close,
         mode=params["mode"],
+        managed=managed,
     )
     if not registered:
         custom_runs.update_run(run_id, status="unmonitored")
@@ -496,5 +577,35 @@ def _launch_locked(kite, monitor, params):
         raise CustomRunError(
             "Filled but could not be registered for monitoring. Check Kite immediately.", 500,
         )
+    if managed:
+        _start_straddle_engine(kite, monitor, run, legs, chain, expiry)
+        run = next((r for r in custom_runs.list_runs() if r["id"] == run_id), run)
     logging.info("Custom run %s started: %s", run_id, run)
     return run
+
+
+def _start_straddle_engine(kite, monitor, run, legs, chain, expiry):
+    """Record the filled legs in the run's state (entry prices come from the
+    position monitor, i.e. the actual fills) and start its adjustment thread."""
+    state = run["state"]
+    held = (monitor.get_strategy_legs(run["id"]) or {}).get("legs", {})
+    detail = {d["symbol"]: d for d in run["legs"]}
+    for leg in legs:
+        info = held.get(leg["instrument_token"])
+        if info is None or not info.get("entry_price"):
+            continue
+        straddle_adjust.add_leg(
+            state, detail[leg["symbol"]]["option_type"], detail[leg["symbol"]]["strike"],
+            leg["symbol"], leg["instrument_token"], leg["qty"], info["entry_price"],
+            "initial", run["entry_ts"],
+        )
+    straddle_adjust.log_line(
+        state, run["entry_ts"],
+        f"Entered short {run['atm_strike']} straddle: "
+        + ", ".join(f"{l['side']} @ {l['entry_price']:g} (SL {l['sl_price']:g})" for l in state["legs"]),
+    )
+    custom_runs.update_run(run["id"], state=state)
+    straddle_adjust.start_engine(
+        kite, monitor, run["id"], run["underlying"], run["mode"], run["qty"],
+        run["lot_size"], expiry, chain, state,
+    )
