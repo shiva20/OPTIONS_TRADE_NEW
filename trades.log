@@ -10429,3 +10429,219 @@ Reminder: cross-check fills against Kite's own Tradebook, not just this ledger.
 2026-12-11 05:00:28,482 WARNING ALERT: Market closed. Trading worker finished; dashboard remains online.
 2026-12-11 05:00:28,984 ERROR Connection closed: None - None
 2026-12-11 05:00:28,985 WARNING Position-monitor WebSocket closed: None None
+2026-12-13 22:54:48,231 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 15.2
+2026-12-13 22:54:48,570 INFO Position-monitor WebSocket connected.
+2026-12-13 22:54:49,772 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-13 22:54:49,772 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=65, lots per leg=2.
+2026-12-13 22:54:49,935 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525950CE: insufficient best bid/ask quantity for 130 (bid 113.45 x 65, ask 113.75 x 1495)
+2026-12-13 22:54:50,073 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-13 22:54:50,073 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=20, lots per leg=2.
+2026-12-13 22:54:50,235 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1784600CE: insufficient best bid/ask quantity for 40 (bid 615 x 40, ask 616.95 x 20)
+2026-12-13 22:55:59,905 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525900CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13520386, 'exchange': 'NFO'}
+2026-12-13 22:55:59,985 INFO [PAPER] Simulated BUY NIFTY26D1525900CE: 65 @ 126.85
+2026-12-13 22:55:59,988 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526150CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13522946, 'exchange': 'NFO'}
+2026-12-13 22:56:00,061 INFO [PAPER] Simulated SELL NIFTY26D1526150CE: 65 @ 36.15
+2026-12-13 22:56:00,177 INFO Custom run d28471fce314467283f954949c9b3ece started: {'id': 'd28471fce314467283f954949c9b3ece', 'strategy': 'bull_call_spread', 'underlying': 'NIFTY', 'mode': 'paper', 'status': 'open', 'entry_ts': 1797220560.061995, 'spot_at_entry': 25917.6, 'lots': 1, 'lot_size': 65, 'qty': 65, 'wing_points': None, 'entry_credit_per_unit': -90.89999999999999, 'stop_loss_input_pct': 50.0, 'stop_loss_input_rupees': 2000.0, 'credit_rupees': -5908.499999999999, 'max_loss_rupees': 5908.499999999999, 'stop_loss_rupees': 1181.6999999999998, 'stop_basis': 'global stop-loss', 'atm_strike': 25900.0, 'call_wing_points': 250.0, 'put_wing_points': 0, 'bias': 'bullish', 'net_premium': 'debit', 'strikes_label': '25900.0 / 26150.0', 'wings_label': '+250', 'expiry': '2026-12-15', 'legs': [{'symbol': 'NIFTY26D1525900CE', 'side': 'BUY', 'strike': 25900.0, 'option_type': 'CE'}, {'symbol': 'NIFTY26D1526150CE', 'side': 'SELL', 'strike': 26150.0, 'option_type': 'CE'}]}
+2026-12-13 23:08:41,236 WARNING Manual exit requested for strategy d28471fce314467283f954949c9b3ece (NIFTY).
+2026-12-13 23:08:41,248 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526150CE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-13 23:08:41,521 INFO [PAPER] Simulated BUY NIFTY26D1526150CE: 65 @ 28.75
+2026-12-13 23:08:41,588 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525900CE', 'side': 'SELL', 'qty': 65, 'exchange': 'NFO'}
+2026-12-13 23:08:41,699 INFO [PAPER] Simulated SELL NIFTY26D1525900CE: 65 @ 107.95
+2026-12-13 23:10:23,933 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-13 23:10:23,934 WARNING ALERT: VIX quote connection failed. New entries paused; retrying in 30 seconds. Position monitor remains running, but protection depends on price-feed connectivity.
+2026-12-13 23:14:02,109 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)
+2026-12-13 23:15:32,318 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-13 23:18:02,332 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-13 23:20:24,196 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-13 23:50:46,996 WARNING ALERT: VIX quotes restored. Normal entry checks resumed.
+2026-12-13 23:50:47,280 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-13 23:50:47,280 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=65, lots per leg=2.
+2026-12-13 23:50:47,485 INFO NIFTY: trade economics gross target=INR 2712.45, round-trip charges=INR 136.55, spread/slippage=INR 187.20, net target=INR 2388.70, minimum=INR 100.00; entry allowed.
+2026-12-13 23:50:47,486 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525950CE', 'side': 'BUY', 'qty': 130, 'instrument_token': 13520898, 'exchange': 'NFO'}
+2026-12-13 23:50:47,566 INFO [PAPER] Simulated BUY NIFTY26D1525950CE: 130 @ 91.95
+2026-12-13 23:50:47,566 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526200CE', 'side': 'SELL', 'qty': 130, 'instrument_token': 13523970, 'exchange': 'NFO'}
+2026-12-13 23:50:47,633 INFO [PAPER] Simulated SELL NIFTY26D1526200CE: 130 @ 21.95
+2026-12-13 23:50:54,634 ERROR Strategy entry quote batch failed: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)
+2026-12-13 23:50:54,634 WARNING ALERT: CRITICAL: filled leg NIFTY26D1525950CE could not be registered for monitoring: 'NFO:NIFTY26D1525950CE'
+2026-12-13 23:50:54,634 WARNING ALERT: CRITICAL: NIFTY filled strategy could not be registered for monitoring. Check Kite immediately.
+2026-12-13 23:50:54,738 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-13 23:50:54,738 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=20, lots per leg=2.
+2026-12-13 23:50:54,834 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1784500CE: insufficient best bid/ask quantity for 40 (bid 576.45 x 20, ask 577.25 x 60)
+2026-12-13 23:51:52,746 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526150CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13522946, 'exchange': 'NFO'}
+2026-12-13 23:51:52,796 INFO [PAPER] Simulated BUY NIFTY26D1526150CE: 65 @ 27.75
+2026-12-13 23:51:52,797 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525650PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13515266, 'exchange': 'NFO'}
+2026-12-13 23:51:52,847 INFO [PAPER] Simulated BUY NIFTY26D1525650PE: 65 @ 21.85
+2026-12-13 23:51:52,848 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525900CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13520386, 'exchange': 'NFO'}
+2026-12-13 23:51:52,897 INFO [PAPER] Simulated SELL NIFTY26D1525900CE: 65 @ 109.15
+2026-12-13 23:51:52,899 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525900PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13520642, 'exchange': 'NFO'}
+2026-12-13 23:51:52,947 INFO [PAPER] Simulated SELL NIFTY26D1525900PE: 65 @ 92.55
+2026-12-13 23:51:53,213 INFO Custom run 9ec96bb0c663483e8fb4d5a15c0b61e8 started: {'id': '9ec96bb0c663483e8fb4d5a15c0b61e8', 'strategy': 'iron_butterfly', 'underlying': 'NIFTY', 'mode': 'paper', 'status': 'open', 'entry_ts': 1797223912.949209, 'spot_at_entry': 25914.15, 'lots': 1, 'lot_size': 65, 'qty': 65, 'wing_points': None, 'entry_credit_per_unit': 152.25, 'stop_loss_input_pct': 50.0, 'stop_loss_input_rupees': 2000.0, 'credit_rupees': 9896.25, 'max_loss_rupees': 6353.75, 'stop_loss_rupees': 1979.25, 'stop_basis': 'global stop-loss', 'atm_strike': 25900.0, 'call_wing_points': 250.0, 'put_wing_points': 250.0, 'expiry': '2026-12-15', 'legs': [{'symbol': 'NIFTY26D1526150CE', 'side': 'BUY', 'strike': 26150.0, 'option_type': 'CE'}, {'symbol': 'NIFTY26D1525650PE', 'side': 'BUY', 'strike': 25650.0, 'option_type': 'PE'}, {'symbol': 'NIFTY26D1525900CE', 'side': 'SELL', 'strike': 25900.0, 'option_type': 'CE'}, {'symbol': 'NIFTY26D1525900PE', 'side': 'SELL', 'strike': 25900.0, 'option_type': 'PE'}]}
+2026-12-13 23:52:44,473 ERROR Connection error: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-13 23:52:44,474 ERROR Position-monitor WebSocket error: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-13 23:52:44,474 ERROR Connection closed: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-13 23:52:44,474 WARNING Position-monitor WebSocket closed: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-13 23:52:45,678 INFO Position-monitor WebSocket connected.
+2026-12-14 00:06:57,731 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-14 00:06:57,732 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=65, lots per leg=2.
+2026-12-14 00:06:57,882 INFO NIFTY: trade economics gross target=INR 2794.35, round-trip charges=INR 138.73, spread/slippage=INR 268.78, net target=INR 2386.84, minimum=INR 100.00; entry allowed.
+2026-12-14 00:06:57,883 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525950CE', 'side': 'BUY', 'qty': 130, 'instrument_token': 13520898, 'exchange': 'NFO'}
+2026-12-14 00:06:57,996 INFO [PAPER] Simulated BUY NIFTY26D1525950CE: 130 @ 96.4
+2026-12-14 00:06:57,997 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526200CE', 'side': 'SELL', 'qty': 130, 'instrument_token': 13523970, 'exchange': 'NFO'}
+2026-12-14 00:06:58,044 INFO [PAPER] Simulated SELL NIFTY26D1526200CE: 130 @ 23.5
+2026-12-14 00:13:11,684 WARNING ALERT: [WS] Strategy stop-loss hit: -20.2% - closing all legs.
+2026-12-14 00:13:11,686 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526200CE', 'side': 'BUY', 'qty': 130, 'exchange': 'NFO'}
+2026-12-14 00:13:11,743 INFO [PAPER] Simulated BUY NIFTY26D1526200CE: 130 @ 20.6
+2026-12-14 00:13:11,795 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525950CE', 'side': 'SELL', 'qty': 130, 'exchange': 'NFO'}
+2026-12-14 00:13:11,883 INFO [PAPER] Simulated SELL NIFTY26D1525950CE: 130 @ 78.8
+2026-12-14 00:22:00,041 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-14 00:22:00,041 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=65, lots per leg=2.
+2026-12-14 00:22:00,090 WARNING ALERT: NIFTY: proposed strategy overlaps an already-open contract and was skipped to keep strategy P&L separable.
+2026-12-14 00:22:00,188 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 00:27:00,510 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-14 00:27:00,511 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=65, lots per leg=2.
+2026-12-14 00:27:00,566 WARNING ALERT: NIFTY: proposed strategy overlaps an already-open contract and was skipped to keep strategy P&L separable.
+2026-12-14 00:27:00,687 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 00:32:00,933 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 00:32:01,024 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 00:36:09,022 WARNING Manual exit requested for strategy 9ec96bb0c663483e8fb4d5a15c0b61e8 (NIFTY).
+2026-12-14 00:36:09,023 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525900PE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-14 00:36:09,321 INFO [PAPER] Simulated BUY NIFTY26D1525900PE: 65 @ 98.25
+2026-12-14 00:36:09,375 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525900CE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-14 00:36:09,433 INFO [PAPER] Simulated BUY NIFTY26D1525900CE: 65 @ 104.35
+2026-12-14 00:36:09,510 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526150CE', 'side': 'SELL', 'qty': 65, 'exchange': 'NFO'}
+2026-12-14 00:36:09,568 INFO [PAPER] Simulated SELL NIFTY26D1526150CE: 65 @ 26.55
+2026-12-14 00:36:09,624 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525650PE', 'side': 'SELL', 'qty': 65, 'exchange': 'NFO'}
+2026-12-14 00:36:09,676 INFO [PAPER] Simulated SELL NIFTY26D1525650PE: 65 @ 23.65
+2026-12-14 00:36:58,623 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525550PE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13513474, 'exchange': 'NFO'}
+2026-12-14 00:36:58,676 INFO [PAPER] Simulated BUY NIFTY26D1525550PE: 65 @ 12.8
+2026-12-14 00:36:58,677 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525800PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13517570, 'exchange': 'NFO'}
+2026-12-14 00:36:58,727 INFO [PAPER] Simulated SELL NIFTY26D1525800PE: 65 @ 54.45
+2026-12-14 00:36:58,785 INFO Custom run aeeb416a5e6642e58d023e08695f024e started: {'id': 'aeeb416a5e6642e58d023e08695f024e', 'strategy': 'bull_put_spread', 'underlying': 'NIFTY', 'mode': 'paper', 'status': 'open', 'entry_ts': 1797226618.728342, 'spot_at_entry': 25905.95, 'lots': 1, 'lot_size': 65, 'qty': 65, 'wing_points': None, 'entry_credit_per_unit': 41.7, 'stop_loss_input_pct': 50.0, 'stop_loss_input_rupees': 2000.0, 'credit_rupees': 2710.5, 'max_loss_rupees': 13539.5, 'stop_loss_rupees': 542.1, 'stop_basis': 'global stop-loss', 'atm_strike': 25800.0, 'call_wing_points': 0, 'put_wing_points': 250.0, 'bias': 'bullish', 'strikes_label': '25550.0 / 25800.0', 'wings_label': '-250', 'expiry': '2026-12-15', 'legs': [{'symbol': 'NIFTY26D1525550PE', 'side': 'BUY', 'strike': 25550.0, 'option_type': 'PE'}, {'symbol': 'NIFTY26D1525800PE', 'side': 'SELL', 'strike': 25800.0, 'option_type': 'PE'}]}
+2026-12-14 00:52:07,473 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 00:52:07,697 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 00:57:08,091 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 00:57:08,263 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:01:43,453 WARNING ALERT: [WS] Strategy stop-loss hit: INR -581.75 (limit INR -542.10) - closing all legs.
+2026-12-14 01:01:43,455 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525800PE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-14 01:01:43,689 INFO [PAPER] Simulated BUY NIFTY26D1525800PE: 65 @ 65.65
+2026-12-14 01:01:43,759 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525550PE', 'side': 'SELL', 'qty': 65, 'exchange': 'NFO'}
+2026-12-14 01:01:43,816 INFO [PAPER] Simulated SELL NIFTY26D1525550PE: 65 @ 15.05
+2026-12-14 01:02:08,768 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:02:08,985 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:07:09,429 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:07:09,628 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:12:10,983 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:12:11,168 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:17:11,619 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:17:11,800 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:22:12,214 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:22:12,338 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:27:12,689 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:27:12,781 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:32:13,244 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:32:13,426 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:37:21,240 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:37:21,910 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:37:53,937 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1784200PE', 'side': 'BUY', 'qty': 20, 'instrument_token': 210769669, 'exchange': 'BFO'}
+2026-12-14 01:37:54,199 INFO [PAPER] Simulated BUY SENSEX26D1784200PE: 20 @ 560.0
+2026-12-14 01:37:54,200 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1783400PE', 'side': 'SELL', 'qty': 20, 'instrument_token': 210641925, 'exchange': 'BFO'}
+2026-12-14 01:37:58,448 INFO [PAPER] Simulated SELL SENSEX26D1783400PE: 20 @ 252.7
+2026-12-14 01:38:01,177 INFO Custom run 6a9abbbba74e49c89ee0a6cba2161a9c started: {'id': '6a9abbbba74e49c89ee0a6cba2161a9c', 'strategy': 'bear_put_spread', 'underlying': 'SENSEX', 'mode': 'paper', 'status': 'open', 'entry_ts': 1797230278.4656398, 'spot_at_entry': 84202.06, 'lots': 1, 'lot_size': 20, 'qty': 20, 'wing_points': None, 'entry_credit_per_unit': -307.34999999999997, 'stop_loss_input_pct': 50.0, 'stop_loss_input_rupees': 2000.0, 'credit_rupees': -6146.999999999999, 'max_loss_rupees': 6146.999999999999, 'stop_loss_rupees': 614.6999999999999, 'stop_basis': 'global stop-loss', 'atm_strike': 84200.0, 'call_wing_points': 0, 'put_wing_points': 800.0, 'bias': 'bearish', 'net_premium': 'debit', 'strikes_label': '84200.0 / 83400.0', 'wings_label': '-800', 'expiry': '2026-12-17', 'legs': [{'symbol': 'SENSEX26D1784200PE', 'side': 'BUY', 'strike': 84200.0, 'option_type': 'PE'}, {'symbol': 'SENSEX26D1783400PE', 'side': 'SELL', 'strike': 83400.0, 'option_type': 'PE'}]}
+2026-12-14 01:53:02,559 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:53:02,668 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:58:03,074 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 01:58:03,168 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:00:41,779 WARNING ALERT: [WS] Strategy stop-loss hit: INR -625.00 (limit INR -614.70) - closing all legs.
+2026-12-14 02:00:41,779 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1783400PE', 'side': 'BUY', 'qty': 20, 'exchange': 'BFO'}
+2026-12-14 02:00:42,053 INFO [PAPER] Simulated BUY SENSEX26D1783400PE: 20 @ 210.7
+2026-12-14 02:00:42,196 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1784200PE', 'side': 'SELL', 'qty': 20, 'exchange': 'BFO'}
+2026-12-14 02:00:42,263 INFO [PAPER] Simulated SELL SENSEX26D1784200PE: 20 @ 486.8
+2026-12-14 02:03:03,487 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:03:03,625 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:08:03,920 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:08:04,008 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:13:04,311 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:13:04,405 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:18:04,754 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:18:04,843 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:23:05,148 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:23:05,235 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:28:05,614 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:28:05,706 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:33:06,043 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:33:06,130 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:38:06,471 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:38:06,556 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:43:06,867 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:43:06,957 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:48:07,265 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:48:07,362 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:53:07,747 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:53:07,847 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:58:09,358 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 02:58:09,456 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:03:12,377 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:03:12,497 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:08:12,978 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:08:13,089 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:13:13,488 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:13:13,607 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:18:14,199 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:18:14,391 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 03:18:14,392 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 03:18:14,548 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1781900PE: insufficient best bid/ask quantity for 40 (bid 28.9 x 340, ask 29.15 x 20)
+2026-12-14 03:23:15,100 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:23:15,243 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 03:23:15,243 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 03:23:15,403 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1786100CE: insufficient best bid/ask quantity for 40 (bid 72 x 20, ask 72.2 x 200)
+2026-12-14 03:28:15,795 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:28:15,934 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 03:28:15,934 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 03:28:16,080 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1786800CE: insufficient best bid/ask quantity for 40 (bid 27.55 x 20, ask 27.7 x 60)
+2026-12-14 03:33:16,487 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:33:16,693 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 03:33:16,693 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 03:33:16,856 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782700PE: insufficient best bid/ask quantity for 40 (bid 73.05 x 20, ask 73.25 x 20)
+2026-12-14 03:38:17,255 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:38:17,527 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 03:38:17,527 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 03:38:17,698 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782700PE: insufficient best bid/ask quantity for 40 (bid 77.85 x 60, ask 78.1 x 20)
+2026-12-14 03:43:18,190 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:43:18,322 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 03:43:18,322 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 03:43:18,649 INFO SENSEX: trade economics gross target=INR 1084.38, round-trip charges=INR 208.69, spread/slippage=INR 156.42, net target=INR 719.27, minimum=INR 100.00; entry allowed.
+2026-12-14 03:43:18,650 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782600PE', 'side': 'SELL', 'qty': 40, 'instrument_token': 210286853, 'exchange': 'BFO'}
+2026-12-14 03:43:18,720 INFO [PAPER] Simulated SELL SENSEX26D1782600PE: 40 @ 69.6
+2026-12-14 03:43:18,721 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1781800PE', 'side': 'BUY', 'qty': 40, 'instrument_token': 210394885, 'exchange': 'BFO'}
+2026-12-14 03:43:18,789 INFO [PAPER] Simulated BUY SENSEX26D1781800PE: 40 @ 25.2
+2026-12-14 03:43:18,790 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1786000CE', 'side': 'SELL', 'qty': 40, 'instrument_token': 211467525, 'exchange': 'BFO'}
+2026-12-14 03:43:18,890 INFO [PAPER] Simulated SELL SENSEX26D1786000CE: 40 @ 74.3
+2026-12-14 03:43:18,891 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1786800CE', 'side': 'BUY', 'qty': 40, 'instrument_token': 211681029, 'exchange': 'BFO'}
+2026-12-14 03:43:18,963 INFO [PAPER] Simulated BUY SENSEX26D1786800CE: 40 @ 27.35
+2026-12-14 03:58:24,178 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 03:58:24,324 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 04:03:24,792 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 04:03:24,939 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 04:08:25,372 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 04:08:25,499 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 04:13:25,981 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 04:13:26,224 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-14 04:45:01,303 WARNING ALERT: Intraday square-off started. No new entries will be placed; all open strategies are being closed.
+2026-12-14 04:45:01,306 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1786000CE', 'side': 'BUY', 'qty': 40, 'exchange': 'BFO'}
+2026-12-14 04:45:01,562 INFO [PAPER] Simulated BUY SENSEX26D1786000CE: 40 @ 85.0
+2026-12-14 04:45:01,633 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782600PE', 'side': 'BUY', 'qty': 40, 'exchange': 'BFO'}
+2026-12-14 04:45:01,704 INFO [PAPER] Simulated BUY SENSEX26D1782600PE: 40 @ 60.5
+2026-12-14 04:45:01,772 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1781800PE', 'side': 'SELL', 'qty': 40, 'exchange': 'BFO'}
+2026-12-14 04:45:01,867 INFO [PAPER] Simulated SELL SENSEX26D1781800PE: 40 @ 21.2
+2026-12-14 04:45:02,013 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1786800CE', 'side': 'SELL', 'qty': 40, 'exchange': 'BFO'}
+2026-12-14 04:45:02,078 INFO [PAPER] Simulated SELL SENSEX26D1786800CE: 40 @ 29.95
+2026-12-14 05:00:02,385 WARNING ALERT: Daily summary 2026-12-14
+Orders attempted: 24
+Filled: 24
+Failed/unwound: 0
+Daily P&L: -4913.836109813501
+Open positions at close: 0
+Reminder: cross-check fills against Kite's own Tradebook, not just this ledger.
+2026-12-14 05:00:02,386 WARNING ALERT: Market closed. Trading worker finished; dashboard remains online.
+2026-12-14 05:00:02,526 ERROR Connection closed: None - None
+2026-12-14 05:00:02,527 WARNING Position-monitor WebSocket closed: None None
