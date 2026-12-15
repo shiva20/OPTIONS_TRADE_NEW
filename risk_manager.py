@@ -80,6 +80,42 @@ class RiskManager:
         remaining = (min_interval * 60) - elapsed
         return max(0, int(remaining))
 
+    def refusal_reason(self, current_vix=None, opening_vix=None, now=None):
+        """Human-readable reason can_trade() would refuse, or None. Mirrors
+        can_trade() without alerts so the UI can say what is blocking."""
+        if self.kill_switch_active():
+            return "the kill switch is active"
+        with self.lock:
+            daily_pnl = self.daily_pnl
+            open_positions = self.open_positions
+        drawdown_pct = self._drawdown_pct()
+        max_daily_loss = risk_settings.get("MAX_DAILY_LOSS_RUPEES")
+        max_drawdown = risk_settings.get("MAX_DRAWDOWN_PCT")
+        max_open = risk_settings.get("MAX_OPEN_POSITIONS")
+        if daily_pnl <= -max_daily_loss:
+            return f"daily loss limit reached (P&L {daily_pnl:.0f}, limit -{max_daily_loss})"
+        if drawdown_pct >= max_drawdown:
+            return f"max drawdown {max_drawdown}% breached ({drawdown_pct:.1f}%)"
+        numeric = isinstance(open_positions, (int, float))
+        if numeric and open_positions >= max_open:
+            return f"open-position limit reached ({open_positions} open, max {max_open})"
+        try:
+            require_flat = risk_settings.get("REQUIRE_FLAT_BEFORE_ENTRY")
+        except Exception:
+            require_flat = "yes"
+        if require_flat == "yes" and numeric and open_positions > 0:
+            return (f"{open_positions} position(s) still open and 'require flat before "
+                    "entry' is on - exit them or turn that setting off")
+        remaining = self.entry_cooldown_seconds_remaining(now=now)
+        if remaining > 0:
+            return (f"entry cooldown: {remaining // 60 + 1} min left "
+                    "(MIN_ENTRY_INTERVAL_MINUTES)")
+        if self.past_entry_cutoff():
+            return f"past the no-new-entries time ({risk_settings.get('NO_NEW_ENTRY_AFTER')})"
+        if current_vix is not None and self.vix_spike_halt(current_vix, opening_vix):
+            return "India VIX has spiked intraday"
+        return None
+
     # --- master gate - call before evaluating any new trade ---
 
     def can_trade(self, current_vix=None, opening_vix=None, now=None):

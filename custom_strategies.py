@@ -461,9 +461,11 @@ def _launch_locked(kite, monitor, params):
 
     current_vix = get_india_vix(kite)
     if not risk.can_trade(current_vix, _opening_vix()):
+        reason = risk.refusal_reason(current_vix, _opening_vix())
         raise CustomRunError(
-            "Risk gate refused a new entry (kill switch, loss/drawdown limit, "
-            "open-position limit, entry cutoff or VIX spike).", 409,
+            "Risk gate refused a new entry: "
+            + (reason or "kill switch, loss/drawdown limit, open-position limit, "
+               "cooldown, entry cutoff or VIX spike") + ".", 409,
         )
 
     lot_size = (config.DYN_STRADDLE_LOT_SIZE if managed else None) or get_lot_size(kite, underlying)
