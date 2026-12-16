@@ -23,10 +23,11 @@ Registered strategy:
     bear_put_spread / bull_call_spread - net-debit directional spreads: buy a
     near-ATM option and sell a further OTM one. The debit paid is the max loss.
 
-    dynamic_straddle - managed intraday strategy: sell the ATM straddle at
-    09:20 with a 30% SL per leg, then adjust at hourly checkpoints. It runs
-    its own per-leg stops (see straddle_adjust.py), so the %/rupee stop inputs
-    and the wing width do not apply; a run-level backstop is still enforced.
+    dynamic_straddle - managed intraday NIFTY/SENSEX strategy: sell the ATM
+    straddle at 09:20 with a 30% SL per leg, then adjust at hourly checkpoints.
+    SENSEX point bands scale by the entry-time spot ratio to NIFTY. It runs its
+    own per-leg stops (see straddle_adjust.py), so the %/rupee stop inputs and
+    the wing width do not apply; a run-level backstop is still enforced.
 """
 import datetime
 import json
@@ -296,15 +297,16 @@ CUSTOM_STRATEGIES = {
         "builder": build_bull_call_spread,
     },
     "dynamic_straddle": {
-        "label": "Dynamic straddle-to-strangle (09:20 short ATM, hourly adjustments)",
+        "label": "Dynamic straddle-to-strangle (NIFTY/SENSEX, 09:20 short ATM, hourly adjustments)",
         "managed": True,
         "description": (
-            "Intraday NIFTY: sell the ATM call + put at 09:20, 30% hard SL per "
+            "Intraday NIFTY or SENSEX: sell the ATM call + put at 09:20, 30% hard SL per "
             "leg. A stopped leg trails the survivor to cost, then at the "
             "10:15-14:15 checkpoints the survivor is re-centred and a wider "
             "leg is added (max 2 shifts). Gamma protection at 14:15, mandatory "
-            "square-off at 14:50. Per-leg stops are managed by the bot; the "
-            "stop % / rupee / width inputs do not apply."
+            "square-off at 15:15. Per-leg stops are managed by the bot; the "
+            "stop % / rupee / width inputs do not apply. SENSEX shift distances "
+            "scale by the entry-time SENSEX/NIFTY spot ratio."
         ),
         "builder": build_dynamic_straddle,
     },
@@ -432,6 +434,24 @@ def _opening_vix():
         return None
 
 
+def _dynamic_straddle_point_scale(kite, underlying, spot):
+    if underlying == "NIFTY":
+        return 1.0
+    if underlying != "SENSEX":
+        raise CustomRunError(f"Dynamic straddle is not configured for {underlying}.")
+    try:
+        nifty_spot = float(get_spot_price(kite, "NIFTY"))
+        spot = float(spot)
+    except Exception as error:
+        raise CustomRunError(
+            f"Cannot scale SENSEX shift distances without the NIFTY spot quote: {error}",
+            503,
+        ) from error
+    if not math.isfinite(nifty_spot) or nifty_spot <= 0 or not math.isfinite(spot) or spot <= 0:
+        raise CustomRunError("Cannot scale SENSEX shift distances from invalid spot prices.", 503)
+    return spot / nifty_spot
+
+
 _launch_lock = threading.Lock()
 
 
@@ -453,8 +473,8 @@ def _launch_locked(kite, monitor, params):
     meta = config.UNDERLYINGS[underlying]
     managed = bool(CUSTOM_STRATEGIES[params["strategy"]].get("managed"))
     if managed:
-        if underlying != "NIFTY":
-            raise CustomRunError("The dynamic straddle is defined for NIFTY only.")
+        if underlying not in ("NIFTY", "SENSEX"):
+            raise CustomRunError("The dynamic straddle is supported for NIFTY and SENSEX only.")
         window_error = straddle_adjust.entry_window_error(datetime.datetime.now(config.MARKET_TIMEZONE))
         if window_error:
             raise CustomRunError(window_error, 409)
@@ -473,6 +493,7 @@ def _launch_locked(kite, monitor, params):
     expiry = get_nearest_expiry(kite, underlying)
     chain = get_option_chain(kite, underlying, expiry)
     spot = get_spot_price(kite, underlying)
+    point_scale = _dynamic_straddle_point_scale(kite, underlying, spot) if managed else 1.0
     builder = CUSTOM_STRATEGIES[params["strategy"]]["builder"]
     plan = builder(spot, chain, qty, params["wing_points"])
     legs = plan["legs"]
@@ -552,6 +573,7 @@ def _launch_locked(kite, monitor, params):
         **details,
     }
     if managed:
+        run["point_scale"] = point_scale
         run["stop_loss_input_pct"] = run["stop_loss_input_rupees"] = None
         run["state"] = straddle_adjust.new_state(run["entry_ts"], spot)
 
@@ -601,13 +623,17 @@ def _start_straddle_engine(kite, monitor, run, legs, chain, expiry):
             leg["symbol"], leg["instrument_token"], leg["qty"], info["entry_price"],
             "initial", run["entry_ts"],
         )
+    point_scale_note = (
+        f" (SENSEX point bands scaled {run['point_scale']:.3f}x vs NIFTY)"
+        if run["underlying"] == "SENSEX" else ""
+    )
     straddle_adjust.log_line(
         state, run["entry_ts"],
-        f"Entered short {run['atm_strike']} straddle: "
+        f"Entered short {run['atm_strike']} straddle{point_scale_note}: "
         + ", ".join(f"{l['side']} @ {l['entry_price']:g} (SL {l['sl_price']:g})" for l in state["legs"]),
     )
     custom_runs.update_run(run["id"], state=state)
     straddle_adjust.start_engine(
         kite, monitor, run["id"], run["underlying"], run["mode"], run["qty"],
-        run["lot_size"], expiry, chain, state,
+        run["lot_size"], expiry, chain, state, point_scale=run.get("point_scale", 1.0),
     )

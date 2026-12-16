@@ -1,6 +1,6 @@
 """
 Dynamic straddle -> strangle adjustment strategy (custom strategy
-"dynamic_straddle"), intraday on a weekly index option.
+"dynamic_straddle"), intraday on NIFTY or SENSEX weekly options.
 
 Life cycle (the state machine in ``state["phase"]``):
 
@@ -31,7 +31,7 @@ Rules (all tunables live in config.py as DYN_STRADDLE_*):
   A stop-out of a shifted leg once the shifts are used up closes everything
   and halts the strategy for the day.
 * 14:15 gamma protection: legs at or below the gamma LTP are closed, the rest
-  get SL = LTP + buffer. 14:50: square off everything.
+  get SL = LTP + buffer. 15:15: square off everything.
 
 Interpretations of ambiguous points in the brief (change them in config.py):
 * "Wait at least one hour after an SL" = DYN_STRADDLE_MIN_CHECKPOINTS_AFTER_SL
@@ -42,6 +42,8 @@ Interpretations of ambiguous points in the brief (change them in config.py):
   than DYN_STRADDLE_FLAT_* percent of spot.
 * Bearish "stall" is spot at/above the previous checkpoint low less the stall
   band; the runaway thresholds mirror the bullish ones.
+* SENSEX shift bands scale by the entry SENSEX/NIFTY spot ratio, and the
+  strike interval is derived from the live option chain.
 * A rolled leg is only moved when the new strike is closer to spot.
 
 The rule layer (everything above ``StraddleEngine``) is pure: it works on the
@@ -77,6 +79,12 @@ def label_of(clock_time):
     return clock_time.strftime("%H:%M")
 
 
+def strike_step_for(strikes):
+    ordered = sorted(set(strikes))
+    gaps = [right - left for left, right in zip(ordered, ordered[1:]) if right > left]
+    return min(gaps, default=config.DYN_STRADDLE_STRIKE_STEP)
+
+
 def entry_window_error(now):
     """None when a manual entry is allowed at `now`, else the reason."""
     clock = now.time()
@@ -90,8 +98,8 @@ def entry_window_error(now):
     return None
 
 
-def atm_strike(spot, strikes):
-    step = config.DYN_STRADDLE_STRIKE_STEP
+def atm_strike(spot, strikes, step=None):
+    step = step or strike_step_for(strikes)
     target = round(spot / step) * step
     return min(strikes, key=lambda strike: abs(strike - target))
 
@@ -367,6 +375,11 @@ def pick_strike(side, spot, candidates, band, years, vix, step=None):
     return best, delta_of(best)
 
 
+def scale_point_band(band, point_scale):
+    low, high, target_delta = band
+    return low * point_scale, high * point_scale, target_delta
+
+
 def build_summary(state, net_pnl_inr=None):
     """Daily summary: per-leg entry/exit, points and INR, shifts and net."""
     def stamp(ts):
@@ -413,7 +426,7 @@ class StraddleEngine:
     CLOSE_FAILURES_BEFORE_EXIT = 3
 
     def __init__(self, kite, monitor, run_id, underlying, mode, qty, lot_size,
-                 expiry, chain, state):
+                 expiry, chain, state, point_scale=1.0):
         self.kite = kite
         self.monitor = monitor
         self.run_id = run_id
@@ -423,10 +436,12 @@ class StraddleEngine:
         self.lot_size = lot_size
         self.expiry = expiry
         self.state = state
+        self.point_scale = point_scale
         self.meta = config.UNDERLYINGS[underlying]
         self.index_key = f"{self.meta['index_exchange']}:{self.meta['index_symbol']}"
         self.exchange = self.meta["option_exchange"]
         self.instruments = {(inst["strike"], inst["instrument_type"]): inst for inst in chain}
+        self.strike_step = strike_step_for(inst["strike"] for inst in chain)
         self.lock = threading.RLock()
         self._thread = None
         self._last_prices = {}
@@ -683,7 +698,7 @@ class StraddleEngine:
 
     def _candidates(self, side, spot, band):
         low, high, _ = band
-        step = config.DYN_STRADDLE_STRIKE_STEP
+        step = self.strike_step
         rows = [
             inst for (strike, kind), inst in self.instruments.items()
             if kind == side and low - 2 * step <= abs(spot - strike) <= high + 2 * step
@@ -701,13 +716,14 @@ class StraddleEngine:
 
     def _choose(self, side, band, snap, now):
         spot = custom_analytics.get_prices(self.kite, self.monitor, [self.index_key])[self.index_key]
-        candidates = self._candidates(side, spot, band)
+        scaled_band = scale_point_band(band, self.point_scale)
+        candidates = self._candidates(side, spot, scaled_band)
         years = custom_analytics.years_to_expiry(self.expiry, now)
         try:
             vix = custom_analytics.get_prices(self.kite, self.monitor, ["NSE:INDIA VIX"]).get("NSE:INDIA VIX")
         except Exception:
             vix = None
-        return pick_strike(side, spot, candidates, band, years, vix)
+        return pick_strike(side, spot, candidates, scaled_band, years, vix, step=self.strike_step)
 
     def _shift_budget_left(self, ts):
         if self.state["shift_count"] >= config.DYN_STRADDLE_MAX_SHIFTS:
@@ -775,8 +791,12 @@ class StraddleEngine:
         return True
 
 
-def start_engine(kite, monitor, run_id, underlying, mode, qty, lot_size, expiry, chain, state):
-    engine = StraddleEngine(kite, monitor, run_id, underlying, mode, qty, lot_size, expiry, chain, state)
+def start_engine(kite, monitor, run_id, underlying, mode, qty, lot_size, expiry, chain, state,
+                 point_scale=1.0):
+    engine = StraddleEngine(
+        kite, monitor, run_id, underlying, mode, qty, lot_size, expiry, chain, state,
+        point_scale=point_scale,
+    )
     engine.start()
     return engine
 

@@ -82,6 +82,16 @@ class StopRuleTests(unittest.TestCase):
         self.assertEqual(sa.atm_strike(25024.0, [24950, 25000, 25050]), 25000)
         self.assertEqual(sa.atm_strike(25026.0, [24950, 25000, 25050]), 25050)
 
+    def test_atm_uses_sensex_listed_strike_spacing(self):
+        self.assertEqual(sa.strike_step_for([80000, 80100, 80200]), 100)
+        self.assertEqual(sa.atm_strike(80151.0, [80000, 80100, 80200]), 80200)
+
+    def test_sensex_shift_band_scales_by_spot_ratio(self):
+        self.assertEqual(
+            sa.scale_point_band((50, 100, 0.375), 3.2),
+            (160.0, 320.0, 0.375),
+        )
+
 
 class CheckpointRuleTests(unittest.TestCase):
     def test_both_legs_open_trail_on_40_percent_decay_otherwise_hold(self):
@@ -198,7 +208,7 @@ class SummaryTests(unittest.TestCase):
         state = make_state()
         stop_leg(state, "CE", at(9, 40), price=130.0)
         pe = state["legs"][1]
-        sa.record_leg_exit(state, pe, 60.0, 3000.0, "eod-square-off", at(14, 50).timestamp())
+        sa.record_leg_exit(state, pe, 60.0, 3000.0, "eod-square-off", at(15, 15).timestamp())
         digest = sa.build_summary(state)
         self.assertAlmostEqual(digest["net_points"], -30.0 + 40.0)
         self.assertAlmostEqual(digest["net_pnl_inr"], -2250.0 + 3000.0)
@@ -267,8 +277,35 @@ class EngineTests(unittest.TestCase):
         self.engine.step(at(9, 41))
         self.assertEqual(len(self.monitor.legs), 2)
 
+    def test_sensex_choose_scales_bands_and_uses_listed_step(self):
+        self.engine.underlying = "SENSEX"
+        self.engine.index_key = "BSE:SENSEX"
+        self.engine.point_scale = 3.2
+        self.engine.strike_step = 100
+        with (
+            patch(
+                "straddle_adjust.custom_analytics.get_prices",
+                side_effect=[
+                    {"BSE:SENSEX": 80000},
+                    {"NSE:INDIA VIX": 15},
+                ],
+            ),
+            patch("straddle_adjust.custom_analytics.years_to_expiry", return_value=0.01),
+            patch.object(self.engine, "_candidates", return_value=[]) as candidates,
+            patch("straddle_adjust.pick_strike", return_value=(None, None)) as choose,
+        ):
+            self.engine._choose("PE", (50, 100, 0.375), {}, at(12, 15))
+
+        scaled_band = (160.0, 320.0, 0.375)
+        candidates.assert_called_once_with("PE", 80000, scaled_band)
+        choose.assert_called_once_with(
+            "PE", 80000, [], scaled_band, 0.01, 15, step=100
+        )
+
     def test_eod_squares_everything_off(self):
-        self.assertFalse(self.engine.step(at(14, 50)))
+        self.assertTrue(self.engine.step(at(15, 14, 59)))
+        self.assertEqual(self.monitor.exits, [])
+        self.assertFalse(self.engine.step(at(15, 15)))
         self.assertEqual(self.monitor.exits, ["eod-square-off"])
         self.assertTrue(self.state["finished"])
         self.assertEqual(self.state["phase"], "DONE")
@@ -425,11 +462,56 @@ class LaunchTests(unittest.TestCase):
                 custom_strategies._launch_locked(Mock(), monitor, params)
         monitor.risk_manager.can_trade.assert_not_called()
 
-    def test_launch_is_nifty_only(self):
+    def test_launch_supports_sensex_dynamic_straddle(self):
         params = {"strategy": "dynamic_straddle", "underlying": "SENSEX", "lots": 1, "wing_points": None,
                   "mode": "paper", "stop_loss_pct": 50, "stop_loss_rupees": 3000}
-        with self.assertRaises(custom_strategies.CustomRunError):
-            custom_strategies._launch_locked(Mock(), Mock(), params)
+        expiry = datetime.date(2026, 1, 22)
+        chain = [
+            {"strike": strike, "instrument_type": kind,
+             "tradingsymbol": f"SENSEX{strike}{kind}", "instrument_token": token,
+             "expiry": expiry}
+            for token, (strike, kind) in enumerate(
+                ((80000, "CE"), (80000, "PE"), (80100, "CE"), (80100, "PE")), 1
+            )
+        ]
+        kite = Mock()
+        kite.quote.return_value = {
+            "BFO:SENSEX80000CE": {"last_price": 100},
+            "BFO:SENSEX80000PE": {"last_price": 120},
+        }
+        monitor = Mock()
+        monitor.risk_manager.can_trade.return_value = True
+        monitor.risk_manager.validate_order_legs.return_value = True
+        monitor.has_token_overlap.return_value = False
+        monitor.register_strategy_fill.return_value = True
+        monitor.get_strategy_legs.return_value = {"legs": {}}
+
+        with (
+            patch("custom_strategies.straddle_adjust.entry_window_error", return_value=None),
+            patch("custom_strategies.get_india_vix", return_value=15),
+            patch("custom_strategies._opening_vix", return_value=15),
+            patch("custom_strategies.get_lot_size", return_value=20),
+            patch("custom_strategies.get_nearest_expiry", return_value=expiry),
+            patch("custom_strategies.get_option_chain", return_value=chain),
+            patch("custom_strategies.get_spot_price", side_effect=lambda _kite, name: {
+                "SENSEX": 80000, "NIFTY": 25000,
+            }[name]),
+            patch("custom_strategies.execute_legs", return_value=[
+                {"status": "paper", "average_price": 100},
+                {"status": "paper", "average_price": 120},
+            ]),
+            patch("custom_strategies.custom_runs.add_run"),
+            patch("custom_strategies.custom_runs.update_run"),
+            patch("custom_strategies.custom_runs.list_runs", return_value=[]),
+            patch("custom_strategies.straddle_adjust.start_engine") as start_engine,
+        ):
+            run = custom_strategies._launch_locked(kite, monitor, params)
+
+        self.assertEqual(run["underlying"], "SENSEX")
+        self.assertEqual(run["point_scale"], 3.2)
+        registered_legs = monitor.register_strategy_fill.call_args.args[1]
+        self.assertTrue(all(leg["exchange"] == "BFO" for leg in registered_legs))
+        self.assertEqual(start_engine.call_args.kwargs["point_scale"], 3.2)
 
 
 if __name__ == "__main__":

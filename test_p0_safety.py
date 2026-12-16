@@ -31,6 +31,31 @@ class FakeTicker:
 
 
 class OrderFillTests(unittest.TestCase):
+    def test_live_market_order_requests_automatic_market_protection(self):
+        class Kite:
+            VARIETY_REGULAR = "regular"
+            EXCHANGE_NFO = "NFO"
+            TRANSACTION_TYPE_BUY = "BUY"
+            TRANSACTION_TYPE_SELL = "SELL"
+            ORDER_TYPE_MARKET = "MARKET"
+            PRODUCT_NRML = "NRML"
+
+            def place_order(self, **kwargs):
+                self.order_params = kwargs
+                return "order-0"
+
+            def order_history(self, order_id):
+                return [{"status": "COMPLETE", "filled_quantity": 1}]
+
+        kite = Kite()
+        leg = {"symbol": "NIFTY-CE", "side": "BUY", "qty": 1}
+        with patch.object(config, "MODE", "live"):
+            result = order_execution.place_order_leg(kite, leg)
+
+        self.assertEqual(result["status"], "live")
+        self.assertEqual(kite.order_params["order_type"], "MARKET")
+        self.assertEqual(kite.order_params["market_protection"], -1)
+
     def test_waits_for_complete_status(self):
         class Kite:
             def __init__(self):

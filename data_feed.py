@@ -7,10 +7,10 @@ import datetime
 import logging
 import config
 
-# The NFO instrument dump is large (tens of thousands of rows) and doesn't
-# change intraday, so it's cached rather than re-fetched on every call -
-# without this, a single loop cycle checking lot size + expiry + option
-# chain for one underlying would download and parse the whole dump 3 times.
+# The NFO/BFO instrument dumps are large and don't change intraday, so they're
+# cached rather than re-fetched on every call - without this, a single loop
+# cycle checking lot size + expiry + option chain would download and parse them
+# repeatedly.
 _instrument_cache = {"data": None, "fetched_at": None}
 OPTION_EXCHANGES = ("NFO", "BFO")
 _CACHE_TTL_SECONDS = 3600  # instrument master is stable intraday - hourly refresh is plenty
@@ -126,7 +126,7 @@ def get_nearest_expiry(kite, underlying_symbol):
 
 
 def get_option_chain(kite, underlying_symbol, expiry_date):
-    """Returns the NFO instrument rows for one underlying + expiry, which
+    """Returns the option instrument rows for one underlying + expiry, which
     strategy functions filter by strike/type to build order legs."""
     segment = config.UNDERLYINGS[underlying_symbol]["option_segment"]
     return [

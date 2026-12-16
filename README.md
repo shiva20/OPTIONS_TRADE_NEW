@@ -347,7 +347,7 @@ monitor). Registered strategy:
   debit, stop-loss and refusal rules; the break-even is the long strike plus
   the debit.
 
-- **Dynamic straddle-to-strangle** (`straddle_adjust.py`, NIFTY only) - a
+- **Dynamic straddle-to-strangle** (`straddle_adjust.py`, NIFTY and SENSEX) - a
   *managed* intraday strategy. Click Run between 09:20 and 10:00 IST (both
   configurable) to sell the ATM call + put, each with a hard SL at entry +30%.
   Phases: `STRADDLE` -> `SINGLE_LEG` (one initial leg stopped, the survivor's
@@ -360,11 +360,13 @@ monitor). Registered strategy:
   PE); a *runaway* move only rolls the survivor closer and sells nothing on the
   stopped side. At most 2 shifted legs a day; if a shifted leg is then stopped
   out everything is closed and the run halts. At 14:15 legs at or below Rs 22
-  are closed and the others get SL = LTP + 12; at 14:50 everything is squared
+  are closed and the others get SL = LTP + 12; at 15:15 everything is squared
   off. Every checkpoint decision, shift and exit is logged in the Open run card
   and stored with the run (`state`), including a daily summary (entry/exit
   times, strikes, per-leg P&L, shifts, net points and INR). All parameters are
-  the `DYN_STRADDLE_*` block in `config.py`.
+  the `DYN_STRADDLE_*` block in `config.py`. For SENSEX, shift distances are
+  scaled by the entry-time SENSEX/NIFTY spot ratio and strike spacing is read from the
+  option chain.
   Notes: the stop % / rupee / width inputs are ignored for this strategy (a
   run-level backstop of `DYN_STRADDLE_RUN_STOP_PCT_OF_CREDIT` % of the credit
   still applies). Per-leg SLs are watched in software on every price tick and

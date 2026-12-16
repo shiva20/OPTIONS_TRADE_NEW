@@ -161,16 +161,18 @@ CUSTOM_DEBIT_SPREAD_WING_WIDTH_PCT = 0.01  # debit spread: sell the further stri
 # --- Dynamic straddle -> strangle (custom strategy "dynamic_straddle") ---
 # Sell the ATM straddle, stop each leg at +DYN_STRADDLE_SL_PCT %, trail the
 # survivor to cost, and at hourly checkpoints re-centre / ladder into a
-# strangle (see straddle_adjust.py). All times are IST.
+# strangle (see straddle_adjust.py). SENSEX point bands scale by the entry
+# SENSEX/NIFTY entry-spot ratio; strike spacing comes from its live option chain.
+# All times are IST.
 DYN_STRADDLE_LOT_SIZE = None                    # None = exchange lot size from the instrument list (75 for NIFTY at the time of writing)
-DYN_STRADDLE_STRIKE_STEP = 50                   # strike grid used to round spot to the ATM strike
+DYN_STRADDLE_STRIKE_STEP = 50                   # fallback if the option chain has fewer than 2 strikes
 DYN_STRADDLE_ENTRY_TIME = datetime.time(9, 20)  # earliest manual entry
 DYN_STRADDLE_LATEST_ENTRY = datetime.time(10, 0)  # entries after this are refused (checkpoint ladder would be cut short)
 DYN_STRADDLE_CHECKPOINTS = (
     datetime.time(10, 15), datetime.time(11, 15), datetime.time(12, 15),
     datetime.time(13, 15), datetime.time(14, 15),
 )
-DYN_STRADDLE_EOD_EXIT = datetime.time(14, 50)   # mandatory square-off, before the 15:05 broker auto square-off
+DYN_STRADDLE_EOD_EXIT = datetime.time(15, 15)   # mandatory bot exit; may be after the documented 15:05 broker auto square-off
 DYN_STRADDLE_SL_PCT = 30                        # per-leg hard SL: entry * (1 + this/100)
 DYN_STRADDLE_MAX_SHIFTS = 2                     # shifted legs sold per day
 DYN_STRADDLE_DECAY_TRAIL_PCT = 40               # leg premium decayed this % from entry -> SL to cost
@@ -185,6 +187,7 @@ DYN_STRADDLE_GAMMA_CHECKPOINT = datetime.time(14, 15)
 DYN_STRADDLE_GAMMA_EXIT_LTP = 22                # close a leg trading at or below this (Rs 20-25 band)
 DYN_STRADDLE_GAMMA_SL_BUFFER = 12               # other legs: SL = LTP + this (Rs 10-15 band)
 DYN_STRADDLE_RUN_STOP_PCT_OF_CREDIT = 60        # run-level backstop on realised + open loss, % of the opening credit
+# These are NIFTY point baselines; SENSEX scales them by the entry-spot ratio.
 # Placement of shifted legs: (min points from spot, max points from spot, target |delta| or None).
 # With a delta the strike in that band closest to it wins; without one, the strike nearest the band's middle.
 DYN_STRADDLE_BULL_STALL_PUT = (50, 100, 0.375)     # CE stopped, consolidating: re-centre the PE

@@ -50,6 +50,7 @@ def place_order_leg(kite, leg, tag="algo1", mode=None):
             quantity=leg["qty"],
             order_type=kite.ORDER_TYPE_MARKET,
             product=kite.PRODUCT_NRML,
+            market_protection=-1,
             tag=tag,  # order tagging is part of SEBI's algo traceability rules
         )
         fill = _wait_for_fill(kite, order_id)
