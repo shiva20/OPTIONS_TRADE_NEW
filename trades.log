@@ -10645,3 +10645,1083 @@ Reminder: cross-check fills against Kite's own Tradebook, not just this ledger.
 2026-12-14 05:00:02,386 WARNING ALERT: Market closed. Trading worker finished; dashboard remains online.
 2026-12-14 05:00:02,526 ERROR Connection closed: None - None
 2026-12-14 05:00:02,527 WARNING Position-monitor WebSocket closed: None None
+2026-12-14 22:45:47,151 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 14.68
+2026-12-14 22:45:47,616 INFO Position-monitor WebSocket connected.
+2026-12-14 22:45:48,897 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 22:45:48,897 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-14 22:45:49,260 INFO NIFTY: trade economics gross target=INR 58.50, round-trip charges=INR 190.82, spread/slippage=INR 78.00, net target=INR -210.32, minimum=INR 100.00; entry skipped.
+2026-12-14 22:45:49,404 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 22:45:49,404 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 22:45:49,786 INFO SENSEX: trade economics gross target=INR 793.79, round-trip charges=INR 202.89, spread/slippage=INR 98.40, net target=INR 492.50, minimum=INR 100.00; entry allowed.
+2026-12-14 22:45:49,786 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1783100PE', 'side': 'SELL', 'qty': 40, 'instrument_token': 210688261, 'exchange': 'BFO'}
+2026-12-14 22:45:49,874 INFO [PAPER] Simulated SELL SENSEX26D1783100PE: 40 @ 51.9
+2026-12-14 22:45:49,877 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782300PE', 'side': 'BUY', 'qty': 40, 'instrument_token': 210326021, 'exchange': 'BFO'}
+2026-12-14 22:45:49,953 INFO [PAPER] Simulated BUY SENSEX26D1782300PE: 40 @ 18.6
+2026-12-14 22:45:49,954 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1786500CE', 'side': 'SELL', 'qty': 40, 'instrument_token': 211736325, 'exchange': 'BFO'}
+2026-12-14 22:45:50,101 INFO [PAPER] Simulated SELL SENSEX26D1786500CE: 40 @ 51.3
+2026-12-14 22:45:50,102 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1787300CE', 'side': 'BUY', 'qty': 40, 'instrument_token': 211604997, 'exchange': 'BFO'}
+2026-12-14 22:45:50,231 INFO [PAPER] Simulated BUY SENSEX26D1787300CE: 40 @ 18.1
+2026-12-14 22:51:03,735 WARNING Manual exit requested for strategy 75275f7e5cc3426c9bcf2225d977066d (SENSEX).
+2026-12-14 22:51:03,736 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1786500CE', 'side': 'BUY', 'qty': 40, 'exchange': 'BFO'}
+2026-12-14 22:51:03,861 INFO [PAPER] Simulated BUY SENSEX26D1786500CE: 40 @ 54.12
+2026-12-14 22:51:03,934 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1783100PE', 'side': 'BUY', 'qty': 40, 'exchange': 'BFO'}
+2026-12-14 22:51:04,048 INFO [PAPER] Simulated BUY SENSEX26D1783100PE: 40 @ 40.0
+2026-12-14 22:51:04,149 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782300PE', 'side': 'SELL', 'qty': 40, 'exchange': 'BFO'}
+2026-12-14 22:51:04,234 INFO [PAPER] Simulated SELL SENSEX26D1782300PE: 40 @ 13.85
+2026-12-14 22:51:04,324 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1787300CE', 'side': 'SELL', 'qty': 40, 'exchange': 'BFO'}
+2026-12-14 22:51:04,457 INFO [PAPER] Simulated SELL SENSEX26D1787300CE: 40 @ 17.35
+2026-12-14 23:00:53,307 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 23:00:53,307 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-14 23:00:53,552 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525200PE: bid-ask spread exceeds configured limit
+2026-12-14 23:00:53,718 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 23:00:53,719 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 23:00:53,896 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782200PE: insufficient best bid/ask quantity for 40 (bid 16.8 x 60, ask 17.2 x 20)
+2026-12-14 23:01:09,562 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525950CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13520898, 'exchange': 'NFO'}
+2026-12-14 23:01:09,645 INFO [PAPER] Simulated SELL NIFTY26D1525950CE: 65 @ 67.9
+2026-12-14 23:01:09,646 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525950PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13521154, 'exchange': 'NFO'}
+2026-12-14 23:01:09,721 INFO [PAPER] Simulated SELL NIFTY26D1525950PE: 65 @ 69.8
+2026-12-14 23:01:10,063 INFO [dynamic_straddle] Entered short 25950.0 straddle: CE @ 67.9 (SL 88.25), PE @ 69.8 (SL 90.75)
+2026-12-14 23:01:10,068 INFO Custom run 8706deb4fe394122ad0c5f3cda0b5e78 started: {'id': '8706deb4fe394122ad0c5f3cda0b5e78', 'strategy': 'dynamic_straddle', 'underlying': 'NIFTY', 'mode': 'paper', 'status': 'open', 'entry_ts': 1797307269.722034, 'spot_at_entry': 25947.85, 'lots': 1, 'lot_size': 65, 'qty': 65, 'wing_points': None, 'entry_credit_per_unit': 137.3, 'stop_loss_input_pct': None, 'stop_loss_input_rupees': None, 'credit_rupees': 8924.5, 'max_loss_rupees': None, 'stop_loss_rupees': 5354.7, 'stop_basis': 'run backstop', 'stop_summary': '30% per leg', 'atm_strike': 25950.0, 'call_wing_points': 0, 'put_wing_points': 0, 'managed': 'dynamic_straddle', 'expiry': '2026-12-15', 'legs': [{'symbol': 'NIFTY26D1525950CE', 'side': 'SELL', 'strike': 25950.0, 'option_type': 'CE'}, {'symbol': 'NIFTY26D1525950PE', 'side': 'SELL', 'strike': 25950.0, 'option_type': 'PE'}], 'state': {'phase': 'STRADDLE', 'shift_count': 0, 'stopped_side': None, 'last_stop_ts': None, 'halted': False, 'halt_reason': None, 'finished': False, 'ce_sold': False, 'pe_sold': False, 'legs': [{'id': 'L1', 'side': 'CE', 'strike': 25950.0, 'symbol': 'NIFTY26D1525950CE', 'token': 13520898, 'qty': 65, 'role': 'initial', 'entry_price': 67.9, 'sl_price': 88.25, 'sl_kind': 'initial', 'status': 'OPEN', 'opened_ts': 1797307269.722034, 'closed_ts': None, 'exit_price': None, 'exit_reason': None, 'pnl': None, 'shift_no': None}, {'id': 'L2', 'side': 'PE', 'strike': 25950.0, 'symbol': 'NIFTY26D1525950PE', 'token': 13521154, 'qty': 65, 'role': 'initial', 'entry_price': 69.8, 'sl_price': 90.75, 'sl_kind': 'initial', 'status': 'OPEN', 'opened_ts': 1797307269.722034, 'closed_ts': None, 'exit_price': None, 'exit_reason': None, 'pnl': None, 'shift_no': None}], 'checkpoints': [{'label': 'entry', 'ts': 1797307269.722034, 'spot': 25947.85, 'high': 25947.85, 'low': 25947.85, 'vwap': None, 'decision': 'entry'}], 'done_checkpoints': [], 'events': [{'ts': 1797307269.722034, 'kind': 'leg-open', 'text': 'SELL CE 25950.0 @ 67.9'}, {'ts': 1797307269.722034, 'kind': 'leg-open', 'text': 'SELL PE 25950.0 @ 69.8'}], 'log': [{'ts': 1797307269.722034, 'msg': 'Entered short 25950.0 straddle: CE @ 67.9 (SL 88.25), PE @ 69.8 (SL 90.75)'}]}}
+2026-12-14 23:07:57,809 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525950PE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-14 23:07:58,139 INFO [PAPER] Simulated BUY NIFTY26D1525950PE: 65 @ 90.35
+2026-12-14 23:07:58,266 INFO [dynamic_straddle] CE 25950.0 SL trailed to cost 67.9
+2026-12-14 23:07:58,266 INFO [dynamic_straddle] Stop-loss hit on PE 25950.0 (initial) at 90.35
+2026-12-14 23:07:58,266 WARNING ALERT: Dynamic straddle: SL hit on PE 25950.0 at 90.35
+2026-12-14 23:16:26,752 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 23:16:26,752 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-14 23:16:26,948 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525150PE: bid-ask spread exceeds configured limit
+2026-12-14 23:16:27,116 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 23:16:27,116 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 23:16:27,323 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782800PE: insufficient best bid/ask quantity for 40 (bid 48.65 x 40, ask 49 x 20)
+2026-12-14 23:21:27,754 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 23:21:27,754 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-14 23:21:27,916 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525100PE: bid-ask spread exceeds configured limit
+2026-12-14 23:21:28,063 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 23:21:28,063 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 23:21:28,252 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1786100CE: insufficient best bid/ask quantity for 40 (bid 60.2 x 20, ask 60.5 x 20)
+2026-12-14 23:26:28,970 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 23:26:28,970 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-14 23:26:29,313 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525050PE: bid-ask spread exceeds configured limit
+2026-12-14 23:26:29,512 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-14 23:26:29,512 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-14 23:26:29,819 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782600PE: insufficient best bid/ask quantity for 40 (bid 55.05 x 40, ask 55.3 x 20)
+2026-12-15 00:00:41,616 ERROR Checkpoint 10:15 failed
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 540, in _make_request
+    response = conn.getresponse()
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 638, in getresponse
+    httplib_response = super().getresponse()
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 1430, in getresponse
+    response.begin()
+    ~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 331, in begin
+    version, status, reason = self._read_status()
+                              ~~~~~~~~~~~~~~~~~^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/http/client.py", line 292, in _read_status
+    line = str(self.fp.readline(_MAXLINE + 1), "iso-8859-1")
+               ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socket.py", line 719, in readinto
+    return self._sock.recv_into(b)
+           ~~~~~~~~~~~~~~~~~~~~^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/ssl.py", line 1304, in recv_into
+    return self.read(nbytes, buffer)
+           ~~~~~~~~~^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/ssl.py", line 1138, in read
+    return self._sslobj.read(len, buffer)
+           ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^
+TimeoutError: The read operation timed out
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/retry.py", line 510, in increment
+    raise reraise(type(error), error, _stacktrace)
+          ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/util.py", line 39, in reraise
+    raise value
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 542, in _make_request
+    self._raise_timeout(err=e, url=url, timeout_value=read_timeout)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 373, in _raise_timeout
+    raise ReadTimeoutError(
+        self, url, f"Read timed out. (read timeout={timeout_value})"
+    ) from err
+urllib3.exceptions.ReadTimeoutError: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 601, in _run_due_checkpoints
+    self._checkpoint(now, ts, checkpoint)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 642, in _checkpoint
+    snap = self._market_snapshot(now, ts, state["checkpoints"][-1]["ts"])
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 619, in _market_snapshot
+    custom_analytics.fetch_candles_cached(self.kite, token, "5minute", now), spot, minutes, ts,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 50, in fetch_candles_cached
+    candles = fetch_candles(kite, token, interval, now)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 37, in fetch_candles
+    return kite.historical_data(
+           ~~~~~~~~~~~~~~~~~~~~^
+        token, start.replace(tzinfo=None), now.replace(tzinfo=None), interval,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 687, in historical_data
+    data = self._get("market.historical",
+                     url_args={"instrument_token": instrument_token, "interval": interval},
+    ...<5 lines>...
+                         "oi": 1 if oi else 0
+                     })
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 916, in _get
+    return self._request(route, "GET", url_args=url_args, params=params, is_json=is_json)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 971, in _request
+    raise e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 959, in _request
+    r = self.reqsession.request(method,
+                                url,
+    ...<6 lines>...
+                                timeout=self.timeout,
+                                proxies=self.proxies)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 742, in send
+    raise ReadTimeout(e, request=request)
+requests.exceptions.ReadTimeout: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)
+2026-12-15 00:00:43,174 ERROR Checkpoint 10:15 failed
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 239, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socket.py", line 977, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 8] nodename nor servname provided, or not known
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 494, in _make_request
+    raise new_e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 470, in _make_request
+    self._validate_conn(conn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 1125, in _validate_conn
+    conn.connect()
+    ~~~~~~~~~~~~^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 827, in connect
+    self.sock = sock = self._new_conn()
+                       ~~~~~~~~~~~~~~^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 246, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/retry.py", line 555, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /instruments/historical/256265/5minute?from=2026-12-09+10%3A30%3A43&to=2026-12-15+10%3A30%3A43&interval=5minute&continuous=0&oi=0 (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 601, in _run_due_checkpoints
+    self._checkpoint(now, ts, checkpoint)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 642, in _checkpoint
+    snap = self._market_snapshot(now, ts, state["checkpoints"][-1]["ts"])
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 619, in _market_snapshot
+    custom_analytics.fetch_candles_cached(self.kite, token, "5minute", now), spot, minutes, ts,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 50, in fetch_candles_cached
+    candles = fetch_candles(kite, token, interval, now)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 37, in fetch_candles
+    return kite.historical_data(
+           ~~~~~~~~~~~~~~~~~~~~^
+        token, start.replace(tzinfo=None), now.replace(tzinfo=None), interval,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 687, in historical_data
+    data = self._get("market.historical",
+                     url_args={"instrument_token": instrument_token, "interval": interval},
+    ...<5 lines>...
+                         "oi": 1 if oi else 0
+                     })
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 916, in _get
+    return self._request(route, "GET", url_args=url_args, params=params, is_json=is_json)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 971, in _request
+    raise e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 959, in _request
+    r = self.reqsession.request(method,
+                                url,
+    ...<6 lines>...
+                                timeout=self.timeout,
+                                proxies=self.proxies)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /instruments/historical/256265/5minute?from=2026-12-09+10%3A30%3A43&to=2026-12-15+10%3A30%3A43&interval=5minute&continuous=0&oi=0 (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 00:00:44,703 ERROR Checkpoint 10:15 failed
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 239, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socket.py", line 977, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 8] nodename nor servname provided, or not known
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 494, in _make_request
+    raise new_e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 470, in _make_request
+    self._validate_conn(conn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 1125, in _validate_conn
+    conn.connect()
+    ~~~~~~~~~~~~^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 827, in connect
+    self.sock = sock = self._new_conn()
+                       ~~~~~~~~~~~~~~^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 246, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/retry.py", line 555, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /instruments/historical/256265/5minute?from=2026-12-09+10%3A30%3A44&to=2026-12-15+10%3A30%3A44&interval=5minute&continuous=0&oi=0 (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 601, in _run_due_checkpoints
+    self._checkpoint(now, ts, checkpoint)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 642, in _checkpoint
+    snap = self._market_snapshot(now, ts, state["checkpoints"][-1]["ts"])
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 619, in _market_snapshot
+    custom_analytics.fetch_candles_cached(self.kite, token, "5minute", now), spot, minutes, ts,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 50, in fetch_candles_cached
+    candles = fetch_candles(kite, token, interval, now)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 37, in fetch_candles
+    return kite.historical_data(
+           ~~~~~~~~~~~~~~~~~~~~^
+        token, start.replace(tzinfo=None), now.replace(tzinfo=None), interval,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 687, in historical_data
+    data = self._get("market.historical",
+                     url_args={"instrument_token": instrument_token, "interval": interval},
+    ...<5 lines>...
+                         "oi": 1 if oi else 0
+                     })
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 916, in _get
+    return self._request(route, "GET", url_args=url_args, params=params, is_json=is_json)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 971, in _request
+    raise e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 959, in _request
+    r = self.reqsession.request(method,
+                                url,
+    ...<6 lines>...
+                                timeout=self.timeout,
+                                proxies=self.proxies)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /instruments/historical/256265/5minute?from=2026-12-09+10%3A30%3A44&to=2026-12-15+10%3A30%3A44&interval=5minute&continuous=0&oi=0 (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 00:00:46,224 ERROR Checkpoint 10:15 failed
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 239, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socket.py", line 977, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 8] nodename nor servname provided, or not known
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 494, in _make_request
+    raise new_e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 470, in _make_request
+    self._validate_conn(conn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 1125, in _validate_conn
+    conn.connect()
+    ~~~~~~~~~~~~^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 827, in connect
+    self.sock = sock = self._new_conn()
+                       ~~~~~~~~~~~~~~^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 246, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/retry.py", line 555, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /instruments/historical/256265/5minute?from=2026-12-09+10%3A30%3A46&to=2026-12-15+10%3A30%3A46&interval=5minute&continuous=0&oi=0 (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 601, in _run_due_checkpoints
+    self._checkpoint(now, ts, checkpoint)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 642, in _checkpoint
+    snap = self._market_snapshot(now, ts, state["checkpoints"][-1]["ts"])
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 619, in _market_snapshot
+    custom_analytics.fetch_candles_cached(self.kite, token, "5minute", now), spot, minutes, ts,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 50, in fetch_candles_cached
+    candles = fetch_candles(kite, token, interval, now)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 37, in fetch_candles
+    return kite.historical_data(
+           ~~~~~~~~~~~~~~~~~~~~^
+        token, start.replace(tzinfo=None), now.replace(tzinfo=None), interval,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 687, in historical_data
+    data = self._get("market.historical",
+                     url_args={"instrument_token": instrument_token, "interval": interval},
+    ...<5 lines>...
+                         "oi": 1 if oi else 0
+                     })
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 916, in _get
+    return self._request(route, "GET", url_args=url_args, params=params, is_json=is_json)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 971, in _request
+    raise e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 959, in _request
+    r = self.reqsession.request(method,
+                                url,
+    ...<6 lines>...
+                                timeout=self.timeout,
+                                proxies=self.proxies)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /instruments/historical/256265/5minute?from=2026-12-09+10%3A30%3A46&to=2026-12-15+10%3A30%3A46&interval=5minute&continuous=0&oi=0 (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 00:00:47,754 ERROR Checkpoint 10:15 failed
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 239, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socket.py", line 977, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 8] nodename nor servname provided, or not known
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 494, in _make_request
+    raise new_e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 470, in _make_request
+    self._validate_conn(conn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 1125, in _validate_conn
+    conn.connect()
+    ~~~~~~~~~~~~^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 827, in connect
+    self.sock = sock = self._new_conn()
+                       ~~~~~~~~~~~~~~^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 246, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/retry.py", line 555, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /instruments/historical/256265/5minute?from=2026-12-09+10%3A30%3A47&to=2026-12-15+10%3A30%3A47&interval=5minute&continuous=0&oi=0 (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 601, in _run_due_checkpoints
+    self._checkpoint(now, ts, checkpoint)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 642, in _checkpoint
+    snap = self._market_snapshot(now, ts, state["checkpoints"][-1]["ts"])
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 619, in _market_snapshot
+    custom_analytics.fetch_candles_cached(self.kite, token, "5minute", now), spot, minutes, ts,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 50, in fetch_candles_cached
+    candles = fetch_candles(kite, token, interval, now)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 37, in fetch_candles
+    return kite.historical_data(
+           ~~~~~~~~~~~~~~~~~~~~^
+        token, start.replace(tzinfo=None), now.replace(tzinfo=None), interval,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 687, in historical_data
+    data = self._get("market.historical",
+                     url_args={"instrument_token": instrument_token, "interval": interval},
+    ...<5 lines>...
+                         "oi": 1 if oi else 0
+                     })
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 916, in _get
+    return self._request(route, "GET", url_args=url_args, params=params, is_json=is_json)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 971, in _request
+    raise e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 959, in _request
+    r = self.reqsession.request(method,
+                                url,
+    ...<6 lines>...
+                                timeout=self.timeout,
+                                proxies=self.proxies)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /instruments/historical/256265/5minute?from=2026-12-09+10%3A30%3A47&to=2026-12-15+10%3A30%3A47&interval=5minute&continuous=0&oi=0 (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 00:00:49,275 ERROR Checkpoint 10:15 failed
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 239, in _new_conn
+    sock = connection.create_connection(
+        (self._dns_host, self.port),
+    ...<2 lines>...
+        socket_options=self.socket_options,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/connection.py", line 60, in create_connection
+    for res in socket.getaddrinfo(host, port, family, socket.SOCK_STREAM):
+               ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Library/Frameworks/Python.framework/Versions/3.13/lib/python3.13/socket.py", line 977, in getaddrinfo
+    for res in _socket.getaddrinfo(host, port, family, type, proto, flags):
+               ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+socket.gaierror: [Errno 8] nodename nor servname provided, or not known
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 793, in urlopen
+    response = self._make_request(
+        conn,
+    ...<10 lines>...
+        **response_kw,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 494, in _make_request
+    raise new_e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 470, in _make_request
+    self._validate_conn(conn)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 1125, in _validate_conn
+    conn.connect()
+    ~~~~~~~~~~~~^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 827, in connect
+    self.sock = sock = self._new_conn()
+                       ~~~~~~~~~~~~~~^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connection.py", line 246, in _new_conn
+    raise NameResolutionError(self.host, self, e) from e
+urllib3.exceptions.NameResolutionError: HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 696, in send
+    resp = conn.urlopen(
+        method=request.method,
+    ...<9 lines>...
+        chunked=chunked,
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/connectionpool.py", line 847, in urlopen
+    retries = retries.increment(
+        method, url, error=new_e, _pool=self, _stacktrace=sys.exc_info()[2]
+    )
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/urllib3/util/retry.py", line 555, in increment
+    raise MaxRetryError(_pool, url, reason) from reason  # type: ignore[arg-type]
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+urllib3.exceptions.MaxRetryError: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /instruments/historical/256265/5minute?from=2026-12-09+10%3A30%3A49&to=2026-12-15+10%3A30%3A49&interval=5minute&continuous=0&oi=0 (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 601, in _run_due_checkpoints
+    self._checkpoint(now, ts, checkpoint)
+    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 642, in _checkpoint
+    snap = self._market_snapshot(now, ts, state["checkpoints"][-1]["ts"])
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/straddle_adjust.py", line 619, in _market_snapshot
+    custom_analytics.fetch_candles_cached(self.kite, token, "5minute", now), spot, minutes, ts,
+    ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 50, in fetch_candles_cached
+    candles = fetch_candles(kite, token, interval, now)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/custom_analytics.py", line 37, in fetch_candles
+    return kite.historical_data(
+           ~~~~~~~~~~~~~~~~~~~~^
+        token, start.replace(tzinfo=None), now.replace(tzinfo=None), interval,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+    )
+    ^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 687, in historical_data
+    data = self._get("market.historical",
+                     url_args={"instrument_token": instrument_token, "interval": interval},
+    ...<5 lines>...
+                         "oi": 1 if oi else 0
+                     })
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 916, in _get
+    return self._request(route, "GET", url_args=url_args, params=params, is_json=is_json)
+           ~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 971, in _request
+    raise e
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/kiteconnect/connect.py", line 959, in _request
+    r = self.reqsession.request(method,
+                                url,
+    ...<6 lines>...
+                                timeout=self.timeout,
+                                proxies=self.proxies)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 651, in request
+    resp = self.send(prep, **send_kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/sessions.py", line 784, in send
+    r = adapter.send(request, **kwargs)
+  File "/Users/sivaprasadkola/Documents/my content/NEW_FO_DB/nifty_algo_bot/venvFODB/lib/python3.13/site-packages/requests/adapters.py", line 729, in send
+    raise ConnectionError(e, request=request)
+requests.exceptions.ConnectionError: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /instruments/historical/256265/5minute?from=2026-12-09+10%3A30%3A49&to=2026-12-15+10%3A30%3A49&interval=5minute&continuous=0&oi=0 (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 00:02:31,200 INFO [dynamic_straddle] Checkpoint 10:15: PE stopped: waiting (0/1 checkpoint(s) since the stop)
+2026-12-15 00:03:38,857 WARNING Manual exit requested for strategy 8706deb4fe394122ad0c5f3cda0b5e78 (NIFTY).
+2026-12-15 00:03:38,857 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1525950CE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-15 00:03:40,128 INFO [PAPER] Simulated BUY NIFTY26D1525950CE: 65 @ 22.9
+2026-12-15 00:03:40,184 INFO [dynamic_straddle] Daily summary: 2 leg(s), 0 shift(s), net +12.20 pts, INR +1,474.57
+2026-12-15 00:03:40,185 INFO [dynamic_straddle]   CE 25950.0 (initial) in 09:31:09 @ 67.9, out 10:33:40 @ 35.15 (manual)
+2026-12-15 00:03:40,185 INFO [dynamic_straddle]   PE 25950.0 (initial) in 09:31:09 @ 69.8, out 09:37:57 @ 90.35 (stop-loss)
+2026-12-15 00:03:56,165 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 00:03:56,653 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 00:05:54,772 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 14.96
+2026-12-15 00:05:55,447 INFO Position-monitor WebSocket connected.
+2026-12-15 00:05:56,391 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 00:05:56,477 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 00:10:56,818 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 00:10:56,909 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 00:15:58,400 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:15:58,400 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 00:15:58,502 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525100PE: bid-ask spread exceeds configured limit
+2026-12-15 00:15:58,622 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:15:58,622 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 00:15:58,734 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782600PE: insufficient best bid/ask quantity for 40 (bid 48.5 x 20, ask 48.95 x 40)
+2026-12-15 00:20:59,149 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:20:59,149 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 00:20:59,265 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525100PE: bid-ask spread exceeds configured limit
+2026-12-15 00:20:59,395 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:20:59,395 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 00:20:59,527 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1781900PE: insufficient best bid/ask quantity for 40 (bid 15.7 x 20, ask 15.8 x 40)
+2026-12-15 00:25:59,827 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:25:59,828 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 00:26:00,006 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525100PE: bid-ask spread exceeds configured limit
+2026-12-15 00:26:00,240 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:26:00,240 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 00:26:00,359 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782700PE: insufficient best bid/ask quantity for 40 (bid 51.7 x 140, ask 52.05 x 20)
+2026-12-15 00:31:00,711 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:31:00,711 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 00:31:00,904 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525350PE: bid-ask spread exceeds configured limit
+2026-12-15 00:31:01,028 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:31:01,028 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 00:31:01,159 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1786000CE: insufficient best bid/ask quantity for 40 (bid 47.75 x 40, ask 47.9 x 20)
+2026-12-15 00:36:01,476 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:36:01,476 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 00:36:01,607 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525350PE: bid-ask spread exceeds configured limit
+2026-12-15 00:36:01,734 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:36:01,734 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 00:36:01,903 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782600PE: insufficient best bid/ask quantity for 40 (bid 48.35 x 20, ask 48.6 x 20)
+2026-12-15 00:41:02,256 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:41:02,256 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 00:41:02,362 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525350PE: bid-ask spread exceeds configured limit
+2026-12-15 00:41:02,487 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:41:02,487 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 00:41:02,608 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782600PE: insufficient best bid/ask quantity for 40 (bid 49 x 340, ask 49.25 x 20)
+2026-12-15 00:46:03,427 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:46:03,427 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 00:46:03,595 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525350PE: bid-ask spread exceeds configured limit
+2026-12-15 00:46:03,840 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:46:03,840 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 00:46:03,949 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782700PE: insufficient best bid/ask quantity for 40 (bid 48 x 120, ask 48.2 x 20)
+2026-12-15 00:51:04,226 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:51:04,226 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 00:51:04,340 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525350PE: bid-ask spread exceeds configured limit
+2026-12-15 00:51:04,465 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:51:04,465 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 00:51:04,686 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782700PE: insufficient best bid/ask quantity for 40 (bid 48 x 20, ask 48.25 x 20)
+2026-12-15 00:56:05,157 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:56:05,157 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 00:56:05,616 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525150PE: bid-ask spread exceeds configured limit
+2026-12-15 00:56:06,074 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 00:56:06,075 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 00:56:06,235 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782800PE: insufficient best bid/ask quantity for 40 (bid 48.75 x 100, ask 48.95 x 20)
+2026-12-15 01:01:06,824 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 01:01:06,824 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 01:01:06,952 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525400PE: bid-ask spread exceeds configured limit
+2026-12-15 01:01:07,120 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 01:01:07,121 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 01:01:07,391 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782800PE: insufficient best bid/ask quantity for 40 (bid 47.25 x 60, ask 47.5 x 20)
+2026-12-15 01:06:10,158 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 01:06:10,158 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 01:06:10,939 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525400PE: bid-ask spread exceeds configured limit
+2026-12-15 01:06:11,101 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 01:06:11,102 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 01:06:11,297 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1786200CE: insufficient best bid/ask quantity for 40 (bid 41.1 x 60, ask 41.35 x 20)
+2026-12-15 01:11:11,668 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 01:11:11,668 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 01:11:11,775 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525350PE: bid-ask spread exceeds configured limit
+2026-12-15 01:11:12,223 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 01:11:12,223 INFO SENSEX: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=20, lots per leg=2.
+2026-12-15 01:11:12,449 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782700PE: insufficient best bid/ask quantity for 40 (bid 43.5 x 20, ask 43.7 x 40)
+2026-12-15 01:16:12,850 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 01:16:12,850 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 01:16:12,993 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525350PE: bid-ask spread exceeds configured limit
+2026-12-15 01:16:13,168 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:21:13,596 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 01:21:13,597 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 01:21:13,732 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525350PE: bid-ask spread exceeds configured limit
+2026-12-15 01:21:13,927 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:26:14,341 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=neutral; selected=neutral.
+2026-12-15 01:26:14,342 INFO NIFTY: source=15minute, daily=disabled, 15m=neutral; strategy=neutral, lot size=65, lots per leg=2.
+2026-12-15 01:26:14,470 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525350PE: bid-ask spread exceeds configured limit
+2026-12-15 01:26:14,639 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:31:15,380 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:31:15,529 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:36:15,894 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:36:16,046 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:41:16,484 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:41:16,632 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:46:17,024 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:46:17,242 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:51:17,545 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:51:17,728 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:56:18,183 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 01:56:18,330 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 02:01:18,694 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 02:01:18,941 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 02:06:21,537 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 02:06:21,626 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 02:11:22,014 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 02:11:22,114 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 02:16:22,465 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 02:16:22,466 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=2.
+2026-12-15 02:16:22,571 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525400PE: bid-ask spread exceeds configured limit
+2026-12-15 02:16:22,694 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 02:16:22,694 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=20, lots per leg=2.
+2026-12-15 02:16:22,857 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782900PE: insufficient best bid/ask quantity for 40 (bid 35.65 x 20, ask 35.9 x 20)
+2026-12-15 02:21:23,185 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 02:21:23,185 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=2.
+2026-12-15 02:21:23,295 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525450PE: bid-ask spread exceeds configured limit
+2026-12-15 02:21:23,839 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 02:21:23,840 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=20, lots per leg=2.
+2026-12-15 02:21:24,034 INFO SENSEX: trade economics gross target=INR 270.42, round-trip charges=INR 98.70, spread/slippage=INR 37.20, net target=INR 134.52, minimum=INR 100.00; entry allowed.
+2026-12-15 02:21:24,034 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782900PE', 'side': 'SELL', 'qty': 40, 'instrument_token': 210708997, 'exchange': 'BFO'}
+2026-12-15 02:21:24,086 INFO [PAPER] Simulated SELL SENSEX26D1782900PE: 40 @ 32.7
+2026-12-15 02:21:24,087 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782100PE', 'side': 'BUY', 'qty': 40, 'instrument_token': 210310149, 'exchange': 'BFO'}
+2026-12-15 02:21:24,139 INFO [PAPER] Simulated BUY SENSEX26D1782100PE: 40 @ 9.95
+2026-12-15 02:28:09,803 WARNING ALERT: [WS] Strategy stop-loss hit: -10.3% - closing all legs.
+2026-12-15 02:28:09,803 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782900PE', 'side': 'BUY', 'qty': 40, 'exchange': 'BFO'}
+2026-12-15 02:28:10,038 INFO [PAPER] Simulated BUY SENSEX26D1782900PE: 40 @ 34.42
+2026-12-15 02:28:10,096 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782100PE', 'side': 'SELL', 'qty': 40, 'exchange': 'BFO'}
+2026-12-15 02:28:10,141 INFO [PAPER] Simulated SELL SENSEX26D1782100PE: 40 @ 9.6
+2026-12-15 02:36:26,590 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 02:36:26,590 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=2.
+2026-12-15 02:36:26,696 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525400PE: bid-ask spread exceeds configured limit
+2026-12-15 02:36:26,851 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 02:36:26,852 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=20, lots per leg=2.
+2026-12-15 02:36:27,001 INFO SENSEX: trade economics gross target=INR 282.39, round-trip charges=INR 98.68, spread/slippage=INR 33.38, net target=INR 150.33, minimum=INR 100.00; entry allowed.
+2026-12-15 02:36:27,001 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782900PE', 'side': 'SELL', 'qty': 40, 'instrument_token': 210708997, 'exchange': 'BFO'}
+2026-12-15 02:36:27,062 INFO [PAPER] Simulated SELL SENSEX26D1782900PE: 40 @ 33.15
+2026-12-15 02:36:27,063 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782100PE', 'side': 'BUY', 'qty': 40, 'instrument_token': 210310149, 'exchange': 'BFO'}
+2026-12-15 02:36:27,115 INFO [PAPER] Simulated BUY SENSEX26D1782100PE: 40 @ 9.4
+2026-12-15 02:49:29,885 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 02:49:29,885 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=2.
+2026-12-15 02:49:29,985 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525500PE: bid-ask spread exceeds configured limit
+2026-12-15 02:49:30,125 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 02:49:30,126 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=20, lots per leg=2.
+2026-12-15 02:49:30,246 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1783100PE: insufficient best bid/ask quantity for 40 (bid 35.8 x 20, ask 35.9 x 320)
+2026-12-15 02:49:35,236 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526000CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13521410, 'exchange': 'NFO'}
+2026-12-15 02:49:35,283 INFO [PAPER] Simulated BUY NIFTY26D1526000CE: 65 @ 40.25
+2026-12-15 02:49:35,284 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526250CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13524482, 'exchange': 'NFO'}
+2026-12-15 02:49:35,334 INFO [PAPER] Simulated SELL NIFTY26D1526250CE: 65 @ 1.1
+2026-12-15 02:49:35,485 INFO Custom run 89bf634c00e045b99660be34c7d163d4 started: {'id': '89bf634c00e045b99660be34c7d163d4', 'strategy': 'bull_call_spread', 'underlying': 'NIFTY', 'mode': 'paper', 'status': 'open', 'entry_ts': 1797320975.336044, 'spot_at_entry': 25995.95, 'lots': 1, 'lot_size': 65, 'qty': 65, 'wing_points': None, 'entry_credit_per_unit': -39.1, 'stop_loss_input_pct': 50.0, 'stop_loss_input_rupees': 2000.0, 'credit_rupees': -2541.5, 'max_loss_rupees': 2541.5, 'stop_loss_rupees': 254.15, 'stop_basis': 'global stop-loss', 'atm_strike': 26000.0, 'call_wing_points': 250.0, 'put_wing_points': 0, 'bias': 'bullish', 'net_premium': 'debit', 'strikes_label': '26000.0 / 26250.0', 'wings_label': '+250', 'expiry': '2026-12-15', 'legs': [{'symbol': 'NIFTY26D1526000CE', 'side': 'BUY', 'strike': 26000.0, 'option_type': 'CE'}, {'symbol': 'NIFTY26D1526250CE', 'side': 'SELL', 'strike': 26250.0, 'option_type': 'CE'}]}
+2026-12-15 02:52:08,790 WARNING ALERT: [WS] Strategy stop-loss hit: INR -256.75 (limit INR -254.15) - closing all legs.
+2026-12-15 02:52:08,791 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526250CE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-15 02:52:08,850 INFO [PAPER] Simulated BUY NIFTY26D1526250CE: 65 @ 1.05
+2026-12-15 02:52:08,896 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526000CE', 'side': 'SELL', 'qty': 65, 'exchange': 'NFO'}
+2026-12-15 02:52:08,947 INFO [PAPER] Simulated SELL NIFTY26D1526000CE: 65 @ 36.25
+2026-12-15 02:55:00,611 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 02:55:00,611 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=2.
+2026-12-15 02:55:00,707 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525450PE: bid-ask spread exceeds configured limit
+2026-12-15 02:55:01,932 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 02:55:01,932 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=20, lots per leg=2.
+2026-12-15 02:55:02,095 INFO SENSEX: trade economics gross target=INR 258.45, round-trip charges=INR 98.66, spread/slippage=INR 24.96, net target=INR 134.83, minimum=INR 100.00; entry allowed.
+2026-12-15 02:55:02,095 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1783000PE', 'side': 'SELL', 'qty': 40, 'instrument_token': 210737925, 'exchange': 'BFO'}
+2026-12-15 02:55:02,226 INFO [PAPER] Simulated SELL SENSEX26D1783000PE: 40 @ 32.0
+2026-12-15 02:55:02,227 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782200PE', 'side': 'BUY', 'qty': 40, 'instrument_token': 210383621, 'exchange': 'BFO'}
+2026-12-15 02:55:02,299 INFO [PAPER] Simulated BUY SENSEX26D1782200PE: 40 @ 10.2
+2026-12-15 03:04:03,041 WARNING ALERT: [WS] Strategy stop-loss hit: -10.3% - closing all legs.
+2026-12-15 03:04:03,042 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1783000PE', 'side': 'BUY', 'qty': 40, 'exchange': 'BFO'}
+2026-12-15 03:04:03,375 INFO [PAPER] Simulated BUY SENSEX26D1783000PE: 40 @ 33.95
+2026-12-15 03:04:03,425 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782200PE', 'side': 'SELL', 'qty': 40, 'exchange': 'BFO'}
+2026-12-15 03:04:03,490 INFO [PAPER] Simulated SELL SENSEX26D1782200PE: 40 @ 9.8
+2026-12-15 03:04:33,468 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 03:04:33,468 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=2.
+2026-12-15 03:04:33,721 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525450PE: bid-ask spread exceeds configured limit
+2026-12-15 03:04:33,946 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 03:04:33,946 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=20, lots per leg=2.
+2026-12-15 03:04:34,235 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1782200PE: insufficient best bid/ask quantity for 40 (bid 9.4 x 460, ask 9.5 x 20)
+2026-12-15 03:04:54,529 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526000CE', 'side': 'BUY', 'qty': 65, 'instrument_token': 13521410, 'exchange': 'NFO'}
+2026-12-15 03:04:54,675 INFO [PAPER] Simulated BUY NIFTY26D1526000CE: 65 @ 24.1
+2026-12-15 03:04:54,675 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526250CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 13524482, 'exchange': 'NFO'}
+2026-12-15 03:04:54,753 INFO [PAPER] Simulated SELL NIFTY26D1526250CE: 65 @ 0.8
+2026-12-15 03:04:54,803 INFO Custom run 7852f8c3b04b4efd9fbb301dfe48e145 started: {'id': '7852f8c3b04b4efd9fbb301dfe48e145', 'strategy': 'bull_call_spread', 'underlying': 'NIFTY', 'mode': 'paper', 'status': 'open', 'entry_ts': 1797321894.754108, 'spot_at_entry': 25984, 'lots': 1, 'lot_size': 65, 'qty': 65, 'wing_points': None, 'entry_credit_per_unit': -23.2, 'stop_loss_input_pct': 50.0, 'stop_loss_input_rupees': 2000.0, 'credit_rupees': -1508.0, 'max_loss_rupees': 1508.0, 'stop_loss_rupees': 150.8, 'stop_basis': 'global stop-loss', 'atm_strike': 26000.0, 'call_wing_points': 250.0, 'put_wing_points': 0, 'bias': 'bullish', 'net_premium': 'debit', 'strikes_label': '26000.0 / 26250.0', 'wings_label': '+250', 'expiry': '2026-12-15', 'legs': [{'symbol': 'NIFTY26D1526000CE', 'side': 'BUY', 'strike': 26000.0, 'option_type': 'CE'}, {'symbol': 'NIFTY26D1526250CE', 'side': 'SELL', 'strike': 26250.0, 'option_type': 'CE'}]}
+2026-12-15 03:05:15,664 WARNING ALERT: [WS] Strategy stop-loss hit: INR -165.75 (limit INR -150.80) - closing all legs.
+2026-12-15 03:05:15,665 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526250CE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-15 03:05:15,713 INFO [PAPER] Simulated BUY NIFTY26D1526250CE: 65 @ 0.8
+2026-12-15 03:05:15,784 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D1526000CE', 'side': 'SELL', 'qty': 65, 'exchange': 'NFO'}
+2026-12-15 03:05:15,837 INFO [PAPER] Simulated SELL NIFTY26D1526000CE: 65 @ 22.05
+2026-12-15 03:10:04,652 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 03:10:04,652 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=2.
+2026-12-15 03:10:04,769 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525450PE: bid-ask spread exceeds configured limit
+2026-12-15 03:10:04,940 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 03:10:04,940 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=20, lots per leg=2.
+2026-12-15 03:10:05,178 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1783000PE: insufficient best bid/ask quantity for 40 (bid 33.25 x 20, ask 33.35 x 800)
+2026-12-15 03:15:05,554 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 03:15:05,555 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=65, lots per leg=2.
+2026-12-15 03:15:05,663 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1525450PE: bid-ask spread exceeds configured limit
+2026-12-15 03:15:05,823 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 03:15:05,823 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bullish, lot size=20, lots per leg=2.
+2026-12-15 03:15:05,886 WARNING ALERT: SENSEX: proposed strategy overlaps an already-open contract and was skipped to keep strategy P&L separable.
+2026-12-15 04:06:34,133 ERROR Connection error: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 04:06:34,133 ERROR Position-monitor WebSocket error: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 04:06:34,133 ERROR Connection closed: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 04:06:34,134 WARNING Position-monitor WebSocket closed: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 04:06:35,456 INFO Position-monitor WebSocket connected.
+2026-12-15 04:09:29,575 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 04:09:29,575 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=65, lots per leg=2.
+2026-12-15 04:09:29,688 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1526200CE: bid-ask spread exceeds configured limit
+2026-12-15 04:09:29,853 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 04:09:29,853 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=20, lots per leg=2.
+2026-12-15 04:09:29,967 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1785400CE: insufficient best bid/ask quantity for 40 (bid 161 x 20, ask 161.5 x 20)
+2026-12-15 04:14:30,347 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 04:14:30,347 INFO NIFTY: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=65, lots per leg=2.
+2026-12-15 04:14:30,458 WARNING NIFTY: trade economics unavailable; entry skipped: NIFTY26D1526200CE: bid-ask spread exceeds configured limit
+2026-12-15 04:14:30,621 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bullish; selected=bullish.
+2026-12-15 04:14:30,621 INFO SENSEX: source=15minute, daily=disabled, 15m=bullish; strategy=bull_call, lot size=20, lots per leg=2.
+2026-12-15 04:14:30,721 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1784500CE: insufficient best bid/ask quantity for 40 (bid 497.25 x 20, ask 498.05 x 100)
+2026-12-15 04:45:06,763 WARNING ALERT: Intraday square-off started. No new entries will be placed; all open strategies are being closed.
+2026-12-15 04:45:06,763 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782900PE', 'side': 'BUY', 'qty': 40, 'exchange': 'BFO'}
+2026-12-15 04:45:06,961 INFO [PAPER] Simulated BUY SENSEX26D1782900PE: 40 @ 27.7
+2026-12-15 04:45:07,133 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1782100PE', 'side': 'SELL', 'qty': 40, 'exchange': 'BFO'}
+2026-12-15 04:45:07,184 INFO [PAPER] Simulated SELL SENSEX26D1782100PE: 40 @ 7.1
+2026-12-15 05:00:07,514 WARNING ALERT: Daily summary 2026-12-15
+Orders attempted: 21
+Filled: 21
+Failed/unwound: 0
+Daily P&L: -933.4311241280001
+Open positions at close: 0
+Reminder: cross-check fills against Kite's own Tradebook, not just this ledger.
+2026-12-15 05:00:07,515 WARNING ALERT: Market closed. Trading worker finished; dashboard remains online.
+2026-12-15 05:00:07,729 ERROR Connection closed: None - None
+2026-12-15 05:00:07,730 WARNING Position-monitor WebSocket closed: None None
+2026-12-15 22:45:14,600 WARNING ALERT: Bot starting in PAPER mode. Opening India VIX: 14.5
+2026-12-15 22:45:15,274 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 22:45:15,378 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 22:45:16,605 INFO Position-monitor WebSocket connected.
+2026-12-15 22:50:15,822 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 22:50:15,956 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 22:50:17,740 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225800CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 15021570, 'exchange': 'NFO'}
+2026-12-15 22:50:17,819 INFO [PAPER] Simulated SELL NIFTY26D2225800CE: 65 @ 221.15
+2026-12-15 22:50:17,820 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225800PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 15021826, 'exchange': 'NFO'}
+2026-12-15 22:50:17,897 INFO [PAPER] Simulated SELL NIFTY26D2225800PE: 65 @ 157.55
+2026-12-15 22:50:18,203 INFO [dynamic_straddle] Entered short 25800.0 straddle: CE @ 221.15 (SL 287.5), PE @ 157.55 (SL 204.8)
+2026-12-15 22:50:18,210 INFO Custom run 88d7f2c95a6c44e49e5aa6c0eca1f902 started: {'id': '88d7f2c95a6c44e49e5aa6c0eca1f902', 'strategy': 'dynamic_straddle', 'underlying': 'NIFTY', 'mode': 'paper', 'status': 'open', 'entry_ts': 1797393017.899175, 'spot_at_entry': 25822.75, 'lots': 1, 'lot_size': 65, 'qty': 65, 'wing_points': None, 'entry_credit_per_unit': 379.7, 'stop_loss_input_pct': None, 'stop_loss_input_rupees': None, 'credit_rupees': 24680.5, 'max_loss_rupees': None, 'stop_loss_rupees': 14808.3, 'stop_basis': 'run backstop', 'stop_summary': '30% per leg', 'atm_strike': 25800.0, 'call_wing_points': 0, 'put_wing_points': 0, 'managed': 'dynamic_straddle', 'expiry': '2026-12-22', 'legs': [{'symbol': 'NIFTY26D2225800CE', 'side': 'SELL', 'strike': 25800.0, 'option_type': 'CE'}, {'symbol': 'NIFTY26D2225800PE', 'side': 'SELL', 'strike': 25800.0, 'option_type': 'PE'}], 'state': {'phase': 'STRADDLE', 'shift_count': 0, 'stopped_side': None, 'last_stop_ts': None, 'halted': False, 'halt_reason': None, 'finished': False, 'ce_sold': False, 'pe_sold': False, 'legs': [{'id': 'L1', 'side': 'CE', 'strike': 25800.0, 'symbol': 'NIFTY26D2225800CE', 'token': 15021570, 'qty': 65, 'role': 'initial', 'entry_price': 221.15, 'sl_price': 287.5, 'sl_kind': 'initial', 'status': 'OPEN', 'opened_ts': 1797393017.899175, 'closed_ts': None, 'exit_price': None, 'exit_reason': None, 'pnl': None, 'shift_no': None}, {'id': 'L2', 'side': 'PE', 'strike': 25800.0, 'symbol': 'NIFTY26D2225800PE', 'token': 15021826, 'qty': 65, 'role': 'initial', 'entry_price': 157.55, 'sl_price': 204.8, 'sl_kind': 'initial', 'status': 'OPEN', 'opened_ts': 1797393017.899175, 'closed_ts': None, 'exit_price': None, 'exit_reason': None, 'pnl': None, 'shift_no': None}], 'checkpoints': [{'label': 'entry', 'ts': 1797393017.899175, 'spot': 25822.75, 'high': 25822.75, 'low': 25822.75, 'vwap': None, 'decision': 'entry'}], 'done_checkpoints': [], 'events': [{'ts': 1797393017.899175, 'kind': 'leg-open', 'text': 'SELL CE 25800.0 @ 221.15'}, {'ts': 1797393017.899175, 'kind': 'leg-open', 'text': 'SELL PE 25800.0 @ 157.55'}], 'log': [{'ts': 1797393017.899175, 'msg': 'Entered short 25800.0 straddle: CE @ 221.15 (SL 287.5), PE @ 157.55 (SL 204.8)'}]}}
+2026-12-15 22:55:46,453 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 22:55:46,579 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:00:47,019 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:00:47,143 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:06:53,036 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 23:06:53,037 WARNING ALERT: VIX quote connection failed. New entries paused; retrying in 30 seconds. Position monitor remains running, but protection depends on price-feed connectivity.
+2026-12-15 23:07:23,050 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 23:07:53,060 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 23:08:23,069 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 23:08:53,079 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 23:09:23,088 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 23:09:53,097 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 23:10:23,206 WARNING ALERT: VIX quotes restored. Normal entry checks resumed.
+2026-12-15 23:10:23,580 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:10:23,713 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:10:42,455 WARNING Manual exit requested for strategy 88d7f2c95a6c44e49e5aa6c0eca1f902 (NIFTY).
+2026-12-15 23:10:42,456 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225800CE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-15 23:10:42,902 INFO [PAPER] Simulated BUY NIFTY26D2225800CE: 65 @ 187.75
+2026-12-15 23:10:43,086 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225800PE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-15 23:10:43,202 INFO [PAPER] Simulated BUY NIFTY26D2225800PE: 65 @ 197.05
+2026-12-15 23:10:43,290 INFO [dynamic_straddle] Daily summary: 2 leg(s), 0 shift(s), net +4.95 pts, INR -548.69
+2026-12-15 23:10:43,291 INFO [dynamic_straddle]   CE 25800.0 (initial) in 09:20:17 @ 221.15, out 09:40:43 @ 218.95 (manual)
+2026-12-15 23:10:43,291 INFO [dynamic_straddle]   PE 25800.0 (initial) in 09:20:17 @ 157.55, out 09:40:43 @ 154.8 (manual)
+2026-12-15 23:10:53,036 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225750CE', 'side': 'SELL', 'qty': 65, 'instrument_token': 15018498, 'exchange': 'NFO'}
+2026-12-15 23:10:53,144 INFO [PAPER] Simulated SELL NIFTY26D2225750CE: 65 @ 207.35
+2026-12-15 23:10:53,145 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225750PE', 'side': 'SELL', 'qty': 65, 'instrument_token': 15018754, 'exchange': 'NFO'}
+2026-12-15 23:10:53,311 INFO [PAPER] Simulated SELL NIFTY26D2225750PE: 65 @ 175.0
+2026-12-15 23:10:53,412 INFO [dynamic_straddle] Entered short 25750.0 straddle: CE @ 207.35 (SL 269.55), PE @ 175 (SL 227.5)
+2026-12-15 23:10:53,419 INFO Custom run 4d43421e952343e89ae4deb6d9064906 started: {'id': '4d43421e952343e89ae4deb6d9064906', 'strategy': 'dynamic_straddle', 'underlying': 'NIFTY', 'mode': 'paper', 'status': 'open', 'entry_ts': 1797394253.320992, 'spot_at_entry': 25750.6, 'lots': 1, 'lot_size': 65, 'qty': 65, 'wing_points': None, 'entry_credit_per_unit': 382.95, 'stop_loss_input_pct': None, 'stop_loss_input_rupees': None, 'credit_rupees': 24891.75, 'max_loss_rupees': None, 'stop_loss_rupees': 14935.05, 'stop_basis': 'run backstop', 'stop_summary': '30% per leg', 'atm_strike': 25750.0, 'call_wing_points': 0, 'put_wing_points': 0, 'managed': 'dynamic_straddle', 'expiry': '2026-12-22', 'legs': [{'symbol': 'NIFTY26D2225750CE', 'side': 'SELL', 'strike': 25750.0, 'option_type': 'CE'}, {'symbol': 'NIFTY26D2225750PE', 'side': 'SELL', 'strike': 25750.0, 'option_type': 'PE'}], 'state': {'phase': 'STRADDLE', 'shift_count': 0, 'stopped_side': None, 'last_stop_ts': None, 'halted': False, 'halt_reason': None, 'finished': False, 'ce_sold': False, 'pe_sold': False, 'legs': [{'id': 'L1', 'side': 'CE', 'strike': 25750.0, 'symbol': 'NIFTY26D2225750CE', 'token': 15018498, 'qty': 65, 'role': 'initial', 'entry_price': 207.35, 'sl_price': 269.55, 'sl_kind': 'initial', 'status': 'OPEN', 'opened_ts': 1797394253.320992, 'closed_ts': None, 'exit_price': None, 'exit_reason': None, 'pnl': None, 'shift_no': None}, {'id': 'L2', 'side': 'PE', 'strike': 25750.0, 'symbol': 'NIFTY26D2225750PE', 'token': 15018754, 'qty': 65, 'role': 'initial', 'entry_price': 175.0, 'sl_price': 227.5, 'sl_kind': 'initial', 'status': 'OPEN', 'opened_ts': 1797394253.320992, 'closed_ts': None, 'exit_price': None, 'exit_reason': None, 'pnl': None, 'shift_no': None}], 'checkpoints': [{'label': 'entry', 'ts': 1797394253.320992, 'spot': 25750.6, 'high': 25750.6, 'low': 25750.6, 'vwap': None, 'decision': 'entry'}], 'done_checkpoints': [], 'events': [{'ts': 1797394253.320992, 'kind': 'leg-open', 'text': 'SELL CE 25750.0 @ 207.35'}, {'ts': 1797394253.320992, 'kind': 'leg-open', 'text': 'SELL PE 25750.0 @ 175'}], 'log': [{'ts': 1797394253.320992, 'msg': 'Entered short 25750.0 straddle: CE @ 207.35 (SL 269.55), PE @ 175 (SL 227.5)'}]}}
+2026-12-15 23:11:32,005 ERROR Connection error: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:11:32,005 ERROR Position-monitor WebSocket error: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:11:32,005 ERROR Connection closed: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:11:32,005 WARNING Position-monitor WebSocket closed: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:11:33,351 INFO Position-monitor WebSocket connected.
+2026-12-15 23:15:54,429 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:15:54,628 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:20:55,066 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:20:55,253 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:25:55,858 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:25:56,020 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:30:56,604 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:30:56,790 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:35:57,353 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:35:57,487 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:41:27,508 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 23:41:27,508 WARNING ALERT: VIX quote connection failed. New entries paused; retrying in 30 seconds. Position monitor remains running, but protection depends on price-feed connectivity.
+2026-12-15 23:42:27,522 WARNING VIX quote unavailable; pausing entries and retrying: HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /quote?i=NSE%3AINDIA+VIX (Caused by NameResolutionError("HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)"))
+2026-12-15 23:42:57,634 WARNING ALERT: VIX quotes restored. Normal entry checks resumed.
+2026-12-15 23:42:58,025 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:42:58,159 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:43:09,617 ERROR Connection error: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:43:09,618 ERROR Position-monitor WebSocket error: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:43:09,618 ERROR Connection closed: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:43:09,618 WARNING Position-monitor WebSocket closed: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:43:10,990 INFO Position-monitor WebSocket connected.
+2026-12-15 23:45:00,380 INFO [dynamic_straddle] Checkpoint 10:15: hold: no change
+2026-12-15 23:47:59,068 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:47:59,243 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=unconfirmed; entry skipped.
+2026-12-15 23:51:10,282 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1784000CE', 'side': 'BUY', 'qty': 20, 'instrument_token': 210830085, 'exchange': 'BFO'}
+2026-12-15 23:51:10,413 INFO [PAPER] Simulated BUY SENSEX26D1784000CE: 20 @ 333.4
+2026-12-15 23:51:10,414 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1784800CE', 'side': 'SELL', 'qty': 20, 'instrument_token': 210971909, 'exchange': 'BFO'}
+2026-12-15 23:51:10,560 INFO [PAPER] Simulated SELL SENSEX26D1784800CE: 20 @ 84.1
+2026-12-15 23:51:10,939 INFO Custom run db8563acf8dc4eca92d27a52228a67d6 started: {'id': 'db8563acf8dc4eca92d27a52228a67d6', 'strategy': 'bull_call_spread', 'underlying': 'SENSEX', 'mode': 'paper', 'status': 'open', 'entry_ts': 1797396670.5614002, 'spot_at_entry': 83970.17, 'lots': 1, 'lot_size': 20, 'qty': 20, 'wing_points': None, 'entry_credit_per_unit': -248.45000000000002, 'stop_loss_input_pct': 50.0, 'stop_loss_input_rupees': 2000.0, 'credit_rupees': -4969.0, 'max_loss_rupees': 4969.0, 'stop_loss_rupees': 496.9, 'stop_basis': 'global stop-loss', 'atm_strike': 84000.0, 'call_wing_points': 800.0, 'put_wing_points': 0, 'bias': 'bullish', 'net_premium': 'debit', 'strikes_label': '84000.0 / 84800.0', 'wings_label': '+800', 'expiry': '2026-12-17', 'legs': [{'symbol': 'SENSEX26D1784000CE', 'side': 'BUY', 'strike': 84000.0, 'option_type': 'CE'}, {'symbol': 'SENSEX26D1784800CE', 'side': 'SELL', 'strike': 84800.0, 'option_type': 'CE'}]}
+2026-12-15 23:52:27,248 ERROR Connection error: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:52:27,248 ERROR Position-monitor WebSocket error: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:52:27,248 ERROR Connection closed: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:52:27,249 WARNING Position-monitor WebSocket closed: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:52:28,815 INFO Position-monitor WebSocket connected.
+2026-12-15 23:53:22,735 ERROR Connection error: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:53:22,735 ERROR Position-monitor WebSocket error: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:53:22,736 ERROR Connection closed: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:53:22,736 WARNING Position-monitor WebSocket closed: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-15 23:53:23,955 INFO Position-monitor WebSocket connected.
+2026-12-16 00:29:55,060 WARNING Manual exit requested for strategy db8563acf8dc4eca92d27a52228a67d6 (SENSEX).
+2026-12-16 00:29:55,061 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1784800CE', 'side': 'BUY', 'qty': 20, 'exchange': 'BFO'}
+2026-12-16 00:30:02,065 ERROR [PAPER] No order book for BFO:SENSEX26D1784800CE; order not filled: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)
+2026-12-16 00:30:02,068 WARNING ALERT: [WS] Strategy exit incomplete; remaining legs: SENSEX26D1784800CE, SENSEX26D1784000CE. They remain monitored and will be retried.
+2026-12-16 00:30:22,194 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1784800CE', 'side': 'BUY', 'qty': 20, 'exchange': 'BFO'}
+2026-12-16 00:30:22,456 INFO [PAPER] Simulated BUY SENSEX26D1784800CE: 20 @ 70.85
+2026-12-16 00:30:22,543 INFO [PAPER] Simulating market order: {'symbol': 'SENSEX26D1784000CE', 'side': 'SELL', 'qty': 20, 'exchange': 'BFO'}
+2026-12-16 00:30:22,590 INFO [PAPER] Simulated SELL SENSEX26D1784000CE: 20 @ 296.25
+2026-12-16 00:30:35,948 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-12-16 00:30:35,948 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=2.
+2026-12-16 00:30:36,016 WARNING ALERT: NIFTY: proposed strategy overlaps an already-open contract and was skipped to keep strategy P&L separable.
+2026-12-16 00:30:36,101 INFO SENSEX: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-12-16 00:30:36,102 INFO SENSEX: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=20, lots per leg=2.
+2026-12-16 00:30:36,220 WARNING SENSEX: trade economics unavailable; entry skipped: SENSEX26D1783100PE: insufficient best bid/ask quantity for 40 (bid 73.3 x 20, ask 73.55 x 380)
+2026-12-16 00:31:11,709 ERROR Connection error: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-16 00:31:11,709 ERROR Position-monitor WebSocket error: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-16 00:31:11,710 ERROR Connection closed: 1006 - connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-16 00:31:11,710 WARNING Position-monitor WebSocket closed: 1006 connection was closed uncleanly (peer dropped the TCP connection without previous WebSocket closing handshake)
+2026-12-16 00:31:12,811 INFO Position-monitor WebSocket connected.
+2026-12-16 00:35:36,508 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-12-16 00:35:36,509 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=2.
+2026-12-16 00:35:36,706 INFO NIFTY: trade economics gross target=INR 3749.85, round-trip charges=INR 190.74, spread/slippage=INR 432.90, net target=INR 3126.21, minimum=INR 100.00; entry allowed.
+2026-12-16 00:35:36,707 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225800PE', 'side': 'BUY', 'qty': 130, 'instrument_token': 15021826, 'exchange': 'NFO'}
+2026-12-16 00:35:36,762 INFO [PAPER] Simulated BUY NIFTY26D2225800PE: 130 @ 179.65
+2026-12-16 00:35:36,763 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225550PE', 'side': 'SELL', 'qty': 130, 'instrument_token': 15001858, 'exchange': 'NFO'}
+2026-12-16 00:35:36,812 INFO [PAPER] Simulated SELL NIFTY26D2225550PE: 130 @ 83.1
+2026-12-16 00:45:00,941 INFO [dynamic_straddle] Checkpoint 11:15: hold: no change
+2026-12-16 01:45:00,733 INFO [dynamic_straddle] Checkpoint 12:15: hold: no change
+2026-12-16 02:45:01,005 INFO [dynamic_straddle] Checkpoint 13:15: hold: no change
+2026-12-16 03:45:00,873 INFO [dynamic_straddle] Checkpoint 14:15: CE 25750.0 at 155.85: SL tightened to 167.85; PE 25750.0 at 204.05: SL tightened to 216.05
+2026-12-16 03:45:00,874 INFO [dynamic_straddle] CE 25750.0 SL -> 167.85 (gamma)
+2026-12-16 03:45:00,874 INFO [dynamic_straddle] PE 25750.0 SL -> 216.05 (gamma)
+2026-12-16 03:59:19,366 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225750CE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-16 03:59:19,556 INFO [PAPER] Simulated BUY NIFTY26D2225750CE: 65 @ 168.9
+2026-12-16 03:59:19,610 INFO [dynamic_straddle] PE 25750.0 SL trailed to cost 175
+2026-12-16 03:59:19,611 INFO [dynamic_straddle] Stop-loss hit on CE 25750.0 (initial) at 168.9
+2026-12-16 03:59:19,611 WARNING ALERT: Dynamic straddle: SL hit on CE 25750.0 at 168.9
+2026-12-16 03:59:20,621 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225750PE', 'side': 'BUY', 'qty': 65, 'exchange': 'NFO'}
+2026-12-16 03:59:20,675 INFO [PAPER] Simulated BUY NIFTY26D2225750PE: 65 @ 186.0
+2026-12-16 03:59:20,734 INFO [dynamic_straddle] Stop-loss hit on PE 25750.0 (initial) at 186.0
+2026-12-16 03:59:20,734 WARNING ALERT: Dynamic straddle: SL hit on PE 25750.0 at 186
+2026-12-16 03:59:20,740 INFO [dynamic_straddle] All legs are closed: strategy finished
+2026-12-16 03:59:20,745 INFO [dynamic_straddle] Daily summary: 2 leg(s), 0 shift(s), net +27.45 pts, INR +1,632.42
+2026-12-16 03:59:20,746 INFO [dynamic_straddle]   CE 25750.0 (initial) in 09:40:53 @ 207.35, out 14:29:19 @ 168.9 (stop-loss)
+2026-12-16 03:59:20,746 INFO [dynamic_straddle]   PE 25750.0 (initial) in 09:40:53 @ 175, out 14:29:20 @ 186.0 (stop-loss)
+2026-12-16 03:59:47,514 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-12-16 03:59:47,514 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=2.
+2026-12-16 03:59:47,719 INFO NIFTY: trade economics gross target=INR 3502.20, round-trip charges=INR 179.82, spread/slippage=INR 373.75, net target=INR 2948.63, minimum=INR 100.00; entry allowed.
+2026-12-16 03:59:47,719 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225700PE', 'side': 'BUY', 'qty': 130, 'instrument_token': 15018242, 'exchange': 'NFO'}
+2026-12-16 03:59:47,775 INFO [PAPER] Simulated BUY NIFTY26D2225700PE: 130 @ 161.25
+2026-12-16 03:59:47,776 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225450PE', 'side': 'SELL', 'qty': 130, 'instrument_token': 14992642, 'exchange': 'NFO'}
+2026-12-16 03:59:47,851 INFO [PAPER] Simulated SELL NIFTY26D2225450PE: 130 @ 71.05
+2026-12-16 04:12:19,089 WARNING Manual exit requested for strategy d5dd47be55064f269881272116d96969 (NIFTY).
+2026-12-16 04:12:19,089 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225550PE', 'side': 'BUY', 'qty': 130, 'exchange': 'NFO'}
+2026-12-16 04:12:19,402 INFO [PAPER] Simulated BUY NIFTY26D2225550PE: 130 @ 109.7
+2026-12-16 04:12:19,532 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225800PE', 'side': 'SELL', 'qty': 130, 'exchange': 'NFO'}
+2026-12-16 04:12:19,591 INFO [PAPER] Simulated SELL NIFTY26D2225800PE: 130 @ 226.85
+2026-12-16 04:12:49,792 INFO NIFTY: regime calculation source=15minute, daily=disabled, 15m=bearish; selected=bearish.
+2026-12-16 04:12:49,792 INFO NIFTY: source=15minute, daily=disabled, 15m=bearish; strategy=bear_put, lot size=65, lots per leg=2.
+2026-12-16 04:12:49,954 INFO NIFTY: trade economics gross target=INR 3289.65, round-trip charges=INR 173.18, spread/slippage=INR 336.83, net target=INR 2779.64, minimum=INR 100.00; entry allowed.
+2026-12-16 04:12:49,954 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225650PE', 'side': 'BUY', 'qty': 130, 'instrument_token': 15009282, 'exchange': 'NFO'}
+2026-12-16 04:12:50,008 INFO [PAPER] Simulated BUY NIFTY26D2225650PE: 130 @ 149.2
+2026-12-16 04:12:50,009 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225400PE', 'side': 'SELL', 'qty': 130, 'instrument_token': 14992130, 'exchange': 'NFO'}
+2026-12-16 04:12:50,068 INFO [PAPER] Simulated SELL NIFTY26D2225400PE: 130 @ 64.8
+2026-12-16 04:45:29,704 WARNING ALERT: Intraday square-off started. No new entries will be placed; all open strategies are being closed.
+2026-12-16 04:45:29,705 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225450PE', 'side': 'BUY', 'qty': 130, 'exchange': 'NFO'}
+2026-12-16 04:45:29,961 INFO [PAPER] Simulated BUY NIFTY26D2225450PE: 130 @ 76.0
+2026-12-16 04:45:30,047 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225700PE', 'side': 'SELL', 'qty': 130, 'exchange': 'NFO'}
+2026-12-16 04:45:30,105 INFO [PAPER] Simulated SELL NIFTY26D2225700PE: 130 @ 169.0
+2026-12-16 04:45:30,161 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225400PE', 'side': 'BUY', 'qty': 130, 'exchange': 'NFO'}
+2026-12-16 04:45:30,218 INFO [PAPER] Simulated BUY NIFTY26D2225400PE: 130 @ 63.35
+2026-12-16 04:45:30,276 INFO [PAPER] Simulating market order: {'symbol': 'NIFTY26D2225650PE', 'side': 'SELL', 'qty': 130, 'exchange': 'NFO'}
+2026-12-16 04:45:30,406 INFO [PAPER] Simulated SELL NIFTY26D2225650PE: 130 @ 145.95
+2026-12-16 05:00:00,667 WARNING ALERT: Daily summary 2026-12-16
+Orders attempted: 17
+Filled: 16
+Failed/unwound: 1
+Daily P&L: 2785.3625009244956
+Open positions at close: 0
+Reminder: cross-check fills against Kite's own Tradebook, not just this ledger.
+2026-12-16 05:00:00,668 WARNING ALERT: Market closed. Trading worker finished; dashboard remains online.
+2026-12-16 05:00:00,772 ERROR Connection closed: None - None
+2026-12-16 05:00:00,773 WARNING Position-monitor WebSocket closed: None None
