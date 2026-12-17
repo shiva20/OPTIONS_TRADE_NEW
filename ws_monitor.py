@@ -43,6 +43,7 @@ import config
 import risk_settings
 from kiteconnect import KiteTicker
 from alerts import send_alert
+import order_execution
 from order_execution import place_order_leg
 from paper_fill import round_trip_charges
 from trade_ledger import log_trade
@@ -85,6 +86,7 @@ class PositionMonitor:
         self.watched_prices = {}            # instrument_token -> last_price
         self.exits_in_progress = set()       # strategy IDs currently being closed
         self.manual_exit_results = {}
+        self._last_reconciliation_issue = None
         self._last_snapshot_write = 0.0
 
         self._safety_timer = None
@@ -744,6 +746,13 @@ class PositionMonitor:
             self.strategies[strategy_id] = {
                 "underlying": underlying,
                 "tokens": tokens,
+                "expected_quantities": {
+                    token: qty if leg["side"] == "BUY" else -qty
+                    for token, leg, _, _, qty in registrations
+                },
+                "expected_symbols": {
+                    token: leg["symbol"] for token, leg, _, _, _ in registrations
+                },
                 "lots": max(leg["qty"] for leg in legs) / lot_size,
                 "exit_pending": False,
                 "next_retry_at": 0,
@@ -878,6 +887,11 @@ class PositionMonitor:
                         current["quantity"] = remaining_qty if pos["quantity"] > 0 else -remaining_qty
                         current["buy_value"] = pos["buy_value"] * ratio
                         current["sell_value"] = pos["sell_value"] * ratio
+                    strategy = self.strategies.get(strategy_id)
+                    if strategy:
+                        strategy.setdefault("expected_quantities", {})[token] = (
+                            remaining_qty if pos["quantity"] > 0 else -remaining_qty
+                        )
                 if realized_pnl is not None:
                     self._add_realized(strategy_id, realized_pnl)
                     self.risk_manager.update_pnl(realized_pnl)
@@ -895,6 +909,8 @@ class PositionMonitor:
             current = self.strategies.get(strategy_id)
             if current:
                 current["tokens"].discard(token)
+                current.setdefault("expected_quantities", {}).pop(token, None)
+                current.setdefault("expected_symbols", {}).pop(token, None)
         try:
             if token not in self.watched_tokens:
                 self.kws.unsubscribe([token])
@@ -952,6 +968,10 @@ class PositionMonitor:
                     "strategy_id": strategy_id,
                 }
                 strategy["tokens"].add(token)
+                strategy.setdefault("expected_quantities", {})[token] = (
+                    qty if leg["side"] == "BUY" else -qty
+                )
+                strategy.setdefault("expected_symbols", {})[token] = leg["symbol"]
         self._subscribe_tokens(set(entries))
         self._write_snapshot()
         return {token: price for token, (_, price) in entries.items()}
@@ -998,13 +1018,45 @@ class PositionMonitor:
                 else:
                     paper_tokens.update(strategy["tokens"])
         if config.MODE == "paper" and not live_tokens:
+            self._write_broker_reconciliation({
+                "status": "not-applicable",
+                "mode": config.MODE,
+                "checked_at": datetime.datetime.now(
+                    config.MARKET_TIMEZONE
+                ).isoformat(timespec="seconds"),
+                "message": "Broker reconciliation is available for live trading only.",
+                "broker_positions": [],
+                "open_orders": [],
+                "mismatches": [],
+            })
             return
 
         try:
             net = get_live_positions(self.kite_rest)
         except Exception as e:
             logging.error(f"refresh_positions REST call failed: {e}")
+            self._reconcile_broker_state(None, error=str(e))
             return
+
+        with self.lock:
+            if self.exits_in_progress:
+                # Do not compare snapshots captured midway through a multi-leg exit.
+                return
+            expected = {}
+            for strategy_id, strategy in self.strategies.items():
+                if self._strategy_mode(strategy) != "live":
+                    continue
+                quantities = strategy.get("expected_quantities", {})
+                symbols = strategy.get("expected_symbols", {})
+                for token in strategy["tokens"]:
+                    expected[token] = {
+                        "symbol": symbols.get(token, str(token)),
+                        "quantity": quantities.get(token, 0),
+                        "strategy_id": strategy_id,
+                    }
+        if not order_execution.entry_batch_in_flight():
+            self._reconcile_broker_state(net, expected)
+
         if config.MODE == "paper":
             net = [pos for pos in net if pos["instrument_token"] in live_tokens]
         else:
@@ -1067,6 +1119,9 @@ class PositionMonitor:
                 }
                 if confirmed_closed:
                     strategy["tokens"].difference_update(confirmed_closed)
+                    for token in confirmed_closed:
+                        strategy.setdefault("expected_quantities", {}).pop(token, None)
+                        strategy.setdefault("expected_symbols", {}).pop(token, None)
                     externally_changed.append((strategy_id, confirmed_closed))
                     strategy["exit_pending"] = bool(strategy["tokens"])
                     strategy["next_retry_at"] = 0
@@ -1102,6 +1157,153 @@ class PositionMonitor:
             self._notify_closed(strategy_id, {**strategy, "exit_reason": strategy.get("exit_reason") or "closed-at-broker"})
 
         self._write_snapshot()
+
+    def _write_broker_reconciliation(self, data):
+        try:
+            with open(config.BROKER_RECONCILIATION_FILE, "w") as f:
+                json.dump(data, f)
+        except OSError:
+            logging.exception("Could not write broker reconciliation snapshot")
+
+    def _reconcile_broker_state(self, broker_positions, expected=None, error=None):
+        checked_at = datetime.datetime.now(config.MARKET_TIMEZONE).isoformat(timespec="seconds")
+        broker_rows = [
+            {
+                "symbol": position.get("tradingsymbol"),
+                "quantity": position.get("quantity"),
+                "instrument_token": position.get("instrument_token"),
+            }
+            for position in (broker_positions or []) if position.get("quantity")
+        ]
+        try:
+            orders = self.kite_rest.orders()
+        except Exception as order_error:
+            error = error or f"Could not read broker orders: {order_error}"
+            orders = []
+        orders = orders or []
+
+        if error:
+            result = {
+                "status": "unavailable",
+                "mode": config.MODE,
+                "checked_at": checked_at,
+                "message": error,
+                "broker_positions": broker_rows,
+                "open_orders": [],
+                "mismatches": [],
+            }
+            issue = ("unavailable", error)
+        else:
+            expected = expected or {}
+            actual = {
+                position["instrument_token"]: position
+                for position in broker_positions
+                if position.get("quantity")
+            }
+            mismatches = []
+            for token in sorted(set(expected) | set(actual)):
+                bot_leg = expected.get(token)
+                broker_leg = actual.get(token)
+                expected_qty = bot_leg["quantity"] if bot_leg else 0
+                broker_qty = broker_leg["quantity"] if broker_leg else 0
+                if expected_qty != broker_qty:
+                    mismatches.append({
+                        "symbol": (bot_leg or {}).get("symbol")
+                        or (broker_leg or {}).get("tradingsymbol", str(token)),
+                        "expected_quantity": expected_qty,
+                        "broker_quantity": broker_qty,
+                        "strategy_id": (bot_leg or {}).get("strategy_id"),
+                    })
+
+            terminal = {"COMPLETE", "REJECTED", "CANCELLED"}
+            all_orders = [
+                {
+                    "order_id": order.get("order_id"),
+                    "symbol": order.get("tradingsymbol"),
+                    "side": order.get("transaction_type"),
+                    "quantity": order.get("quantity"),
+                    "filled_quantity": order.get("filled_quantity") or 0,
+                    "pending_quantity": max(
+                        0, (order.get("quantity") or 0) - (order.get("filled_quantity") or 0)
+                    ),
+                    "status": order.get("status", "UNKNOWN"),
+                    "tag": order.get("tag"),
+                    "message": order.get("status_message") or order.get("status_message_raw"),
+                }
+                for order in orders
+            ]
+            open_orders = [
+                order for order in all_orders
+                if (order["status"] or "UNKNOWN").upper() not in terminal
+            ]
+            for order in open_orders:
+                mismatches.append({
+                    "symbol": order["symbol"] or "Unknown order",
+                    "expected_quantity": 0,
+                    "broker_quantity": order["filled_quantity"],
+                    "order_id": order["order_id"],
+                    "status": order["status"],
+                    "pending_quantity": order["pending_quantity"],
+                })
+            incomplete_complete_orders = [
+                order for order in all_orders
+                if (order["status"] or "").upper() == "COMPLETE"
+                and order["filled_quantity"] != order["quantity"]
+            ]
+            for order in incomplete_complete_orders:
+                mismatches.append({
+                    "symbol": order["symbol"] or "Unknown order",
+                    "expected_quantity": order["quantity"],
+                    "broker_quantity": order["filled_quantity"],
+                    "order_id": order["order_id"],
+                    "status": order["status"],
+                    "pending_quantity": order["pending_quantity"],
+                })
+
+            result = {
+                "status": "mismatch" if mismatches else "matched",
+                "mode": config.MODE,
+                "checked_at": checked_at,
+                "message": (
+                    "Broker positions or orders differ from bot tracking."
+                    if mismatches else "Broker positions and orders are reconciled."
+                ),
+                "broker_positions": broker_rows,
+                "open_orders": open_orders,
+                "recent_orders": all_orders[-20:],
+                "mismatches": mismatches,
+            }
+            issue = (
+                "mismatch",
+                tuple(
+                    (item.get("symbol"), item.get("expected_quantity"),
+                     item.get("broker_quantity"), item.get("order_id"),
+                     item.get("status"), item.get("pending_quantity"))
+                    for item in mismatches
+                ),
+            ) if mismatches else None
+
+        result["automatic_entries_paused"] = risk_settings.automatic_entries_paused()
+        if issue:
+            try:
+                risk_settings.set_automatic_entries_paused(True)
+                result["automatic_entries_paused"] = risk_settings.automatic_entries_paused()
+            except OSError as pause_error:
+                logging.exception("Could not pause automatic entries after broker mismatch")
+                result["automatic_entries_paused"] = False
+                result["pause_error"] = str(pause_error)
+                send_alert(
+                    "CRITICAL: broker reconciliation failed and automatic entries "
+                    "could not be paused. Stop the bot and check Kite immediately."
+                )
+            if issue != self._last_reconciliation_issue:
+                send_alert(
+                    "CRITICAL: broker state does not match the bot or could not be "
+                    "verified. Automatic entries paused; check Kite orders and "
+                    "positions before resuming."
+                )
+        self._last_reconciliation_issue = issue
+        self._write_broker_reconciliation(result)
 
     # --- REST safety net, runs regardless of WebSocket health ---
 

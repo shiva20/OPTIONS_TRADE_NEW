@@ -399,11 +399,14 @@ class IndependentModeTests(unittest.TestCase):
         monitor.risk_manager = Mock()
         monitor.kws = Mock()
         monitor.kite_rest = Mock()
+        monitor.kite_rest.orders.return_value = []
         monitor.watched_tokens = set()
         monitor.subscribed_tokens = {1, 2}
         monitor.exits_in_progress = set()
         monitor.manual_exit_results = {}
         monitor._write_snapshot = Mock()
+        monitor._write_broker_reconciliation = Mock()
+        monitor._last_reconciliation_issue = None
         monitor.positions = {
             1: {"tradingsymbol": "PAPER", "quantity": -75, "buy_value": 0, "sell_value": 750,
                 "last_price": 9, "strategy_id": "paper-run"},
@@ -411,8 +414,14 @@ class IndependentModeTests(unittest.TestCase):
                 "last_price": 11, "strategy_id": "live-run"},
         }
         monitor.strategies = {
-            "paper-run": {"underlying": "NIFTY", "tokens": {1}, "lots": 1, "mode": "paper"},
-            "live-run": {"underlying": "NIFTY", "tokens": {2}, "lots": 1, "mode": "live"},
+            "paper-run": {
+                "underlying": "NIFTY", "tokens": {1}, "lots": 1, "mode": "paper",
+                "expected_quantities": {1: -75}, "expected_symbols": {1: "PAPER"},
+            },
+            "live-run": {
+                "underlying": "NIFTY", "tokens": {2}, "lots": 1, "mode": "live",
+                "expected_quantities": {2: -75}, "expected_symbols": {2: "REAL"},
+            },
         }
         self.bot_mode = bot_mode
         return monitor
@@ -421,7 +430,12 @@ class IndependentModeTests(unittest.TestCase):
         monitor = self.monitor_with("live")
         broker = [{"instrument_token": 2, "tradingsymbol": "REAL", "quantity": -75,
                    "buy_value": 0, "sell_value": 900, "last_price": 10}]
-        with patch.object(config, "MODE", "live"), patch("ws_monitor.get_live_positions", return_value=broker):
+        with (
+            patch.object(config, "MODE", "live"),
+            patch("ws_monitor.get_live_positions", return_value=broker),
+            patch("ws_monitor.risk_settings.automatic_entries_paused", return_value=False),
+            patch("ws_monitor.risk_settings.set_automatic_entries_paused"),
+        ):
             monitor.refresh_positions()
         self.assertEqual(set(monitor.strategies), {"paper-run", "live-run"})
         self.assertEqual(monitor.positions[1]["tradingsymbol"], "PAPER")
@@ -435,7 +449,11 @@ class IndependentModeTests(unittest.TestCase):
             {"instrument_token": 99, "tradingsymbol": "UNRELATED", "quantity": 50,
              "buy_value": 100, "sell_value": 0, "last_price": 2},
         ]
-        with patch.object(config, "MODE", "paper"), patch("ws_monitor.get_live_positions", return_value=broker):
+        with (
+            patch.object(config, "MODE", "paper"),
+            patch("ws_monitor.get_live_positions", return_value=broker),
+            patch("ws_monitor.risk_settings.set_automatic_entries_paused"),
+        ):
             monitor.refresh_positions()
         self.assertNotIn("live-run", monitor.strategies)
         self.assertIn("paper-run", monitor.strategies)

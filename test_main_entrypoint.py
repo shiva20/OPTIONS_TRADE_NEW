@@ -79,8 +79,8 @@ class MainEntrypointTests(unittest.TestCase):
             patch.object(main, "market_now", return_value=datetime.datetime(
                 2026, 11, 17, 11, 0, tzinfo=main.config.MARKET_TIMEZONE,
             )),
-            patch.object(main.risk_settings, "automatic_entries_paused",
-                         side_effect=[False, False, True]),
+            patch.object(main, "_automatic_entry_block_reason",
+                         side_effect=[None, None, "automatic entries are paused"]),
             patch.object(main.risk_settings, "get", side_effect={
                 "ENTRY_REGIME_SOURCE": "15minute", "LOTS_PER_STRATEGY": 1,
             }.__getitem__),
@@ -132,6 +132,7 @@ class MainEntrypointTests(unittest.TestCase):
                     patch.object(main, "market_now", return_value=datetime.datetime(
                         2026, 11, 17, 12, 0, tzinfo=main.config.MARKET_TIMEZONE,
                     )),
+                    patch.object(main, "_automatic_entry_block_reason", return_value=None),
                     patch.object(main, "send_alert"),
                     patch.object(main, "send_daily_summary"),
                     patch.object(main.time, "sleep"),
@@ -185,6 +186,7 @@ class MainEntrypointTests(unittest.TestCase):
         for error in (main.ConnectionError("DNS unavailable"), main.Timeout("quote timeout")):
             with (
                 self.subTest(error=type(error).__name__),
+                patch.object(main.config, "MODE", "paper"),
                 patch.object(main, "RiskManager") as risk_class,
                 patch.object(main, "PositionMonitor") as monitor_class,
                 patch.object(main, "get_instrument_token", return_value=123),
@@ -195,6 +197,7 @@ class MainEntrypointTests(unittest.TestCase):
                     for hour, minute in [(14, 55), (14, 56), (15, 15)]
                 ]),
                 patch.object(main, "_write_status_snapshot") as status,
+                patch.object(main, "_automatic_entry_block_reason", return_value=None),
                 patch.object(main, "send_alert") as alert,
                 patch.object(main, "send_daily_summary"),
                 patch.object(main.time, "sleep"),

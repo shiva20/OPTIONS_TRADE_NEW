@@ -236,6 +236,10 @@
   .kv dt { color: var(--muted); margin: 0; }
   .kv dd { margin: 0; font-family: 'IBM Plex Mono', monospace; text-align: right; }
   .panel-body.scroll-x { overflow-x: auto; }
+  .reconciliation { margin: 0 14px 12px; padding: 9px 11px; border: 1px solid var(--border); border-radius: 4px; }
+  .reconciliation.alert { border-color: rgba(232,169,68,0.55); }
+  .reconciliation ul { margin: 6px 0 0; padding-left: 18px; }
+  .reconciliation li { margin: 3px 0; overflow-wrap: anywhere; }
 </style>
 </head>
 <body>
@@ -283,6 +287,9 @@
       </table>
       <div id="positionsEmpty" class="empty" style="display:none;">No open positions.</div>
       <p id="positionsUpdated" class="note">Waiting for position prices.</p>
+      <div id="brokerReconciliation" class="reconciliation" role="status" aria-live="polite">
+        Waiting for broker reconciliation.
+      </div>
       <p id="exitMessage" class="note" role="status" aria-live="polite"></p>
     </div>
   </section>
@@ -460,6 +467,7 @@ let activeUnderlying = UNDERLYINGS[0];
 let activePageTab = "dashboard";
 const exitRequestsInFlight = new Set();
 let lastManualExit = null;
+let brokerReconciliationState = null;
 
 function fmtNum(n, digits = 2) {
   if (n === null || n === undefined || n === "") return "-";
@@ -522,6 +530,7 @@ async function refreshPositions() {
     console.error(error);
     return;
   }
+  await refreshBrokerReconciliation();
   total.textContent = pnlSign(data.total_unrealised);
   total.className = "value mono " + pnlClass(data.total_unrealised);
   updated.textContent = !data.available
@@ -614,6 +623,82 @@ async function requestStrategyExit(id, underlying, legs, mode) {
   } finally {
     exitRequestsInFlight.delete(id);
     await refreshPositions();
+  }
+}
+
+async function refreshBrokerReconciliation() {
+  const host = document.getElementById("brokerReconciliation");
+  try {
+    const res = await fetch("/api/broker-reconciliation", {cache: "no-store"});
+    if (!res.ok) throw new Error(`Broker reconciliation request failed: ${res.status}`);
+    const data = await res.json();
+    brokerReconciliationState = data;
+    if (data.automatic_entries_paused !== undefined) {
+      setAutomaticEntriesPaused(data.automatic_entries_paused);
+    }
+    host.replaceChildren();
+    if (data.status === "not-applicable") {
+      host.hidden = true;
+      return;
+    }
+    host.hidden = false;
+    host.className = "reconciliation" + (data.status === "matched" ? "" : " alert");
+    const heading = document.createElement("strong");
+    heading.textContent = data.status === "matched" ? "Kite reconciliation: matched"
+      : data.status === "mismatch" ? "Kite reconciliation: mismatch"
+      : data.status === "stale" ? "Kite reconciliation: stale"
+      : "Kite reconciliation: unavailable";
+    const summary = document.createElement("div");
+    summary.textContent = `${data.message || ""} Checked: ${data.checked_at || "not yet"}`
+      + (data.automatic_entries_paused ? " Automatic entries are paused." : "");
+    host.append(heading, summary);
+
+    const rows = [];
+    (data.mismatches || []).forEach(item => {
+      rows.push(`${item.symbol}: bot expects ${item.expected_quantity}, Kite reports ${item.broker_quantity}`
+        + (item.order_id ? `; order ${item.order_id} ${item.status}, filled ${item.broker_quantity}, remaining ${item.pending_quantity}` : ""));
+    });
+    (data.open_orders || []).forEach(order => {
+      rows.push(`Order ${order.order_id || "-"} ${order.side || ""} ${order.symbol || ""}: ${order.status}, filled ${order.filled_quantity}/${order.quantity}, remaining ${order.pending_quantity}`
+        + (order.message ? ` (${order.message})` : ""));
+    });
+    if (!(data.mismatches || []).length && !(data.open_orders || []).length
+        && (data.broker_positions || []).length) {
+      rows.push("Kite net positions: " + data.broker_positions
+        .map(pos => `${pos.symbol} ${pos.quantity > 0 ? "+" : ""}${pos.quantity}`)
+        .join(", "));
+    }
+    if (data.pause_error) rows.push("Could not persist automatic-entry pause: " + data.pause_error);
+    if (rows.length) {
+      const list = document.createElement("ul");
+      rows.forEach(text => {
+        const item = document.createElement("li");
+        item.textContent = text;
+        list.append(item);
+      });
+      host.append(list);
+    }
+    if ((data.recent_orders || []).length) {
+      const details = document.createElement("details");
+      const summary = document.createElement("summary");
+      summary.textContent = "Recent Kite order statuses and fills";
+      details.append(summary);
+      const list = document.createElement("ul");
+      data.recent_orders.slice().reverse().forEach(order => {
+        const item = document.createElement("li");
+        item.textContent = `Order ${order.order_id || "-"} ${order.side || ""} ${order.symbol || ""}: ${order.status}, filled ${order.filled_quantity}/${order.quantity}, remaining ${order.pending_quantity}`
+          + (order.message ? ` (${order.message})` : "");
+        list.append(item);
+      });
+      details.append(list);
+      host.append(details);
+    }
+  } catch (error) {
+    brokerReconciliationState = {status: "unavailable"};
+    host.hidden = false;
+    host.className = "reconciliation alert";
+    host.textContent = "Could not load broker reconciliation. Check Kite orders and positions before resuming automatic entries.";
+    console.error(error);
   }
 }
 
@@ -930,6 +1015,12 @@ function setAutomaticEntriesPaused(paused) {
 }
 
 document.getElementById("autoEntryBtn").addEventListener("click", async () => {
+  if (automaticEntriesPaused
+      && brokerReconciliationState
+      && ["mismatch", "unavailable", "stale"].includes(brokerReconciliationState.status)) {
+    setRiskMsg("Automatic entries remain paused until Kite reconciliation is available and matched.", "bad");
+    return;
+  }
   try {
     const res = await fetch("/api/automatic-entry-pause", {
       method: "POST",

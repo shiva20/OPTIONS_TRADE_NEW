@@ -134,6 +134,22 @@ def _write_status_snapshot(
         pass  # dashboard visibility is a nice-to-have, not worth crashing the bot over
 
 
+def _automatic_entry_block_reason():
+    if risk_settings.automatic_entries_paused():
+        return "automatic entries are paused"
+    if config.MODE != "live":
+        return None
+    reconciliation = risk_settings.broker_reconciliation_state()
+    if reconciliation.get("status") == "matched":
+        return None
+    try:
+        risk_settings.set_automatic_entries_paused(True)
+    except OSError:
+        logging.exception("Could not persist automatic-entry pause")
+        return "broker state is unverified and the automatic-entry pause could not be saved"
+    return reconciliation.get("message") or "broker state is unverified"
+
+
 def run_trading_day(kite, kite_monitor):
     """Run one market session using already-authenticated Kite clients."""
     risk = RiskManager()
@@ -208,11 +224,12 @@ def run_trading_day(kite, kite_monitor):
             send_alert("VIX quotes restored. Normal entry checks resumed.")
             vix_feed_failed = False
 
-        if risk_settings.automatic_entries_paused():
-            logging.info("Automatic entries paused; open-position management remains active.")
+        pause_reason = _automatic_entry_block_reason()
+        if pause_reason:
+            logging.info("Automatic entries paused (%s); open-position management remains active.", pause_reason)
             _write_status_snapshot(
                 risk, opening_vix, current_vix,
-                regimes={u: "automatic entries paused" for u in config.UNDERLYINGS},
+                regimes={u: f"automatic entries paused ({pause_reason})" for u in config.UNDERLYINGS},
                 phase="automatic-entries-paused",
             )
             time.sleep(30)
@@ -239,8 +256,9 @@ def run_trading_day(kite, kite_monitor):
 
         regimes = {}
         for underlying, meta in config.UNDERLYINGS.items():
-            if risk_settings.automatic_entries_paused():
-                regimes[underlying] = "automatic entries paused"
+            pause_reason = _automatic_entry_block_reason()
+            if pause_reason:
+                regimes[underlying] = f"automatic entries paused ({pause_reason})"
                 break
             # The previous underlying may have consumed the remaining risk
             # capacity during this same loop cycle.
@@ -306,9 +324,13 @@ def run_trading_day(kite, kite_monitor):
                 logging.info("%s: risk gate changed during entry checks; entry skipped.", underlying)
                 continue
 
-            if risk_settings.automatic_entries_paused():
-                logging.info("%s: automatic entries paused during order checks; entry skipped.", underlying)
-                regimes[underlying] = "automatic entries paused"
+            pause_reason = _automatic_entry_block_reason()
+            if pause_reason:
+                logging.info(
+                    "%s: automatic entries paused during order checks (%s); entry skipped.",
+                    underlying, pause_reason,
+                )
+                regimes[underlying] = f"automatic entries paused ({pause_reason})"
                 continue
 
             results = execute_legs(kite, legs, underlying, strategy)

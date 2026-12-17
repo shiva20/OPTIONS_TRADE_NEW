@@ -176,6 +176,38 @@ def api_positions():
     return data
 
 
+@app.get("/api/broker-reconciliation")
+def api_broker_reconciliation():
+    if not os.path.exists(config.BROKER_RECONCILIATION_FILE):
+        return {
+            "status": "unavailable" if config.MODE == "live" else "not-applicable",
+            "mode": config.MODE,
+            "message": "Broker reconciliation has not run yet.",
+            "broker_positions": [],
+            "open_orders": [],
+            "mismatches": [],
+            "automatic_entries_paused": risk_settings.automatic_entries_effectively_paused(),
+        }
+    try:
+        with open(config.BROKER_RECONCILIATION_FILE) as f:
+            data = json.load(f)
+    except (OSError, ValueError) as error:
+        return {
+            "status": "unavailable",
+            "mode": config.MODE,
+            "message": f"Could not read broker reconciliation snapshot: {error}",
+            "broker_positions": [],
+            "open_orders": [],
+            "mismatches": [],
+            "automatic_entries_paused": risk_settings.automatic_entries_effectively_paused(),
+        }
+    data["automatic_entries_paused"] = risk_settings.automatic_entries_effectively_paused()
+    if config.MODE == "live":
+        data = risk_settings.broker_reconciliation_state()
+        data["automatic_entries_paused"] = risk_settings.automatic_entries_effectively_paused()
+    return data
+
+
 @app.post("/api/strategies/{strategy_id}/exit")
 def api_exit_strategy(strategy_id: str, x_exit_token: str = Header(default="")):
     if not secrets.compare_digest(x_exit_token, _exit_token):
@@ -297,7 +329,7 @@ def api_risk_settings():
         "settings": risk_settings.describe(),
         "history": risk_settings.recent_history(),
         "kill_switch": risk_settings.kill_switch_active(),
-        "automatic_entries_paused": risk_settings.automatic_entries_paused(),
+        "automatic_entries_paused": risk_settings.automatic_entries_effectively_paused(),
     }
 
 
@@ -345,14 +377,27 @@ def api_update_kill_switch(payload: KillSwitchUpdate):
 
 @app.get("/api/automatic-entry-pause")
 def api_automatic_entry_pause():
-    return {"paused": risk_settings.automatic_entries_paused()}
+    return {"paused": risk_settings.automatic_entries_effectively_paused()}
 
 
 @app.post("/api/automatic-entry-pause")
 def api_update_automatic_entry_pause(payload: AutomaticEntryPauseUpdate):
+    if (
+        not payload.paused
+        and config.MODE == "live"
+        and risk_settings.broker_reconciliation_state().get("status") != "matched"
+    ):
+        return JSONResponse(
+            {
+                "paused": True,
+                "changed": False,
+                "message": "Kite reconciliation must be fresh and matched before resuming automatic entries.",
+            },
+            status_code=409,
+        )
     changed = risk_settings.set_automatic_entries_paused(payload.paused)
     return {
-        "paused": risk_settings.automatic_entries_paused(),
+        "paused": risk_settings.automatic_entries_effectively_paused(),
         "changed": changed,
     }
 

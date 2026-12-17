@@ -427,6 +427,37 @@ def automatic_entries_paused():
     return os.path.exists(config.AUTO_ENTRIES_PAUSED_FILE)
 
 
+def broker_reconciliation_state():
+    """Return the latest broker check, treating missing or stale data as unsafe."""
+    if config.MODE != "live":
+        return {"status": "not-applicable", "message": "Broker reconciliation is only required in live mode."}
+    try:
+        with open(config.BROKER_RECONCILIATION_FILE) as f:
+            data = json.load(f)
+        checked_at = datetime.datetime.fromisoformat(data["checked_at"])
+        if checked_at.tzinfo is None:
+            raise ValueError("reconciliation timestamp has no timezone")
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        return {"status": "unavailable", "message": f"Broker reconciliation unavailable: {error}"}
+
+    age = (datetime.datetime.now(config.MARKET_TIMEZONE) -
+           checked_at.astimezone(config.MARKET_TIMEZONE)).total_seconds()
+    if age < 0 or age > config.BROKER_RECONCILIATION_MAX_AGE_SECONDS:
+        return {
+            **data,
+            "status": "stale",
+            "message": "Broker reconciliation is stale; waiting for a fresh broker check.",
+        }
+    return data
+
+
+def automatic_entries_effectively_paused():
+    """Includes a fail-closed block whenever live broker state is unverified."""
+    if automatic_entries_paused():
+        return True
+    return config.MODE == "live" and broker_reconciliation_state().get("status") != "matched"
+
+
 def set_automatic_entries_paused(paused):
     """Returns True if the pause state actually changed."""
     was = automatic_entries_paused()

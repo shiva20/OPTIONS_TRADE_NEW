@@ -13,6 +13,7 @@ trades.csv via trade_ledger.log_trade(), which is the file to check for a
 clean, structured "what did the bot do" view (see README).
 """
 import logging
+import threading
 import time
 from logging.handlers import RotatingFileHandler
 
@@ -20,6 +21,14 @@ import config
 from alerts import send_alert
 from paper_fill import simulate_market_fill
 from trade_ledger import log_trade
+
+_entry_batch_lock = threading.Lock()
+_entry_batches_in_flight = 0
+
+
+def entry_batch_in_flight():
+    with _entry_batch_lock:
+        return _entry_batches_in_flight > 0
 
 handler = RotatingFileHandler("trades.log", maxBytes=5_000_000, backupCount=5)
 logging.basicConfig(
@@ -180,6 +189,17 @@ def execute_legs(kite, legs, underlying, regime, tag=None, mode=None):
     immediately unwinds those filled legs rather than leaving a naked
     position sitting in your account unmonitored by the strategy that was
     supposed to manage it."""
+    global _entry_batches_in_flight
+    with _entry_batch_lock:
+        _entry_batches_in_flight += 1
+    try:
+        return _execute_legs(kite, legs, underlying, regime, tag, mode)
+    finally:
+        with _entry_batch_lock:
+            _entry_batches_in_flight -= 1
+
+
+def _execute_legs(kite, legs, underlying, regime, tag=None, mode=None):
     tag = tag or f"{underlying}-{regime}"
     mode = mode or config.MODE
     results = []

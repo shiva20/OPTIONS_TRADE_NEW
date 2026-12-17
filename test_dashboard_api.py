@@ -1,3 +1,4 @@
+import datetime
 import json
 import os
 import tempfile
@@ -203,7 +204,7 @@ class DashboardRiskApiTests(unittest.TestCase):
             patch.object(dashboard.risk_settings, "describe", return_value=settings),
             patch.object(dashboard.risk_settings, "recent_history", return_value=history),
             patch.object(dashboard.risk_settings, "kill_switch_active", return_value=True),
-            patch.object(dashboard.risk_settings, "automatic_entries_paused", return_value=True),
+            patch.object(dashboard.risk_settings, "automatic_entries_effectively_paused", return_value=True),
         ):
             response = dashboard.api_risk_settings()
 
@@ -293,7 +294,7 @@ class DashboardRiskApiTests(unittest.TestCase):
     def test_automatic_entry_pause_get_and_update(self):
         with patch.object(
             dashboard.risk_settings,
-            "automatic_entries_paused",
+            "automatic_entries_effectively_paused",
             side_effect=[False, True],
         ):
             get_response = dashboard.api_automatic_entry_pause()
@@ -314,6 +315,24 @@ class DashboardRiskApiTests(unittest.TestCase):
         with self.assertRaises(ValidationError):
             dashboard.AutomaticEntryPauseUpdate(paused="true")
 
+    def test_live_pause_cannot_be_cleared_until_reconciliation_matches(self):
+        with (
+            patch.object(config, "MODE", "live"),
+            patch.object(
+                dashboard.risk_settings,
+                "broker_reconciliation_state",
+                return_value={"status": "mismatch"},
+            ),
+            patch.object(dashboard.risk_settings, "set_automatic_entries_paused") as set_pause,
+        ):
+            response = dashboard.api_update_automatic_entry_pause(
+                dashboard.AutomaticEntryPauseUpdate(paused=False)
+            )
+
+        self.assertEqual(response.status_code, 409)
+        self.assertTrue(json.loads(response.body)["paused"])
+        set_pause.assert_not_called()
+
     def test_automatic_entry_pause_persists_and_records_changes(self):
         with (
             tempfile.TemporaryDirectory() as directory,
@@ -332,6 +351,55 @@ class DashboardRiskApiTests(unittest.TestCase):
         self.assertEqual([row["label"] for row in history], [
             "Automatic entries pause", "Automatic entries pause",
         ])
+
+    def test_broker_reconciliation_returns_saved_snapshot(self):
+        snapshot = {
+            "status": "mismatch",
+            "mismatches": [{"symbol": "NIFTY-CE", "expected_quantity": -65, "broker_quantity": 0}],
+        }
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(config, "BROKER_RECONCILIATION_FILE", os.path.join(directory, "reconciliation.json")),
+            patch.object(dashboard.risk_settings, "automatic_entries_effectively_paused", return_value=True),
+        ):
+            with open(config.BROKER_RECONCILIATION_FILE, "w") as file:
+                json.dump(snapshot, file)
+            response = dashboard.api_broker_reconciliation()
+
+        self.assertEqual(response["status"], "mismatch")
+        self.assertEqual(response["mismatches"], snapshot["mismatches"])
+        self.assertTrue(response["automatic_entries_paused"])
+
+    def test_live_broker_reconciliation_must_be_fresh(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(config, "MODE", "live"),
+            patch.object(config, "BROKER_RECONCILIATION_FILE", os.path.join(directory, "reconciliation.json")),
+            patch.object(config, "AUTO_ENTRIES_PAUSED_FILE", os.path.join(directory, "pause")),
+        ):
+            fresh = {
+                "status": "matched",
+                "checked_at": datetime.datetime.now(config.MARKET_TIMEZONE).isoformat(),
+            }
+            with open(config.BROKER_RECONCILIATION_FILE, "w") as file:
+                json.dump(fresh, file)
+            self.assertEqual(risk_settings.broker_reconciliation_state()["status"], "matched")
+            self.assertFalse(risk_settings.automatic_entries_effectively_paused())
+
+            stale = {
+                "status": "matched",
+                "recent_orders": [{"order_id": "order-1", "status": "COMPLETE"}],
+                "checked_at": (
+                    datetime.datetime.now(config.MARKET_TIMEZONE)
+                    - datetime.timedelta(seconds=config.BROKER_RECONCILIATION_MAX_AGE_SECONDS + 1)
+                ).isoformat(),
+            }
+            with open(config.BROKER_RECONCILIATION_FILE, "w") as file:
+                json.dump(stale, file)
+            state = risk_settings.broker_reconciliation_state()
+            self.assertEqual(state["status"], "stale")
+            self.assertEqual(state["recent_orders"], stale["recent_orders"])
+            self.assertTrue(risk_settings.automatic_entries_effectively_paused())
 
     def test_entry_interval_and_flat_settings_validation_and_persistence(self):
         with (

@@ -150,6 +150,15 @@ entries until resumed. Manual/custom entries and management of open positions,
 including dynamic-strategy adjustments, continue. This is separate from
 **Stop new trades**, which blocks all new orders.
 
+In live mode, the dashboard also shows the latest broker reconciliation:
+Kite net positions and current order statuses/fill quantities compared with
+the bot's tracked live legs. A position mismatch, an unfinished order, or an
+unavailable broker check automatically pauses scheduled entries and raises
+an alert. Once the broker state is matched and reviewed, resume automatic
+entries manually; the reconciliation pause does not automatically clear.
+Checks older than 90 seconds are treated as stale and also block live
+automatic entries until a fresh broker check succeeds.
+
 In **Risk management > Entry filters > Regime source**, choose **Both
 (must agree)** (default), **Daily only**, or **15-minute only**. Save to
 apply to subsequent entry checks without another restart once this version

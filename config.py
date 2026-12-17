@@ -68,6 +68,8 @@ MAX_LOTS_PER_UNDERLYING = 2        # cap total exposure per underlying across al
 MAX_OPEN_POSITIONS = 2
 KILL_SWITCH_FILE = "KILL_SWITCH"   # create this empty file to force-stop the bot
 AUTO_ENTRIES_PAUSED_FILE = "PAUSE_AUTOMATIC_ENTRIES"  # pauses scheduled entries only
+BROKER_RECONCILIATION_FILE = "broker_reconciliation.json"
+BROKER_RECONCILIATION_MAX_AGE_SECONDS = 90
 
 # --- Position-level exits (independent of what the strategy/regime says) ---
 STOP_LOSS_PCT = 50                 # close a position after losing 50% of entry premium

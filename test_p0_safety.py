@@ -95,6 +95,7 @@ class OrderFillTests(unittest.TestCase):
         calls = []
 
         def place(_kite, leg, tag=None, mode=None):
+            self.assertTrue(order_execution.entry_batch_in_flight())
             calls.append(dict(leg))
             if len(calls) == 1:
                 return {"status": "partial", "filled_quantity": 3, "error": "cancelled"}
@@ -108,6 +109,7 @@ class OrderFillTests(unittest.TestCase):
             order_execution.execute_legs(object(), [leg], "NIFTY", "bearish")
 
         self.assertEqual(calls[1], {"symbol": "NIFTY-CE", "side": "BUY", "qty": 3, "exchange": "NFO"})
+        self.assertFalse(order_execution.entry_batch_in_flight())
 
 
 class StrategyRiskTests(unittest.TestCase):
@@ -117,6 +119,8 @@ class StrategyRiskTests(unittest.TestCase):
         self.monitor.lock = threading.Lock()
         self.monitor.risk_manager = self.risk
         self.monitor.kite_rest = object()
+        self.monitor._last_reconciliation_issue = None
+        self.monitor._write_broker_reconciliation = Mock()
         self.monitor.kws = FakeTicker()
         self.monitor.watched_tokens = set()
         self.monitor.watched_prices = {}
@@ -265,6 +269,7 @@ class StrategyRiskTests(unittest.TestCase):
                 {"instrument_token": 1, "quantity": 0},
                 {"instrument_token": 2, "quantity": 0},
             ]),
+            patch("ws_monitor.risk_settings.set_automatic_entries_paused"),
             patch("ws_monitor.place_order_leg") as place,
         ):
             self.monitor._safety_check()
@@ -604,6 +609,7 @@ class StrategyRiskTests(unittest.TestCase):
         with (
             patch("ws_monitor.config.MODE", "live"),
             patch("ws_monitor.get_live_positions", return_value=broker_positions),
+            patch("ws_monitor.order_execution.entry_batch_in_flight", return_value=True),
             patch("ws_monitor.send_alert"),
         ):
             self.monitor.refresh_positions()
@@ -612,6 +618,65 @@ class StrategyRiskTests(unittest.TestCase):
         self.assertEqual(strategy["tokens"], {2})
         self.assertTrue(strategy["exit_pending"])
         self.assertEqual(strategy["next_retry_at"], 0)
+
+
+class BrokerReconciliationTests(unittest.TestCase):
+    def setUp(self):
+        self.monitor = PositionMonitor.__new__(PositionMonitor)
+        self.monitor.kite_rest = Mock()
+        self.monitor._last_reconciliation_issue = None
+        self.monitor._write_broker_reconciliation = Mock()
+
+    def test_position_or_unfilled_order_mismatch_pauses_automatic_entries(self):
+        self.monitor.kite_rest.orders.return_value = [{
+            "order_id": "order-1",
+            "tradingsymbol": "NIFTY-CE",
+            "transaction_type": "BUY",
+            "quantity": 65,
+            "filled_quantity": 20,
+            "status": "OPEN",
+            "tag": "dyn-sl",
+        }]
+        with (
+            patch("ws_monitor.risk_settings.automatic_entries_paused", side_effect=[False, True]),
+            patch("ws_monitor.risk_settings.set_automatic_entries_paused", return_value=True) as pause,
+            patch("ws_monitor.send_alert") as alert,
+        ):
+            self.monitor._reconcile_broker_state(
+                [{"instrument_token": 1, "tradingsymbol": "NIFTY-CE", "quantity": -45}],
+                {1: {"symbol": "NIFTY-CE", "quantity": -65, "strategy_id": "strategy-1"}},
+            )
+
+        result = self.monitor._write_broker_reconciliation.call_args.args[0]
+        self.assertEqual(result["status"], "mismatch")
+        self.assertTrue(result["automatic_entries_paused"])
+        self.assertEqual(len(result["mismatches"]), 2)
+        self.assertEqual(result["open_orders"][0]["filled_quantity"], 20)
+        pause.assert_called_once_with(True)
+        alert.assert_called_once()
+
+    def test_matched_broker_state_does_not_enable_or_pause_entries(self):
+        self.monitor.kite_rest.orders.return_value = [{
+            "order_id": "order-2",
+            "tradingsymbol": "NIFTY-CE",
+            "transaction_type": "SELL",
+            "quantity": 65,
+            "filled_quantity": 65,
+            "status": "COMPLETE",
+        }]
+        with (
+            patch("ws_monitor.risk_settings.automatic_entries_paused", return_value=False),
+            patch("ws_monitor.risk_settings.set_automatic_entries_paused") as pause,
+        ):
+            self.monitor._reconcile_broker_state(
+                [{"instrument_token": 1, "tradingsymbol": "NIFTY-CE", "quantity": -65}],
+                {1: {"symbol": "NIFTY-CE", "quantity": -65, "strategy_id": "strategy-1"}},
+            )
+
+        result = self.monitor._write_broker_reconciliation.call_args.args[0]
+        self.assertEqual(result["status"], "matched")
+        self.assertEqual(result["recent_orders"][0]["filled_quantity"], 65)
+        pause.assert_not_called()
 
 
 class EntryCooldownTests(unittest.TestCase):
