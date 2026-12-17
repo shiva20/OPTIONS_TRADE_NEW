@@ -24,7 +24,8 @@ Registered strategy:
     near-ATM option and sell a further OTM one. The debit paid is the max loss.
 
     dynamic_straddle - managed intraday NIFTY/SENSEX strategy: sell the ATM
-    straddle at 09:20 with a 30% SL per leg, then adjust at hourly checkpoints.
+    straddle during the configured entry window with a 30% SL per leg, then
+    adjust at hourly checkpoints.
     SENSEX point bands scale by the entry-time spot ratio to NIFTY. It runs its
     own per-leg stops (see straddle_adjust.py), so the %/rupee stop inputs and
     the wing width do not apply; a run-level backstop is still enforced.
@@ -297,10 +298,11 @@ CUSTOM_STRATEGIES = {
         "builder": build_bull_call_spread,
     },
     "dynamic_straddle": {
-        "label": "Dynamic straddle-to-strangle (NIFTY/SENSEX, 09:20 short ATM, hourly adjustments)",
+        "label": "Dynamic straddle-to-strangle (NIFTY/SENSEX, 09:20-14:00 entry, hourly adjustments)",
         "managed": True,
         "description": (
-            "Intraday NIFTY or SENSEX: sell the ATM call + put at 09:20, 30% hard SL per "
+            "Intraday NIFTY or SENSEX: sell the ATM call + put from 09:20 to 14:00, "
+            "30% hard SL per "
             "leg. A stopped leg trails the survivor to cost, then at the "
             "10:15-14:15 checkpoints the survivor is re-centred and a wider "
             "leg is added (max 2 shifts). Gamma protection at 14:15, mandatory "

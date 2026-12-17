@@ -76,7 +76,9 @@ class StopRuleTests(unittest.TestCase):
     def test_entry_window(self):
         self.assertIsNotNone(sa.entry_window_error(at(9, 10)))
         self.assertIsNone(sa.entry_window_error(at(9, 20)))
-        self.assertIsNotNone(sa.entry_window_error(at(10, 30)))
+        self.assertIsNone(sa.entry_window_error(at(10, 30)))
+        self.assertIsNone(sa.entry_window_error(at(14, 0)))
+        self.assertIsNotNone(sa.entry_window_error(at(14, 1)))
 
     def test_atm_rounds_to_the_50_grid(self):
         self.assertEqual(sa.atm_strike(25024.0, [24950, 25000, 25050]), 25000)
@@ -452,12 +454,12 @@ class LaunchTests(unittest.TestCase):
         entry = next(s for s in custom_strategies.strategy_catalog() if s["id"] == "dynamic_straddle")
         self.assertTrue(entry["managed"])
 
-    def test_launch_refuses_outside_the_entry_window(self):
+    def test_launch_refuses_after_the_latest_entry_time(self):
         monitor = Mock()
         params = {"strategy": "dynamic_straddle", "underlying": "NIFTY", "lots": 1, "wing_points": None,
                   "mode": "paper", "stop_loss_pct": 50, "stop_loss_rupees": 3000}
         with patch("custom_strategies.datetime") as fake_datetime:
-            fake_datetime.datetime.now.return_value = at(11, 0)
+            fake_datetime.datetime.now.return_value = at(14, 1)
             with self.assertRaises(custom_strategies.CustomRunError):
                 custom_strategies._launch_locked(Mock(), monitor, params)
         monitor.risk_manager.can_trade.assert_not_called()

@@ -348,7 +348,7 @@ monitor). Registered strategy:
   the debit.
 
 - **Dynamic straddle-to-strangle** (`straddle_adjust.py`, NIFTY and SENSEX) - a
-  *managed* intraday strategy. Click Run between 09:20 and 10:00 IST (both
+  *managed* intraday strategy. Click Run between 09:20 and 14:00 IST (both
   configurable) to sell the ATM call + put, each with a hard SL at entry +30%.
   Phases: `STRADDLE` -> `SINGLE_LEG` (one initial leg stopped, the survivor's
   SL moved to cost) -> `SHIFTED` (strangle / ladder) -> `DONE`.

@@ -167,7 +167,7 @@ CUSTOM_DEBIT_SPREAD_WING_WIDTH_PCT = 0.01  # debit spread: sell the further stri
 DYN_STRADDLE_LOT_SIZE = None                    # None = exchange lot size from the instrument list (75 for NIFTY at the time of writing)
 DYN_STRADDLE_STRIKE_STEP = 50                   # fallback if the option chain has fewer than 2 strikes
 DYN_STRADDLE_ENTRY_TIME = datetime.time(9, 20)  # earliest manual entry
-DYN_STRADDLE_LATEST_ENTRY = datetime.time(10, 0)  # entries after this are refused (checkpoint ladder would be cut short)
+DYN_STRADDLE_LATEST_ENTRY = datetime.time(14, 0)  # leave time for gamma protection and mandatory square-off
 DYN_STRADDLE_CHECKPOINTS = (
     datetime.time(10, 15), datetime.time(11, 15), datetime.time(12, 15),
     datetime.time(13, 15), datetime.time(14, 15),
