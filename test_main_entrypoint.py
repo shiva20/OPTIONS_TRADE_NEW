@@ -22,6 +22,86 @@ class FakeThread:
 
 
 class MainEntrypointTests(unittest.TestCase):
+    def test_automatic_entry_pause_skips_entries_but_keeps_position_monitor(self):
+        with (
+            patch.object(main, "RiskManager") as risk_class,
+            patch.object(main, "PositionMonitor") as monitor_class,
+            patch.object(main, "get_instrument_token", return_value=123),
+            patch.object(main, "get_india_vix", return_value=17),
+            patch.object(main, "market_is_open", side_effect=[True, False]),
+            patch.object(main, "market_now", return_value=datetime.datetime(
+                2026, 11, 17, 11, 0, tzinfo=main.config.MARKET_TIMEZONE,
+            )),
+            patch.object(main.risk_settings, "automatic_entries_paused", return_value=True),
+            patch.object(main, "_write_status_snapshot") as status,
+            patch.object(main, "send_alert"),
+            patch.object(main, "send_daily_summary"),
+            patch.object(main.time, "sleep"),
+            patch.object(main, "execute_legs") as execute,
+        ):
+            main.run_trading_day(object(), Mock(access_token="test"))
+
+        risk_class.return_value.can_trade.assert_not_called()
+        execute.assert_not_called()
+        monitor_class.return_value.start.assert_called_once()
+        monitor_class.return_value.stop.assert_called_once()
+        self.assertEqual(status.call_args.kwargs["phase"], "automatic-entries-paused")
+
+    def test_automatic_entry_pause_is_rechecked_before_order_placement(self):
+        chain = [
+            {"tradingsymbol": "SHORT-PE", "instrument_token": 1},
+            {"tradingsymbol": "HEDGE-PE", "instrument_token": 2},
+        ]
+        with (
+            patch.object(main.config, "MODE", "paper"),
+            patch.object(main.config, "UNDERLYINGS", {
+                "NIFTY": {
+                    "index_exchange": "NSE", "index_symbol": "NIFTY 50",
+                    "option_exchange": "NFO",
+                },
+            }),
+            patch.object(main, "RiskManager") as risk_class,
+            patch.object(main, "PositionMonitor") as monitor_class,
+            patch.object(main, "get_instrument_token", return_value=123),
+            patch.object(main, "get_india_vix", return_value=17),
+            patch.object(main, "get_vix_percentile", return_value=50),
+            patch.object(main, "get_lot_size", return_value=65),
+            patch.object(main, "get_nearest_expiry"),
+            patch.object(main, "get_option_chain", return_value=chain),
+            patch.object(main, "entry_signal", return_value=("bullish", 30, "test")),
+            patch.object(main, "STRATEGY_MAP", {
+                "bullish": Mock(return_value=[
+                    {"symbol": "SHORT-PE", "side": "SELL", "qty": 65},
+                    {"symbol": "HEDGE-PE", "side": "BUY", "qty": 65},
+                ]),
+            }),
+            patch.object(main, "market_is_open", side_effect=[True, False]),
+            patch.object(main, "market_now", return_value=datetime.datetime(
+                2026, 11, 17, 11, 0, tzinfo=main.config.MARKET_TIMEZONE,
+            )),
+            patch.object(main.risk_settings, "automatic_entries_paused",
+                         side_effect=[False, False, True]),
+            patch.object(main.risk_settings, "get", side_effect={
+                "ENTRY_REGIME_SOURCE": "15minute", "LOTS_PER_STRATEGY": 1,
+            }.__getitem__),
+            patch.object(main, "send_alert"),
+            patch.object(main, "send_daily_summary"),
+            patch.object(main, "_write_status_snapshot"),
+            patch.object(main.time, "sleep"),
+            patch.object(main, "execute_legs") as execute,
+        ):
+            risk_class.return_value.can_trade.return_value = True
+            risk_class.return_value.check_day_direction.return_value = True
+            risk_class.return_value.validate_order_legs.return_value = True
+            risk_class.return_value.check_trade_economics.return_value = True
+            monitor_class.return_value.has_token_overlap.return_value = False
+            monitor_class.return_value.square_off_all.return_value = 0
+
+            main.run_trading_day(object(), Mock(access_token="test"))
+
+        execute.assert_not_called()
+        risk_class.return_value.check_trade_economics.assert_called_once()
+
     def test_scaled_orders_go_through_risk_and_cost_checks_in_paper_and_live(self):
         for mode, economics_ok, final_risk_ok in [
             ("paper", False, True), ("live", False, True),

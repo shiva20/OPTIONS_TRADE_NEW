@@ -180,6 +180,7 @@
   .panel.wide { grid-column: 1 / -1; }
   .panel-body.free { max-height: none; }
   .kill { display: flex; align-items: center; gap: 10px; }
+  .risk-switches { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
   .note { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin: 0 0 10px; max-width: 80ch; }
   fieldset.group { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
   fieldset.group legend { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 0 10px; }
@@ -419,13 +420,20 @@
   <section class="panel wide" id="riskPanel">
     <div class="panel-head">
       <h2>Risk management</h2>
-      <div class="kill">
-        <span id="killBadge" class="badge off">kill switch off</span>
-        <button id="killBtn" class="btn danger" type="button">Stop new trades</button>
+      <div class="risk-switches">
+        <div class="kill">
+          <span id="autoEntryBadge" class="badge off">automatic entries active</span>
+          <button id="autoEntryBtn" class="btn danger" type="button">Pause automatic entries</button>
+        </div>
+        <div class="kill">
+          <span id="killBadge" class="badge off">kill switch off</span>
+          <button id="killBtn" class="btn danger" type="button">Stop new trades</button>
+        </div>
       </div>
     </div>
     <div class="panel-body free pad">
       <p class="note">Saved changes go to risk_settings.json and are picked up by a running bot the next time it checks a limit: stop-loss and take-profit on the next price tick, the other limits before its next trade attempt. Values saved here override config.py. Starting capital and paper/live mode are not editable here.</p>
+      <p class="note">Pause automatic entries stops only scheduled bot entries. Manual/custom entries and management of open positions, including dynamic-strategy adjustments, continue. The pause remains active until resumed; an order already being submitted may still complete.</p>
       <p class="note">Stop new trades blocks any new order from being placed. Open positions are still watched for stop-loss and take-profit.</p>
       <form id="riskForm" novalidate>
         <div id="riskFields"></div>
@@ -807,6 +815,7 @@ function renderRisk(data) {
 
   renderRiskHistory(data.history || []);
   setKill(data.kill_switch);
+  setAutomaticEntriesPaused(data.automatic_entries_paused);
   updateRiskDirty();
 }
 
@@ -905,6 +914,34 @@ document.getElementById("killBtn").addEventListener("click", async () => {
     refreshRiskHistory();
   } catch (e) {
     setRiskMsg("Could not change the kill switch.", "bad");
+  }
+});
+
+let automaticEntriesPaused = false;
+
+function setAutomaticEntriesPaused(paused) {
+  automaticEntriesPaused = paused;
+  const badge = document.getElementById("autoEntryBadge");
+  const btn = document.getElementById("autoEntryBtn");
+  badge.textContent = paused ? "automatic entries paused" : "automatic entries active";
+  badge.className = "badge " + (paused ? "live" : "off");
+  btn.textContent = paused ? "Resume automatic entries" : "Pause automatic entries";
+  btn.className = "btn" + (paused ? "" : " danger");
+}
+
+document.getElementById("autoEntryBtn").addEventListener("click", async () => {
+  try {
+    const res = await fetch("/api/automatic-entry-pause", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ paused: !automaticEntriesPaused }),
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.detail || "Request failed");
+    setAutomaticEntriesPaused(data.paused);
+    refreshRiskHistory();
+  } catch (e) {
+    setRiskMsg("Could not change the automatic-entry pause.", "bad");
   }
 });
 

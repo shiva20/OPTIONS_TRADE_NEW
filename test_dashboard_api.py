@@ -6,6 +6,7 @@ from unittest.mock import mock_open, patch
 
 from pydantic import ValidationError
 
+import config
 import dashboard
 import risk_settings
 
@@ -202,6 +203,7 @@ class DashboardRiskApiTests(unittest.TestCase):
             patch.object(dashboard.risk_settings, "describe", return_value=settings),
             patch.object(dashboard.risk_settings, "recent_history", return_value=history),
             patch.object(dashboard.risk_settings, "kill_switch_active", return_value=True),
+            patch.object(dashboard.risk_settings, "automatic_entries_paused", return_value=True),
         ):
             response = dashboard.api_risk_settings()
 
@@ -209,6 +211,7 @@ class DashboardRiskApiTests(unittest.TestCase):
             "settings": settings,
             "history": history,
             "kill_switch": True,
+            "automatic_entries_paused": True,
         })
 
     def test_update_risk_settings_returns_changes(self):
@@ -286,6 +289,49 @@ class DashboardRiskApiTests(unittest.TestCase):
     def test_kill_switch_rejects_non_boolean_values(self):
         with self.assertRaises(ValidationError):
             dashboard.KillSwitchUpdate(active="true")
+
+    def test_automatic_entry_pause_get_and_update(self):
+        with patch.object(
+            dashboard.risk_settings,
+            "automatic_entries_paused",
+            side_effect=[False, True],
+        ):
+            get_response = dashboard.api_automatic_entry_pause()
+            with patch.object(
+                dashboard.risk_settings,
+                "set_automatic_entries_paused",
+                return_value=True,
+            ) as set_pause:
+                post_response = dashboard.api_update_automatic_entry_pause(
+                    dashboard.AutomaticEntryPauseUpdate(paused=True)
+                )
+
+        self.assertEqual(get_response, {"paused": False})
+        self.assertEqual(post_response, {"paused": True, "changed": True})
+        set_pause.assert_called_once_with(True)
+
+    def test_automatic_entry_pause_rejects_non_boolean_values(self):
+        with self.assertRaises(ValidationError):
+            dashboard.AutomaticEntryPauseUpdate(paused="true")
+
+    def test_automatic_entry_pause_persists_and_records_changes(self):
+        with (
+            tempfile.TemporaryDirectory() as directory,
+            patch.object(config, "AUTO_ENTRIES_PAUSED_FILE", os.path.join(directory, "paused")),
+            patch.object(risk_settings, "HISTORY_FILE", os.path.join(directory, "history.csv")),
+        ):
+            self.assertFalse(risk_settings.automatic_entries_paused())
+            self.assertTrue(risk_settings.set_automatic_entries_paused(True))
+            self.assertTrue(risk_settings.automatic_entries_paused())
+            self.assertFalse(risk_settings.set_automatic_entries_paused(True))
+            self.assertTrue(risk_settings.set_automatic_entries_paused(False))
+            self.assertFalse(risk_settings.automatic_entries_paused())
+
+            history = risk_settings.recent_history()
+
+        self.assertEqual([row["label"] for row in history], [
+            "Automatic entries pause", "Automatic entries pause",
+        ])
 
     def test_entry_interval_and_flat_settings_validation_and_persistence(self):
         with (

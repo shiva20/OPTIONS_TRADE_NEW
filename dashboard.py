@@ -76,6 +76,10 @@ class KillSwitchUpdate(BaseModel):
     active: StrictBool
 
 
+class AutomaticEntryPauseUpdate(BaseModel):
+    paused: StrictBool
+
+
 class CustomRunRequest(BaseModel):
     strategy: str
     underlying: str
@@ -293,6 +297,7 @@ def api_risk_settings():
         "settings": risk_settings.describe(),
         "history": risk_settings.recent_history(),
         "kill_switch": risk_settings.kill_switch_active(),
+        "automatic_entries_paused": risk_settings.automatic_entries_paused(),
     }
 
 
@@ -334,6 +339,20 @@ def api_update_kill_switch(payload: KillSwitchUpdate):
     changed = risk_settings.set_kill_switch(payload.active)
     return {
         "active": risk_settings.kill_switch_active(),
+        "changed": changed,
+    }
+
+
+@app.get("/api/automatic-entry-pause")
+def api_automatic_entry_pause():
+    return {"paused": risk_settings.automatic_entries_paused()}
+
+
+@app.post("/api/automatic-entry-pause")
+def api_update_automatic_entry_pause(payload: AutomaticEntryPauseUpdate):
+    changed = risk_settings.set_automatic_entries_paused(payload.paused)
+    return {
+        "paused": risk_settings.automatic_entries_paused(),
         "changed": changed,
     }
 

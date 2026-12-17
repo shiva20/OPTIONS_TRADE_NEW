@@ -67,6 +67,7 @@ LOTS_PER_STRATEGY = 1
 MAX_LOTS_PER_UNDERLYING = 2        # cap total exposure per underlying across all open positions
 MAX_OPEN_POSITIONS = 2
 KILL_SWITCH_FILE = "KILL_SWITCH"   # create this empty file to force-stop the bot
+AUTO_ENTRIES_PAUSED_FILE = "PAUSE_AUTOMATIC_ENTRIES"  # pauses scheduled entries only
 
 # --- Position-level exits (independent of what the strategy/regime says) ---
 STOP_LOSS_PCT = 50                 # close a position after losing 50% of entry premium

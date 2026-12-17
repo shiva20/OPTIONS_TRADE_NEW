@@ -365,7 +365,11 @@ def recent_history(limit=10):
     out = []
     for row in reversed(rows[-limit:]):
         key = row.get("setting", "")
-        label = _SPEC[key]["label"] if key in _SPEC else ("Kill switch" if key == "KILL_SWITCH" else key)
+        special_labels = {
+            "KILL_SWITCH": "Kill switch",
+            "AUTOMATIC_ENTRIES_PAUSED": "Automatic entries pause",
+        }
+        label = _SPEC[key]["label"] if key in _SPEC else special_labels.get(key, key)
         out.append({
             "timestamp": row.get("timestamp", ""), "label": label,
             "old": row.get("old_value", ""), "new": row.get("new_value", ""),
@@ -415,4 +419,27 @@ def set_kill_switch(active):
         except FileNotFoundError:
             pass
     _append_history([("KILL_SWITCH", "on" if was else "off", "on" if active else "off")])
+    return True
+
+
+def automatic_entries_paused():
+    """Whether scheduled automatic entries are paused; manual entries are unaffected."""
+    return os.path.exists(config.AUTO_ENTRIES_PAUSED_FILE)
+
+
+def set_automatic_entries_paused(paused):
+    """Returns True if the pause state actually changed."""
+    was = automatic_entries_paused()
+    if paused == was:
+        return False
+    if paused:
+        open(config.AUTO_ENTRIES_PAUSED_FILE, "w").close()
+    else:
+        try:
+            os.remove(config.AUTO_ENTRIES_PAUSED_FILE)
+        except FileNotFoundError:
+            pass
+    _append_history([
+        ("AUTOMATIC_ENTRIES_PAUSED", "on" if was else "off", "on" if paused else "off")
+    ])
     return True

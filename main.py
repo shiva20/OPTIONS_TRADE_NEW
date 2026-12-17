@@ -208,6 +208,16 @@ def run_trading_day(kite, kite_monitor):
             send_alert("VIX quotes restored. Normal entry checks resumed.")
             vix_feed_failed = False
 
+        if risk_settings.automatic_entries_paused():
+            logging.info("Automatic entries paused; open-position management remains active.")
+            _write_status_snapshot(
+                risk, opening_vix, current_vix,
+                regimes={u: "automatic entries paused" for u in config.UNDERLYINGS},
+                phase="automatic-entries-paused",
+            )
+            time.sleep(30)
+            continue
+
         if not risk.can_trade(current_vix, opening_vix):
             cooldown_rem = getattr(risk, "entry_cooldown_seconds_remaining", lambda **kwargs: 0)(now=now)
             is_cooldown = isinstance(cooldown_rem, (int, float)) and cooldown_rem > 0
@@ -229,6 +239,9 @@ def run_trading_day(kite, kite_monitor):
 
         regimes = {}
         for underlying, meta in config.UNDERLYINGS.items():
+            if risk_settings.automatic_entries_paused():
+                regimes[underlying] = "automatic entries paused"
+                break
             # The previous underlying may have consumed the remaining risk
             # capacity during this same loop cycle.
             if not risk.can_trade(current_vix, opening_vix):
@@ -291,6 +304,11 @@ def run_trading_day(kite, kite_monitor):
                 continue
             if not risk.can_trade(current_vix, opening_vix):
                 logging.info("%s: risk gate changed during entry checks; entry skipped.", underlying)
+                continue
+
+            if risk_settings.automatic_entries_paused():
+                logging.info("%s: automatic entries paused during order checks; entry skipped.", underlying)
+                regimes[underlying] = "automatic entries paused"
                 continue
 
             results = execute_legs(kite, legs, underlying, strategy)

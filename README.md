@@ -145,6 +145,11 @@ python backtest.py
 
 ## Dashboard
 
+Use **Risk management > Pause automatic entries** to stop scheduled bot
+entries until resumed. Manual/custom entries and management of open positions,
+including dynamic-strategy adjustments, continue. This is separate from
+**Stop new trades**, which blocks all new orders.
+
 In **Risk management > Entry filters > Regime source**, choose **Both
 (must agree)** (default), **Daily only**, or **15-minute only**. Save to
 apply to subsequent entry checks without another restart once this version
