@@ -53,6 +53,10 @@ POSITIONS_SNAPSHOT_FILE = "positions_snapshot.json"
 _SNAPSHOT_WRITE_MIN_INTERVAL = 1.0  # throttle tick-triggered writes to at most once/second
 
 
+def _option_exchange(underlying, exchange=None):
+    return exchange or config.UNDERLYINGS.get(underlying, {}).get("option_exchange", "NFO")
+
+
 def write_empty_positions_snapshot(reason="no active position monitor"):
     """Replace stale positions left by an earlier process."""
     try:
@@ -397,7 +401,9 @@ class PositionMonitor:
             leg = {
                 "symbol": pos["tradingsymbol"], "side": side,
                 "qty": abs(pos["quantity"]),
-                "exchange": pos.get("exchange", "NFO"),
+                "exchange": _option_exchange(
+                    strategy_meta["underlying"], pos.get("exchange")
+                ),
             }
             exit_price = pos.get("last_price")
             realized_pnl = None
@@ -680,10 +686,14 @@ class PositionMonitor:
         strategy is fully closed."""
         strategy_id = strategy_id or uuid.uuid4().hex
         mode = mode or config.MODE
+        legs = [
+            {**leg, "exchange": _option_exchange(underlying, leg.get("exchange"))}
+            for leg in legs
+        ]
         registrations = []
         try:
             quotes = self.kite_rest.quote([
-                f"{leg.get('exchange', 'NFO')}:{leg['symbol']}" for leg in legs
+                f"{leg['exchange']}:{leg['symbol']}" for leg in legs
             ])
         except Exception as e:
             logging.error("Strategy entry quote batch failed: %s", e)
@@ -692,7 +702,7 @@ class PositionMonitor:
             token = leg.get("instrument_token")
             quote = None
             try:
-                quote_key = f"{leg.get('exchange', 'NFO')}:{leg['symbol']}"
+                quote_key = f"{leg['exchange']}:{leg['symbol']}"
                 quote = quotes[quote_key]
             except Exception as e:
                 if token is None or mode == "paper":
@@ -736,7 +746,7 @@ class PositionMonitor:
             for token, leg, entry_price, last_price, qty in registrations:
                 self.positions[token] = {
                     "tradingsymbol": leg["symbol"],
-                    "exchange": leg.get("exchange", "NFO"),
+                    "exchange": leg["exchange"],
                     "quantity": qty if leg["side"] == "BUY" else -qty,
                     "buy_value": entry_price * qty if leg["side"] == "BUY" else 0,
                     "sell_value": entry_price * qty if leg["side"] == "SELL" else 0,
@@ -781,7 +791,7 @@ class PositionMonitor:
                 "symbol": leg["symbol"],
                 "side": "BUY" if leg["side"] == "SELL" else "SELL",
                 "qty": leg["qty"],
-                "exchange": leg.get("exchange", "NFO"),
+                "exchange": _option_exchange(underlying, leg.get("exchange")),
             }
             result = place_order_leg(
                 self.kite_rest, reverse_leg, tag="registration-unwind", mode=mode
@@ -852,7 +862,7 @@ class PositionMonitor:
         side = "SELL" if pos["quantity"] > 0 else "BUY"
         leg = {
             "symbol": pos["tradingsymbol"], "side": side, "qty": requested_qty,
-            "exchange": pos.get("exchange", "NFO"),
+            "exchange": _option_exchange(underlying, pos.get("exchange")),
         }
         result = place_order_leg(self.kite_rest, leg, tag=tag, mode=mode)
         fill_price = result.get("average_price") or pos.get("last_price")
@@ -938,11 +948,15 @@ class PositionMonitor:
             known = set(self.positions)
         entries = {}
         for leg, result in zip(legs, results):
+            leg = {
+                **leg,
+                "exchange": _option_exchange(underlying, leg.get("exchange")),
+            }
             token = leg.get("instrument_token")
             price = result.get("average_price")
             if price is None:
                 try:
-                    key = f"{leg.get('exchange', 'NFO')}:{leg['symbol']}"
+                    key = f"{leg['exchange']}:{leg['symbol']}"
                     price = self.kite_rest.quote([key])[key]["last_price"]
                 except Exception:
                     price = None
@@ -960,7 +974,7 @@ class PositionMonitor:
                 qty = leg["qty"]
                 self.positions[token] = {
                     "tradingsymbol": leg["symbol"],
-                    "exchange": leg.get("exchange", "NFO"),
+                    "exchange": leg["exchange"],
                     "quantity": qty if leg["side"] == "BUY" else -qty,
                     "buy_value": price * qty if leg["side"] == "BUY" else 0,
                     "sell_value": price * qty if leg["side"] == "SELL" else 0,

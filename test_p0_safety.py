@@ -247,6 +247,19 @@ class StrategyRiskTests(unittest.TestCase):
         self.assertTrue(state["requires_operator_check"])
         self.assertEqual(self.monitor.request_manual_exit("strategy-1"), "pending")
 
+    def test_sensex_exit_uses_bfo_when_position_exchange_is_missing(self):
+        self.monitor.strategies["strategy-1"]["underlying"] = "SENSEX"
+        submitted = []
+        with (
+            patch("ws_monitor.place_order_leg", side_effect=lambda _kite, leg, tag, mode=None: (
+                submitted.append(dict(leg)) or {"status": "paper"}
+            )),
+            patch("ws_monitor.log_trade"),
+        ):
+            self.monitor._square_off_strategy("strategy-1")
+
+        self.assertEqual([leg["exchange"] for leg in submitted], ["BFO", "BFO"])
+
     def test_paper_manual_exit_retries_without_ticks(self):
         self.monitor.strategies["strategy-1"].update({
             "exit_pending": True, "manual_exit": True, "next_retry_at": 0,
@@ -408,6 +421,25 @@ class StrategyRiskTests(unittest.TestCase):
         )
         strategy_id = next(iter(self.monitor.strategies))
         self.assertEqual(self.monitor._strategy_metrics(strategy_id), (0, 0))
+
+    def test_register_sensex_fill_uses_bfo_when_leg_exchange_is_missing(self):
+        self.monitor.positions.clear()
+        self.monitor.strategies.clear()
+        self.monitor.kite_rest = Mock()
+        self.monitor.kite_rest.quote.return_value = {
+            "BFO:SENSEX-CE": {"instrument_token": 11, "last_price": 100},
+        }
+        with patch("ws_monitor.config.MODE", "paper"):
+            registered = self.monitor.register_strategy_fill(
+                "SENSEX",
+                [{"symbol": "SENSEX-CE", "side": "SELL", "qty": 1}],
+                [{"status": "paper"}],
+                1,
+            )
+
+        self.assertTrue(registered)
+        self.monitor.kite_rest.quote.assert_called_once_with(["BFO:SENSEX-CE"])
+        self.assertEqual(self.monitor.positions[11]["exchange"], "BFO")
 
     def test_websocket_connect_resubscribes_tracked_paper_positions(self):
         self.monitor.refresh_positions = lambda: None
