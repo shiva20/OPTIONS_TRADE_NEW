@@ -56,6 +56,36 @@ class OrderFillTests(unittest.TestCase):
         self.assertEqual(kite.order_params["order_type"], "MARKET")
         self.assertEqual(kite.order_params["market_protection"], -1)
 
+    def test_long_order_tag_is_shortened_before_live_submission(self):
+        class Kite:
+            VARIETY_REGULAR = "regular"
+            TRANSACTION_TYPE_SELL = "SELL"
+            TRANSACTION_TYPE_BUY = "BUY"
+            ORDER_TYPE_MARKET = "MARKET"
+            PRODUCT_NRML = "NRML"
+
+            def place_order(self, **kwargs):
+                self.order_params = kwargs
+                return "order-1"
+
+            def order_history(self, order_id):
+                return [{"status": "COMPLETE", "filled_quantity": 20}]
+
+        kite = Kite()
+        with patch.object(config, "MODE", "live"):
+            result = order_execution.place_order_leg(
+                kite,
+                {"symbol": "SENSEX-CE", "side": "SELL", "qty": 20},
+                tag="custom:dynamic_straddle",
+            )
+
+        self.assertEqual(result["status"], "live")
+        self.assertLessEqual(len(kite.order_params["tag"]), 20)
+        self.assertEqual(
+            kite.order_params["tag"],
+            order_execution._kite_order_tag("custom:dynamic_straddle"),
+        )
+
     def test_waits_for_complete_status(self):
         class Kite:
             def __init__(self):

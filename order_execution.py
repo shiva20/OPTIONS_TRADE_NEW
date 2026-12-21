@@ -12,6 +12,7 @@ Every attempted order - filled, paper, failed, or unwound - is written to
 trades.csv via trade_ledger.log_trade(), which is the file to check for a
 clean, structured "what did the bot do" view (see README).
 """
+import hashlib
 import logging
 import threading
 import time
@@ -29,6 +30,15 @@ _entry_batches_in_flight = 0
 def entry_batch_in_flight():
     with _entry_batch_lock:
         return _entry_batches_in_flight > 0
+
+
+def _kite_order_tag(tag):
+    tag = str(tag or "algo1")
+    if len(tag) <= 20:
+        return tag
+    digest = hashlib.sha256(tag.encode("utf-8")).hexdigest()[:6]
+    return f"{tag[:13]}-{digest}"
+
 
 handler = RotatingFileHandler("trades.log", maxBytes=5_000_000, backupCount=5)
 logging.basicConfig(
@@ -48,6 +58,7 @@ def place_order_leg(kite, leg, tag="algo1", mode=None):
         return result
 
     try:
+        tag = _kite_order_tag(tag)
         order_id = kite.place_order(
             variety=kite.VARIETY_REGULAR,
             exchange=leg.get("exchange", "NFO"),
