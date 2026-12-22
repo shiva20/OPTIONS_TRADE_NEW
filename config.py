@@ -74,6 +74,7 @@ BROKER_RECONCILIATION_MAX_AGE_SECONDS = 90
 # --- Position-level exits (independent of what the strategy/regime says) ---
 STOP_LOSS_PCT = 50                 # close a position after losing 50% of entry premium
 TAKE_PROFIT_PCT = 50               # close a position after capturing 50% of max profit
+LEG_PROFIT_GIVEBACK_PCT = 30         # warn when an open leg gives back this share of peak profit
 POSITION_SYNC_INTERVAL_SECONDS = 30  # REST safety-net cadence (see ws_monitor.py) - real-time
                                       # stop-loss/take-profit checks now happen on every
                                       # WebSocket tick, not on this timer. This just resyncs

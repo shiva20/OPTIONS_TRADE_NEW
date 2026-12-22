@@ -194,6 +194,38 @@ class StrategyRiskTests(unittest.TestCase):
         self.assertEqual(unrealised, 10)
         self.assertEqual(pnl_pct, 20)
 
+    def test_leg_profit_giveback_warns_once_without_closing_strategy(self):
+        alerts = []
+        with (
+            patch("ws_monitor.send_alert", side_effect=alerts.append),
+            patch("ws_monitor.risk_settings.get", return_value=1000),
+            patch.object(self.monitor, "_square_off_strategy") as close,
+        ):
+            self.monitor._on_ticks(None, [{"instrument_token": 1, "last_price": 70}])
+            self.monitor._on_ticks(None, [{"instrument_token": 1, "last_price": 80}])
+            self.monitor._on_ticks(None, [{"instrument_token": 1, "last_price": 80}])
+
+        self.assertEqual(len(alerts), 1)
+        self.assertIn("SHORT-CE", alerts[0])
+        self.assertIn("given back", alerts[0])
+        self.assertIn("no order was placed", alerts[0])
+        self.assertTrue(self.monitor.positions[1]["profit_decline_warning"])
+        self.assertEqual(self.monitor.positions[1]["peak_unrealised_profit"], 30)
+        close.assert_not_called()
+
+        output = mock_open()
+        with patch("builtins.open", output):
+            PositionMonitor._write_snapshot(self.monitor)
+        snapshot = json.loads("".join(
+            call.args[0] for call in output().write.call_args_list
+        ))
+        warned_leg = next(
+            pos for pos in snapshot["positions"]
+            if pos["tradingsymbol"] == "SHORT-CE"
+        )
+        self.assertTrue(warned_leg["profit_decline_warning"])
+        self.assertAlmostEqual(warned_leg["profit_giveback_pct"], 100 / 3)
+
     def test_manual_exit_is_queued_once_and_closes_only_requested_strategy(self):
         self.monitor.positions[3] = {
             "tradingsymbol": "OTHER", "quantity": 1, "buy_value": 20,

@@ -261,6 +261,7 @@ class PositionMonitor:
                 self._square_off_strategy(strategy_id)
             return
 
+        self._check_leg_profit_giveback(strategy_id)
         metrics = self._strategy_metrics(strategy_id)
         if metrics is None:
             return
@@ -313,6 +314,40 @@ class PositionMonitor:
             self._set_exit_reason(strategy_id, "take-profit")
             send_alert(f"[WS] Strategy take-profit hit: {pnl_pct:.1f}% - closing all legs.")
             self._square_off_strategy(strategy_id)
+
+    def _check_leg_profit_giveback(self, strategy_id):
+        threshold = config.LEG_PROFIT_GIVEBACK_PCT / 100
+        warnings = []
+        with self.lock:
+            strategy = self.strategies.get(strategy_id)
+            if not strategy:
+                return
+            for token in strategy["tokens"]:
+                pos = self.positions.get(token)
+                if not pos or pos.get("last_price") is None:
+                    continue
+                unrealised = (
+                    pos["sell_value"] - pos["buy_value"]
+                    + pos["quantity"] * pos["last_price"]
+                )
+                peak_profit = max(pos.get("peak_unrealised_profit", 0), unrealised)
+                pos["peak_unrealised_profit"] = peak_profit
+                if (
+                    peak_profit > 0
+                    and unrealised <= peak_profit * (1 - threshold)
+                ):
+                    pos["profit_decline_warning"] = True
+                    if not pos.get("profit_decline_alerted"):
+                        pos["profit_decline_alerted"] = True
+                        warnings.append((pos["tradingsymbol"], unrealised, peak_profit))
+        for symbol, unrealised, peak_profit in warnings:
+            giveback_pct = (peak_profit - unrealised) / peak_profit * 100
+            send_alert(
+                f"[WS] Leg profit declining: {symbol} has given back "
+                f"{giveback_pct:.1f}% of its peak unrealised profit "
+                f"(now INR {unrealised:.2f}, peak INR {peak_profit:.2f}). "
+                "Review this leg; no order was placed."
+            )
 
     def _set_exit_reason(self, strategy_id, reason):
         with self.lock:
@@ -646,10 +681,16 @@ class PositionMonitor:
                 entry_value = pos["buy_value"] - pos["sell_value"]
                 ltp = pos.get("last_price")
                 unrealised = pnl_pct = None
+                peak_profit = pos.get("peak_unrealised_profit", 0)
+                profit_giveback_pct = None
                 if ltp is not None:
                     unrealised = (pos["sell_value"] - pos["buy_value"]) + pos["quantity"] * ltp
                     if entry_value != 0:
                         pnl_pct = (unrealised / abs(entry_value)) * 100
+                    if peak_profit > 0:
+                        profit_giveback_pct = max(
+                            0, (peak_profit - unrealised) / peak_profit * 100
+                        )
                 snapshot.append({
                     "instrument_token": token,
                     "strategy_id": pos.get("strategy_id"),
@@ -661,6 +702,9 @@ class PositionMonitor:
                     "last_price": ltp,
                     "unrealised": unrealised,
                     "pnl_pct": pnl_pct,
+                    "peak_unrealised_profit": peak_profit,
+                    "profit_giveback_pct": profit_giveback_pct,
+                    "profit_decline_warning": pos.get("profit_decline_warning", False),
                 })
 
         try:

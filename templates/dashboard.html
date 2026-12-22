@@ -175,6 +175,7 @@
 
   .side-buy { color: var(--accent); }
   .side-sell { color: var(--amber); }
+  .profit-warning { color: var(--amber); font-weight: 600; }
 
   /* ---- risk management panel ---- */
   .panel.wide { grid-column: 1 / -1; }
@@ -281,7 +282,7 @@
     <div class="panel-body">
       <table>
         <thead><tr>
-          <th>symbol</th><th>qty</th><th>ltp</th><th>p&amp;l</th><th>p&amp;l %</th>
+          <th>symbol</th><th>qty</th><th>ltp</th><th>p&amp;l</th><th>p&amp;l %</th><th>indication</th>
         </tr></thead>
         <tbody id="positionsBody"></tbody>
       </table>
@@ -564,7 +565,7 @@ async function refreshPositions() {
     const state = data.strategy_states?.[id];
     const groupRow = document.createElement("tr");
     const groupCell = document.createElement("td");
-    groupCell.colSpan = 5;
+    groupCell.colSpan = 6;
     const label = document.createElement("span");
     label.textContent = state && !state.closed ? `${state.underlying} strategy ` : "Unmanaged or stale positions ";
     groupCell.append(label);
@@ -586,9 +587,12 @@ async function refreshPositions() {
     legs.forEach(p => {
       const row = document.createElement("tr");
       const values = [p.tradingsymbol, p.quantity, fmtNum(p.last_price),
-        pnlSign(p.unrealised), p.pnl_pct != null ? fmtNum(p.pnl_pct, 1) + "%" : "-"];
+        pnlSign(p.unrealised), p.pnl_pct != null ? fmtNum(p.pnl_pct, 1) + "%" : "-",
+        p.profit_decline_warning
+          ? `Down ${fmtNum(p.profit_giveback_pct, 1)}% from peak` : "-"];
       const classes = ["", p.quantity >= 0 ? "side-buy" : "side-sell", "",
-        pnlClass(p.unrealised), pnlClass(p.pnl_pct)];
+        pnlClass(p.unrealised), pnlClass(p.pnl_pct),
+        p.profit_decline_warning ? "profit-warning" : ""];
       values.forEach((value, index) => {
         const cell = document.createElement("td");
         cell.textContent = value;
