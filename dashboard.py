@@ -30,7 +30,6 @@ import custom_analytics
 import custom_runs
 import custom_strategies
 import risk_settings
-from alerts import dashboard_alerts_after
 from data_feed import get_spot_price, get_nearest_expiry, get_option_chain
 
 app = FastAPI()
@@ -322,11 +321,6 @@ def api_logs():
     with open(LOG_FILE) as f:
         lines = f.readlines()[-200:]
     return {"lines": [line.rstrip() for line in lines]}
-
-
-@app.get("/api/alerts")
-def api_alerts(after: int = 0):
-    return dashboard_alerts_after(max(after, 0))
 
 
 @app.get("/api/risk-settings")

@@ -10,25 +10,9 @@ from pydantic import ValidationError
 import config
 import dashboard
 import risk_settings
-from alerts import publish_dashboard_alert
 
 
 class DashboardPositionsApiTests(unittest.TestCase):
-    def test_dashboard_returns_stop_alerts_after_the_requested_id(self):
-        before = dashboard.api_alerts()["latest_id"]
-        publish_dashboard_alert(
-            "Buy to close NIFTY option; no order placed.",
-            action="BUY TO CLOSE",
-            symbol="NIFTY25000CE",
-        )
-
-        response = dashboard.api_alerts(after=before)
-
-        self.assertEqual(len(response["alerts"]), 1)
-        self.assertEqual(response["alerts"][0]["action"], "BUY TO CLOSE")
-        self.assertEqual(response["alerts"][0]["symbol"], "NIFTY25000CE")
-        self.assertGreater(response["latest_id"], before)
-
     def test_manual_exit_rejects_invalid_token_and_unavailable_monitor(self):
         monitor = unittest.mock.Mock()
         with patch.object(dashboard, "_monitor", monitor):

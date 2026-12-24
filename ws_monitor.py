@@ -42,7 +42,7 @@ import uuid
 import config
 import risk_settings
 from kiteconnect import KiteTicker
-from alerts import publish_dashboard_alert, send_alert
+from alerts import send_alert
 import order_execution
 from order_execution import place_order_leg
 from paper_fill import round_trip_charges
@@ -281,39 +281,22 @@ class PositionMonitor:
         if custom_stop_pct is not None:
             stop_loss_pct = min(stop_loss_pct, custom_stop_pct)
 
-        # A managed strategy runs its own per-leg controls. Its run-level
-        # rupee backstop is a manual-action alert, not an automatic exit.
+        # A managed strategy runs its own per-leg stops, trails and targets, so
+        # the global %-stop/take-profit (which would fire on the open legs
+        # alone) does not apply. Only its run-level rupee backstop does, on
+        # realised plus open P&L.
         with self.lock:
             managed = bool((self.strategies.get(strategy_id) or {}).get("managed"))
             realized = (self.strategies.get(strategy_id) or {}).get("realized_pnl", 0.0)
         if managed:
             total = unrealised + realized
             if custom_stop_rupees is not None and total <= -custom_stop_rupees:
-                with self.lock:
-                    strategy = self.strategies.get(strategy_id)
-                    should_alert = strategy is not None and not strategy.get("stop_alerted")
-                    positions = [
-                        (self.positions[token]["tradingsymbol"], self.positions[token]["quantity"])
-                        for token in strategy["tokens"]
-                        if token in self.positions
-                    ] if strategy and should_alert else []
-                    if should_alert:
-                        strategy["stop_alerted"] = True
-                        strategy["manual_action_required"] = True
-                if should_alert:
-                    message = (
-                        f"[WS] Managed strategy run-level stop hit: INR {total:.2f} "
-                        f"(limit INR -{custom_stop_rupees:.2f}). No order was placed; "
-                        "manual action required."
-                    )
-                    send_alert(message)
-                    for symbol, quantity in positions:
-                        action = "BUY TO CLOSE" if quantity < 0 else "SELL TO CLOSE"
-                        publish_dashboard_alert(
-                            f"{message} {action} {symbol}.",
-                            action=action,
-                            symbol=symbol,
-                        )
+                self._set_exit_reason(strategy_id, "stop-loss")
+                send_alert(
+                    f"[WS] Managed strategy run-level stop hit: INR {total:.2f} "
+                    f"(limit INR -{custom_stop_rupees:.2f}) - closing all legs."
+                )
+                self._square_off_strategy(strategy_id)
             return
 
         if custom_stop_rupees is not None and unrealised <= -custom_stop_rupees:
@@ -891,11 +874,7 @@ class PositionMonitor:
                     "entry_price": value / quantity if quantity else None,
                     "last_price": pos.get("last_price"),
                 }
-            return {
-                "exiting": exiting,
-                "legs": legs,
-                "manual_action_required": bool(strategy.get("manual_action_required")),
-            }
+            return {"exiting": exiting, "legs": legs}
 
     def close_strategy_leg(self, strategy_id, token, tag="leg-exit"):
         """Close one leg of a managed strategy at market and keep the strategy

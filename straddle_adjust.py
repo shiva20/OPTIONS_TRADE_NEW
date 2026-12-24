@@ -194,9 +194,7 @@ def record_leg_exit(state, leg, exit_price, pnl, reason, ts):
 def find_stop_hits(state, prices):
     return [
         leg for leg in open_legs(state)
-        if not leg.get("stop_alerted")
-        and prices.get(leg["id"]) is not None
-        and prices[leg["id"]] >= leg["sl_price"]
+        if prices.get(leg["id"]) is not None and prices[leg["id"]] >= leg["sl_price"]
     ]
 
 
@@ -425,6 +423,7 @@ _engines_lock = threading.Lock()
 class StraddleEngine:
     LOOP_SECONDS = 1.0
     MAX_CHECKPOINT_ATTEMPTS = 10
+    CLOSE_FAILURES_BEFORE_EXIT = 3
 
     def __init__(self, kite, monitor, run_id, underlying, mode, qty, lot_size,
                  expiry, chain, state, point_scale=1.0):
@@ -448,6 +447,7 @@ class StraddleEngine:
         self._last_prices = {}
         self._rest_checked = 0.0
         self._checkpoint_attempts = {}
+        self._close_failures = {}
 
     # --- lifecycle ---
 
@@ -503,10 +503,9 @@ class StraddleEngine:
                 changed = True
                 if not self._stop_out(leg, prices[leg["id"]], ts):
                     break
-            if snapshot.get("manual_action_required") and not self.state.get("manual_action_required"):
-                self.state["manual_action_required"] = True
-                log_line(self.state, ts, "Manual stop-loss action required: automatic adjustments paused")
-                changed = True
+                if self.state["halted"]:
+                    self._exit_all(ts, "halt: " + self.state["halt_reason"])
+                    return False
             if changed:
                 self._persist()
 
@@ -515,8 +514,7 @@ class StraddleEngine:
                 self._exit_all(ts, "all legs closed")
                 return False
 
-            if not self.state.get("manual_action_required"):
-                self._run_due_checkpoints(now, ts)
+            self._run_due_checkpoints(now, ts)
             return not self.state["finished"]
 
     # --- prices ---
@@ -549,21 +547,20 @@ class StraddleEngine:
     # --- exits ---
 
     def _stop_out(self, leg, price, ts):
-        from alerts import publish_dashboard_alert
-
-        leg["stop_alerted"] = True
-        self.state["manual_action_required"] = True
-        self.state["last_stop_ts"] = ts
-        action = "BUY TO CLOSE"
-        message = (
-            f"Dynamic straddle stop-loss hit: {action} {leg['symbol']} manually "
-            f"(LTP {price:g}, stop {leg['sl_price']:g}). No order was placed; "
-            "automatic strategy adjustments are paused."
+        result = self.monitor.close_strategy_leg(self.run_id, leg["token"], tag="dyn-sl")
+        if result["status"] != "closed":
+            failures = self._close_failures[leg["id"]] = self._close_failures.get(leg["id"], 0) + 1
+            send_alert(f"Dynamic straddle: SL exit of {leg['symbol']} failed ({result['status']}), attempt {failures}.")
+            if failures >= self.CLOSE_FAILURES_BEFORE_EXIT:
+                log_line(self.state, ts, "SL exit kept failing: closing the whole strategy")
+                self._exit_all(ts, "leg-exit-failed")
+            return False
+        exit_price = result.get("exit_price") or price
+        outcome = apply_stop_hit(self.state, leg, exit_price, result.get("pnl"), ts)
+        send_alert(
+            f"Dynamic straddle: SL hit on {leg['side']} {leg['strike']} at {exit_price:g}"
+            + (" - HALTED" if outcome == "halt" else "")
         )
-        add_event(self.state, ts, "stop-alert", message)
-        log_line(self.state, ts, message)
-        send_alert(message)
-        publish_dashboard_alert(message, action=action, symbol=leg["symbol"])
         return True
 
     def _exit_all(self, ts, reason):

@@ -364,21 +364,31 @@ monitor). Registered strategy:
 - **Dynamic straddle-to-strangle** (`straddle_adjust.py`, NIFTY and SENSEX) - a
   *managed* intraday strategy. Click Run between 09:20 and 14:00 IST (both
   configurable) to sell the ATM call + put, each with a hard SL at entry +30%.
-  At 10:15, 11:15, 12:15, 13:15 and 14:15 it can trail legs that decayed 40%
-  to cost. A per-leg stop or the run-level loss backstop at
-  `DYN_STRADDLE_RUN_STOP_PCT_OF_CREDIT` % of opening credit raises a manual
-  `BUY TO CLOSE` alert; no stop-loss order is submitted, and automatic
-  adjustments pause until you act. Enable **stop-loss sound** in the dashboard
-  after opening it to hear alerts. The 14:15 gamma check (close legs at or
-  below Rs 22, tighten others to LTP + 12) applies only before a stop alert;
-  the scheduled 15:15 square-off remains automatic. Every
-  checkpoint decision, alert, shift and exit is logged in the Open run card
+  Phases: `STRADDLE` -> `SINGLE_LEG` (one initial leg stopped, the survivor's
+  SL moved to cost) -> `SHIFTED` (strangle / ladder) -> `DONE`.
+  At 10:15, 11:15, 12:15, 13:15 and 14:15 it trails legs that decayed 40% to
+  cost and, after a stop-out, classifies the trend against VWAP and the
+  previous checkpoint: *consolidation* re-centres the surviving leg and adds a
+  wider OTM leg on the stopped side (bullish case: shift 1 re-centres the PE,
+  shift 2 sells a safe OTM CE; bearish case: roll the CE down and sell a wider
+  PE); a *runaway* move only rolls the survivor closer and sells nothing on the
+  stopped side. At most 2 shifted legs a day; if a shifted leg is then stopped
+  out everything is closed and the run halts. At 14:15 legs at or below Rs 22
+  are closed and the others get SL = LTP + 12; at 15:15 everything is squared
+  off. Every checkpoint decision, shift and exit is logged in the Open run card
   and stored with the run (`state`), including a daily summary (entry/exit
   times, strikes, per-leg P&L, shifts, net points and INR). All parameters are
   the `DYN_STRADDLE_*` block in `config.py`. For SENSEX, shift distances are
-  scaled by the entry-time SENSEX/NIFTY spot ratio and strike spacing is read
-  from the option chain. Other custom-strategy stop and exit behavior is
-  unchanged. The engine thread is not resumed after a restart.
+  scaled by the entry-time SENSEX/NIFTY spot ratio and strike spacing is read from the
+  option chain.
+  Notes: the stop % / rupee / width inputs are ignored for this strategy (a
+  run-level backstop of `DYN_STRADDLE_RUN_STOP_PCT_OF_CREDIT` % of the credit
+  still applies). Per-leg SLs are watched in software on every price tick and
+  exit at market - Zerodha does not accept SL-M orders on options. "At least
+  one hour after an SL" is implemented as one whole checkpoint after the stop
+  (`DYN_STRADDLE_MIN_CHECKPOINTS_AFTER_SL`), "previous checkpoint high/low" is
+  the spot range of the interval before that checkpoint, and delta targets are
+  Black-Scholes estimates. The engine thread is not resumed after a restart.
 
 Rules for custom runs:
 
