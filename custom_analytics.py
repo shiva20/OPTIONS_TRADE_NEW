@@ -221,21 +221,21 @@ def position_greeks(legs, prices, spot, expiry, vix, now):
 
 
 def _adjustment_markers(run, snap):
-    """Markers for a managed run's legs opened or closed after entry (shifts,
-    stop-outs, gamma exits). The run's own entry/exit markers cover the rest."""
+    """Markers for shifted legs still open in a managed run."""
     state = run.get("state") or {}
     start = run.get("entry_ts") or 0
-    end = run.get("exit_ts") or float("inf")
     markers = []
-    for event in state.get("events", []):
-        if event["kind"] not in ("leg-open", "leg-close"):
+    for leg in state.get("legs", []):
+        if leg.get("status") != "OPEN" or leg.get("role") != "shifted":
             continue
-        if event["ts"] <= start + 1 or event["ts"] >= end - 1:
+        opened_ts = leg.get("opened_ts")
+        if opened_ts is None or opened_ts <= start + 1:
             continue
-        time_ = snap(event["ts"])
+        time_ = snap(opened_ts)
         if time_ is not None:
             markers.append({
-                "time": time_, "kind": "adjust", "run_id": run["id"], "text": event["text"],
+                "time": time_, "kind": "adjust", "run_id": run["id"],
+                "text": f"SELL {leg['side']} {leg['strike']}",
             })
     return markers
 
@@ -255,8 +255,7 @@ def open_leg_rows(run):
 
 
 def build_markers(series, runs, underlying):
-    """Entry/exit markers snapped to the candle containing each event, for
-    runs on the charted session."""
+    """Show markers only for running strategies and their currently open legs."""
     if not series:
         return []
     first, last = series[0]["ts"], series[-1]["ts"]
@@ -275,22 +274,15 @@ def build_markers(series, runs, underlying):
 
     markers = []
     for run in runs:
-        if run.get("underlying") != underlying:
+        if run.get("underlying") != underlying or run.get("status") != "open":
             continue
-        markers.extend(_adjustment_markers(run, snap))
+        if run.get("managed"):
+            markers.extend(_adjustment_markers(run, snap))
         entry_time = snap(run["entry_ts"]) if run.get("entry_ts") else None
         if entry_time is not None:
             markers.append({
                 "time": entry_time, "kind": "entry", "run_id": run["id"],
                 "text": f"ENTRY {run.get('spot_at_entry', 0):.0f}",
-            })
-        exit_time = snap(run["exit_ts"]) if run.get("exit_ts") else None
-        if exit_time is not None:
-            pnl = run.get("realized_pnl")
-            pnl_text = "" if pnl is None else f" {pnl:+,.0f}"
-            markers.append({
-                "time": exit_time, "kind": "exit", "run_id": run["id"],
-                "pnl": pnl, "text": f"EXIT{pnl_text} ({run.get('exit_reason') or 'closed'})",
             })
     return sorted(markers, key=lambda marker: marker["time"])
 

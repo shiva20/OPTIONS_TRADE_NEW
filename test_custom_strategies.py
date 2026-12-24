@@ -286,20 +286,34 @@ class ChartSeriesTests(unittest.TestCase):
         self.assertIsNone(series[0]["vwap"])
         self.assertFalse(custom_analytics.volume_signal(series)["available"])
 
-    def test_markers_snap_to_candles_for_matching_underlying_only(self):
+    def test_markers_show_only_open_runs_and_open_managed_legs(self):
         index = [candle(i, 25000) for i in range(6)]
         series = custom_analytics.build_chart_series(index, [], 5, index[-1]["date"].timestamp() + 600)
         base = index[0]["date"].timestamp()
         runs = [
-            {"id": "a", "underlying": "NIFTY", "entry_ts": base + 5 * 60 + 30, "spot_at_entry": 25000,
+            {"id": "a", "underlying": "NIFTY", "status": "closed",
+             "entry_ts": base + 5 * 60 + 30, "spot_at_entry": 25000,
              "exit_ts": base + 20 * 60, "realized_pnl": -120.0, "exit_reason": "stop-loss"},
-            {"id": "b", "underlying": "SENSEX", "entry_ts": base + 60, "spot_at_entry": 80000},
+            {"id": "b", "underlying": "SENSEX", "status": "open",
+             "entry_ts": base + 60, "spot_at_entry": 80000},
+            {
+                "id": "c", "underlying": "NIFTY", "status": "open", "managed": True,
+                "entry_ts": base + 5 * 60 + 30, "spot_at_entry": 25000,
+                "state": {"legs": [
+                    {"status": "CLOSED", "role": "shifted", "side": "CE", "strike": 25100,
+                     "opened_ts": base + 10 * 60},
+                    {"status": "OPEN", "role": "initial", "side": "PE", "strike": 25000,
+                     "opened_ts": base + 5 * 60 + 30},
+                    {"status": "OPEN", "role": "shifted", "side": "PE", "strike": 24900,
+                     "opened_ts": base + 20 * 60},
+                ]},
+            },
         ]
         markers = custom_analytics.build_markers(series, runs, "NIFTY")
-        self.assertEqual([m["kind"] for m in markers], ["entry", "exit"])
+        self.assertEqual([m["kind"] for m in markers], ["entry", "adjust"])
         self.assertEqual(markers[0]["time"], series[1]["time"])
         self.assertEqual(markers[1]["time"], series[4]["time"])
-        self.assertIn("-120", markers[1]["text"])
+        self.assertEqual(markers[1]["text"], "SELL PE 24900")
 
 
 class LivePriceFeedTests(unittest.TestCase):
