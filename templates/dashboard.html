@@ -241,6 +241,8 @@
   .reconciliation.alert { border-color: rgba(232,169,68,0.55); }
   .reconciliation ul { margin: 6px 0 0; padding-left: 18px; }
   .reconciliation li { margin: 3px 0; overflow-wrap: anywhere; }
+  .stop-alert-banner { padding: 10px 24px; color: var(--red); background: rgba(239,95,95,0.12); border-bottom: 1px solid rgba(239,95,95,0.35); font-weight: 600; }
+  .stop-alert-banner[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -254,7 +256,9 @@
   <div class="stat"><span class="label">realised daily p&amp;l (INR)</span><span id="pnlValue" class="value mono">-</span></div>
   <div class="stat"><span class="label">open p&amp;l (INR)</span><span id="openPnlValue" class="value mono">-</span></div>
   <div class="stat grow"><span class="label">last updated</span><span id="updatedValue" class="updated">-</span></div>
+  <button id="stopSoundToggle" class="btn" type="button" aria-pressed="false">Enable stop-loss sound</button>
 </header>
+<div id="stopAlertBanner" class="stop-alert-banner" role="status" aria-live="assertive" hidden></div>
 
 <nav class="page-tabs" aria-label="Dashboard sections">
   <button id="dashboardTab" class="page-tab active" type="button"
@@ -469,6 +473,9 @@ let activePageTab = "dashboard";
 const exitRequestsInFlight = new Set();
 let lastManualExit = null;
 let brokerReconciliationState = null;
+let lastStopAlertId = 0;
+let stopSoundEnabled = false;
+let stopAudioContext = null;
 
 function fmtNum(n, digits = 2) {
   if (n === null || n === undefined || n === "") return "-";
@@ -482,6 +489,61 @@ function pnlSign(n) {
   if (n === null || n === undefined || n === "") return "-";
   const v = Number(n);
   return (v >= 0 ? "+" : "") + v.toFixed(2);
+}
+
+function playStopAlertSound() {
+  if (!stopSoundEnabled || !stopAudioContext) return;
+  const now = stopAudioContext.currentTime;
+  [0, 0.22, 0.44].forEach((offset) => {
+    const oscillator = stopAudioContext.createOscillator();
+    const gain = stopAudioContext.createGain();
+    oscillator.frequency.value = 880;
+    gain.gain.setValueAtTime(0.0001, now + offset);
+    gain.gain.exponentialRampToValueAtTime(0.25, now + offset + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + offset + 0.16);
+    oscillator.connect(gain);
+    gain.connect(stopAudioContext.destination);
+    oscillator.start(now + offset);
+    oscillator.stop(now + offset + 0.17);
+  });
+}
+
+document.getElementById("stopSoundToggle").addEventListener("click", async (event) => {
+  stopSoundEnabled = !stopSoundEnabled;
+  if (stopSoundEnabled) {
+    try {
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) throw new Error("Web Audio is not supported");
+      stopAudioContext ||= new AudioContextClass();
+      await stopAudioContext.resume();
+    } catch (error) {
+      console.error("Could not enable stop-loss sound:", error);
+      stopSoundEnabled = false;
+      const banner = document.getElementById("stopAlertBanner");
+      banner.textContent = "Could not enable browser audio; stop-loss alerts will still appear on screen.";
+      banner.hidden = false;
+    }
+  }
+  event.currentTarget.textContent = stopSoundEnabled ? "Mute stop-loss sound" : "Enable stop-loss sound";
+  event.currentTarget.setAttribute("aria-pressed", String(stopSoundEnabled));
+  if (stopSoundEnabled) playStopAlertSound();
+});
+
+async function refreshStopAlerts() {
+  try {
+    const res = await fetch(`/api/alerts?after=${lastStopAlertId}`, {cache: "no-store"});
+    if (!res.ok) throw new Error(`Alert request failed: ${res.status}`);
+    const data = await res.json();
+    for (const alert of data.alerts || []) {
+      lastStopAlertId = Math.max(lastStopAlertId, alert.id);
+      const banner = document.getElementById("stopAlertBanner");
+      banner.textContent = `${alert.timestamp} - ${alert.message}`;
+      banner.hidden = false;
+      playStopAlertSound();
+    }
+  } catch (error) {
+    console.error("Could not refresh stop-loss alerts:", error);
+  }
 }
 
 async function refreshStatus() {
@@ -1423,13 +1485,14 @@ async function refreshCustom() {
 
 buildTabs();
 showPageTab(["#risk", "#custom"].includes(location.hash) ? location.hash.slice(1) : "dashboard", false);
-refreshStatus(); refreshPositions(); refreshTrades(); refreshLogs(); refreshChain(); loadRisk();
+refreshStatus(); refreshPositions(); refreshTrades(); refreshLogs(); refreshChain(); refreshStopAlerts(); loadRisk();
 
 setInterval(refreshStatus, 3000);
 setInterval(refreshPositions, 2000);
 setInterval(refreshTrades, 5000);
 setInterval(refreshLogs, 3000);
 setInterval(refreshChain, 5000);
+setInterval(refreshStopAlerts, 1000);
 setInterval(refreshCustom, 2000);
 setInterval(refreshKill, 5000);
 </script>

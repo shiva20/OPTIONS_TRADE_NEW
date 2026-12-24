@@ -226,11 +226,16 @@ class FakeMonitor:
         }
         self.exiting = False
         self.exits = []
+        self.manual_action_required = False
         self.risk_manager = Mock()
         self.risk_manager.kill_switch_active.return_value = False
 
     def get_strategy_legs(self, strategy_id):
-        return {"exiting": self.exiting, "legs": {t: dict(v) for t, v in self.legs.items()}}
+        return {
+            "exiting": self.exiting,
+            "legs": {t: dict(v) for t, v in self.legs.items()},
+            "manual_action_required": self.manual_action_required,
+        }
 
     def close_strategy_leg(self, strategy_id, token, tag="leg-exit"):
         leg = self.legs.pop(token)
@@ -266,13 +271,32 @@ class EngineTests(unittest.TestCase):
             datetime.date(2026, 1, 22), [], self.state,
         )
 
-    def test_sl_hit_exits_that_leg_and_trails_the_other(self):
+    def test_sl_hit_alerts_buy_to_close_without_submitting_an_order(self):
         self.monitor.legs[1]["last_price"] = 131.0
-        self.assertTrue(self.engine.step(at(9, 41)))
-        self.assertNotIn(1, self.monitor.legs)
-        self.assertEqual(self.state["legs"][0]["status"], "CLOSED")
-        self.assertEqual(self.state["legs"][1]["sl_price"], 100.0)
-        self.assertEqual(self.state["phase"], "SINGLE_LEG")
+        with patch("alerts.publish_dashboard_alert") as publish:
+            self.assertTrue(self.engine.step(at(9, 41)))
+        self.assertIn(1, self.monitor.legs)
+        self.assertEqual(self.state["legs"][0]["status"], "OPEN")
+        self.assertTrue(self.state["legs"][0]["stop_alerted"])
+        self.assertEqual(self.state["legs"][1]["sl_price"], 130.0)
+        self.assertTrue(self.state["manual_action_required"])
+        publish.assert_called_once()
+        self.assertEqual(publish.call_args.kwargs["action"], "BUY TO CLOSE")
+        self.assertEqual(publish.call_args.kwargs["symbol"], "NIFTY25000CE")
+
+    def test_stop_alert_pauses_checkpoint_adjustments(self):
+        self.monitor.legs[1]["last_price"] = 131.0
+        with patch.object(self.engine, "_market_snapshot") as market_snapshot:
+            self.engine.step(at(10, 15))
+        market_snapshot.assert_not_called()
+        self.assertEqual(len(self.monitor.legs), 2)
+
+    def test_run_level_stop_alert_pauses_dynamic_adjustments(self):
+        self.monitor.manual_action_required = True
+        with patch.object(self.engine, "_market_snapshot") as market_snapshot:
+            self.engine.step(at(10, 15))
+        market_snapshot.assert_not_called()
+        self.assertTrue(self.state["manual_action_required"])
 
     def test_price_inside_the_stop_changes_nothing(self):
         self.monitor.legs[1]["last_price"] = 129.9
@@ -312,15 +336,17 @@ class EngineTests(unittest.TestCase):
         self.assertTrue(self.state["finished"])
         self.assertEqual(self.state["phase"], "DONE")
 
-    def test_halt_closes_everything(self):
+    def test_shifted_leg_stop_alert_does_not_close_or_halt_strategy(self):
         stop_leg(self.state, "CE", at(9, 40))
         self.monitor.legs.pop(1)
         self.state["shift_count"] = 2
         sa.add_leg(self.state, "PE", 24950, "NIFTY24950PE", 3, 75, 60.0, "shifted", at(11, 15).timestamp())
         self.monitor.legs[3] = {"symbol": "NIFTY24950PE", "quantity": -75, "entry_price": 60.0, "last_price": 79.0}
-        self.assertFalse(self.engine.step(at(11, 40)))
-        self.assertTrue(self.state["halted"])
-        self.assertTrue(self.monitor.exits[0].startswith("halt"))
+        self.assertTrue(self.engine.step(at(11, 40)))
+        self.assertTrue(self.state["manual_action_required"])
+        self.assertEqual(self.state["legs"][-1]["status"], "OPEN")
+        self.assertIn(3, self.monitor.legs)
+        self.assertEqual(self.monitor.exits, [])
 
     def test_checkpoint_rolls_the_survivor_and_counts_the_shift(self):
         stop_leg(self.state, "CE", at(9, 40))
@@ -417,7 +443,7 @@ class ManagedMonitorTests(unittest.TestCase):
         snapshot = self.monitor.get_strategy_legs("run")
         self.assertEqual(snapshot["legs"][3]["entry_price"], 60.0)
 
-    def test_managed_strategy_ignores_the_global_percent_stops_but_enforces_the_backstop(self):
+    def test_managed_strategy_run_backstop_alerts_without_closing_positions(self):
         self.monitor.positions[1]["last_price"] = 20.0  # large open profit would trip the % take-profit
         self.monitor.positions[2]["last_price"] = 20.0
         with patch("ws_monitor.risk_settings.get", side_effect=lambda k: {"STOP_LOSS_PCT": 50, "TAKE_PROFIT_PCT": 10}[k]), \
@@ -429,9 +455,18 @@ class ManagedMonitorTests(unittest.TestCase):
         self.monitor.positions[2]["last_price"] = 100.0
         self.monitor.strategies["run"]["realized_pnl"] = -3000.0
         with patch("ws_monitor.risk_settings.get", side_effect=lambda k: {"STOP_LOSS_PCT": 50, "TAKE_PROFIT_PCT": 10}[k]), \
-                patch("ws_monitor.send_alert"):
+                patch("ws_monitor.send_alert"), patch("ws_monitor.publish_dashboard_alert") as publish:
             self.monitor._check_strategy("run")
-        self.monitor._square_off_strategy.assert_called_once_with("run")
+        self.monitor._square_off_strategy.assert_not_called()
+        self.assertTrue(self.monitor.strategies["run"]["manual_action_required"])
+        self.assertTrue(self.monitor.strategies["run"]["stop_alerted"])
+        self.assertEqual(publish.call_count, 2)
+        self.assertEqual(
+            {call.kwargs["action"] for call in publish.call_args_list},
+            {"BUY TO CLOSE"},
+        )
+        self.monitor._check_strategy("run")
+        self.assertEqual(publish.call_count, 2)
 
 
 class LaunchTests(unittest.TestCase):
