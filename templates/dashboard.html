@@ -183,6 +183,11 @@
   .kill { display: flex; align-items: center; gap: 10px; }
   .risk-switches { display: flex; align-items: center; justify-content: flex-end; gap: 12px; flex-wrap: wrap; }
   .note { color: var(--muted); font-size: 12.5px; line-height: 1.55; margin: 0 0 10px; max-width: 80ch; }
+  .signal-callout { padding: 12px 14px; border-left: 3px solid var(--muted); background: var(--panel-2); line-height: 1.55; }
+  .signal-callout.signal-bullish { border-color: var(--green); }
+  .signal-callout.signal-bearish { border-color: var(--red); }
+  .signal-callout.signal-exit { border-color: var(--amber); }
+  .signal-callout strong { display: block; margin-bottom: 3px; }
   fieldset.group { border: 0; padding: 0; margin: 0 0 20px; min-width: 0; }
   fieldset.group legend { font-size: 12px; font-weight: 600; color: var(--muted); padding: 0 0 10px; }
   .fields { display: grid; grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); gap: 16px 22px; }
@@ -357,6 +362,15 @@
               <span id="customRunMsg" class="msg" role="status" aria-live="polite"></span>
             </div>
           </form>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-head"><h2>Experimental chart cue</h2><span class="down" style="font-size:11.5px">UNVALIDATED · VISUAL ONLY</span></div>
+        <div class="panel-body free pad">
+          <div id="experimentalSignal" class="signal-callout" role="status" aria-live="polite">
+            Waiting for market data. Experimental midpoint/Black–Scholes cues are not validated against historical option prices and never place or modify orders.
+          </div>
         </div>
       </section>
 
@@ -1155,6 +1169,12 @@ function renderChart(data) {
     ? {time: m.time, position: "belowBar", shape: "arrowUp", color: "#5b8def", text: m.text}
     : m.kind === "adjust"
     ? {time: m.time, position: "inBar", shape: "circle", color: "#e8a944", text: m.text}
+    : m.kind === "exit"
+    ? {time: m.time, position: "inBar", shape: "circle", color: "#e8a944", text: m.text}
+    : m.kind === "signal"
+    ? {time: m.time, position: m.direction === "bullish" ? "belowBar" : "aboveBar",
+       shape: m.direction === "bullish" ? "arrowUp" : "arrowDown",
+       color: m.direction === "bullish" ? "#3ecf8e" : "#ef5f5f", text: m.text}
     : {time: m.time, position: "aboveBar", shape: "arrowDown", color: m.pnl != null && m.pnl < 0 ? "#ef5f5f" : "#3ecf8e", text: m.text}));
   levelLines.forEach(line => candleSeries.removePriceLine(line));
   const colors = {body: "#e8a944", wing: "#5b8def", breakeven: "#7c8496"};
@@ -1381,6 +1401,33 @@ async function submitCustomRun(event) {
   }
 }
 
+function renderExperimentalSignal(data) {
+  const el = document.getElementById("experimentalSignal");
+  const signal = data.signal || {};
+  const direction = signal.direction || "wait";
+  el.className = `signal-callout signal-${signal.status === "exit" ? "exit" : direction}`;
+  el.replaceChildren(
+    mk("strong", {}, `${signal.label || "WAIT"} — EXPERIMENTAL, UNVALIDATED`),
+    document.createTextNode(signal.reason || "No confirmed setup."),
+  );
+  if (["signal", "active", "exit"].includes(signal.status)) {
+    const g = signal.greeks || {};
+    const greekText = ["delta", "gamma", "theta", "vega"]
+      .map(name => `${name} ${Number(g[name]).toPrecision(4)}`).join(" · ");
+    el.append(
+      document.createElement("br"),
+      document.createTextNode(
+        `${signal.entry_label || signal.strategy} ${signal.strikes}, expiry ${signal.expiry}; ` +
+        `ADX ${Number(signal.adx).toFixed(1)}, VIX rank ${Number(signal.vix_percentile).toFixed(0)}%; ${greekText}.`,
+      ),
+    );
+  }
+  el.append(
+    document.createElement("br"),
+    document.createTextNode("Visual only. EXIT IF ENTERED appears when the selected completed-candle regime reverses or the setup is invalidated; missing data pauses exit assessment. The tracker cannot see whether you entered or your fill price, resets on app restart, and never submits or modifies orders."),
+  );
+}
+
 async function refreshCustom() {
   if (activePageTab !== "custom" || customRefreshing) return;
   customRefreshing = true;
@@ -1404,6 +1451,7 @@ async function refreshCustom() {
         .reduce((sum, p) => sum + p.unrealised, 0);
     }
     renderChart(data);
+    renderExperimentalSignal(data);
     renderMetrics(data);
     renderLegs(data);
     renderOpenRun(data, positions);

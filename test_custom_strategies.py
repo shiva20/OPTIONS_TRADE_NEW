@@ -11,6 +11,7 @@ import custom_analytics
 import custom_runs
 import custom_strategies
 import dashboard
+import regime_classifier
 from custom_strategies import CustomRunError
 from pricing import bs_greeks, bs_price, implied_volatility
 from risk_manager import RiskManager
@@ -314,6 +315,167 @@ class ChartSeriesTests(unittest.TestCase):
         self.assertEqual(markers[0]["time"], series[1]["time"])
         self.assertEqual(markers[1]["time"], series[4]["time"])
         self.assertEqual(markers[1]["text"], "SELL PE 24900")
+
+
+class ExperimentalSignalTests(unittest.TestCase):
+    def test_credit_spread_requires_bearish_gamma_and_positive_theta(self):
+        matching = {"delta": 1.0, "gamma": -0.2, "theta": 0.3, "vega": -0.4}
+        self.assertTrue(
+            custom_analytics._greeks_match_signal("bullish", "bullish", matching)
+        )
+        self.assertFalse(
+            custom_analytics._greeks_match_signal(
+                "bullish", "bullish", {**matching, "theta": -0.3}
+            )
+        )
+
+    def test_debit_spread_requires_directional_delta_and_long_gamma_profile(self):
+        matching = {"delta": -1.0, "gamma": 0.2, "theta": -0.3, "vega": 0.4}
+        self.assertTrue(
+            custom_analytics._greeks_match_signal("bear_put", "bearish", matching)
+        )
+        self.assertFalse(
+            custom_analytics._greeks_match_signal(
+                "bear_put", "bearish", {**matching, "delta": 1.0}
+            )
+        )
+
+    def test_non_finite_greeks_never_pass_signal_gate(self):
+        invalid = {"delta": 1.0, "gamma": float("nan"), "theta": 0.3, "vega": -0.4}
+        self.assertFalse(
+            custom_analytics._greeks_match_signal("bullish", "bullish", invalid)
+        )
+
+    def test_candidate_quote_must_be_fresh(self):
+        now = datetime.datetime(2026, 10, 6, 11, 0, tzinfo=IST)
+        self.assertTrue(custom_analytics._quote_is_fresh(
+            {"timestamp": now}, now,
+        ))
+        self.assertFalse(custom_analytics._quote_is_fresh(
+            {"timestamp": now - datetime.timedelta(seconds=30)}, now,
+        ))
+        self.assertFalse(custom_analytics._quote_is_fresh({}, now))
+
+    def test_candidate_price_uses_liquid_midpoint(self):
+        quote = {
+            "depth": {
+                "buy": [{"price": 99.0, "quantity": 100}],
+                "sell": [{"price": 101.0, "quantity": 100}],
+            },
+        }
+        self.assertEqual(custom_analytics._signal_option_mid_price(quote, 75), 100.0)
+        quote["depth"]["sell"][0]["price"] = 110
+        self.assertIsNone(custom_analytics._signal_option_mid_price(quote, 75))
+        quote["depth"]["sell"][0].update(price=101, quantity=10)
+        self.assertIsNone(custom_analytics._signal_option_mid_price(quote, 75))
+
+    def test_open_strategy_suppresses_new_entry_cue(self):
+        now = datetime.datetime(2026, 10, 6, 11, 0, tzinfo=IST)
+        signal = custom_analytics._experimental_signal(
+            Mock(), "NIFTY", 25000, 15, now, {"id": "already-running"},
+        )
+        self.assertEqual(signal["status"], "wait")
+        self.assertIn("already running", signal["reason"])
+
+    def test_cue_stays_monitored_until_confirmed_regime_reversal(self):
+        now = datetime.datetime(2026, 10, 6, 11, 0, tzinfo=IST)
+        expiry = datetime.date(2026, 10, 8)
+        index_symbol = "NSE:NIFTY 50"
+        vix_history = [
+            {"date": now - datetime.timedelta(days=120 - index), "close": 12}
+            for index in range(120)
+        ]
+        completed = [
+            {
+                "date": now - datetime.timedelta(minutes=15 * (60 - index)),
+                "open": 25000, "high": 25010, "low": 24990, "close": 25000,
+            }
+            for index in range(60)
+        ]
+        option_chain = [
+            {
+                "strike": strike,
+                "instrument_type": kind,
+                "expiry": expiry,
+                "tradingsymbol": f"NIFTY{strike}{kind}",
+            }
+            for strike in range(24000, 26001, 50)
+            for kind in ("CE", "PE")
+        ]
+        kite = Mock()
+        kite.quote.side_effect = lambda keys: {
+            key: {
+                "timestamp": now,
+                "depth": {
+                    "buy": [{"price": 99.0, "quantity": 1000}],
+                    "sell": [{"price": 101.0, "quantity": 1000}],
+                },
+            }
+            for key in keys
+        }
+        net_greeks = {"delta": 1.0, "gamma": -0.2, "theta": 0.3, "vega": -0.4}
+        with (
+            patch.dict(custom_analytics._quote_meta, {
+                index_symbol: {"instrument_token": 1},
+                "NSE:INDIA VIX": {"instrument_token": 2},
+            }),
+            patch.dict(custom_analytics._signal_cache, {}, clear=True),
+            patch.dict(custom_analytics._active_signal_cues, {}, clear=True),
+            patch.object(custom_analytics.risk_settings, "get", side_effect={
+                "ENTRY_REGIME_SOURCE": "both",
+                "INTRADAY_REGIME_MINUTES": "15",
+            }.__getitem__),
+            patch.object(custom_analytics, "_daily_signal_history",
+                         return_value=([], vix_history)),
+            patch.object(custom_analytics, "_signal_intraday_history",
+                         return_value=[{}]),
+            patch.object(regime_classifier, "completed_daily_regime_details",
+                         side_effect=[
+                             {"regime": "bullish", "adx": 30, "completed_candles": 60},
+                             {"regime": "bullish", "adx": 30, "completed_candles": 60},
+                             {"regime": "bullish", "adx": 30, "completed_candles": 60},
+                             {"regime": "bearish", "adx": 30, "completed_candles": 60},
+                         ]),
+            patch.object(regime_classifier, "classify_15minute_confirmation",
+                         side_effect=["bullish", "bullish", "bearish"]),
+            patch.object(regime_classifier, "resample_intraday_candles",
+                         side_effect=[completed, completed, [], completed]),
+            patch.object(regime_classifier, "compute_adx", return_value=30),
+            patch.object(regime_classifier, "select_directional_strategy",
+                         return_value="bullish"),
+            patch.object(custom_analytics, "get_nearest_expiry", return_value=expiry),
+            patch.object(custom_analytics, "get_option_chain", return_value=option_chain),
+            patch.object(custom_analytics, "get_lot_size", return_value=65),
+            patch.object(custom_analytics, "position_greeks", return_value={
+                "net": net_greeks,
+                "legs": [{"iv_source": "implied"}, {"iv_source": "implied"}],
+            }),
+        ):
+            signal = custom_analytics._experimental_signal(
+                kite, "NIFTY", 25000, 10, now, None,
+            )
+            custom_analytics._signal_cache.clear()
+            hold_signal = custom_analytics._experimental_signal(
+                kite, "NIFTY", 25000, 10, now, None,
+            )
+            custom_analytics._signal_cache.clear()
+            monitoring_signal = custom_analytics._experimental_signal(
+                kite, "NIFTY", 25000, 10, now, None,
+            )
+            custom_analytics._signal_cache.clear()
+            exit_signal = custom_analytics._experimental_signal(
+                kite, "NIFTY", 25000, 10, now, None,
+            )
+
+        self.assertEqual(signal["status"], "signal")
+        self.assertEqual(signal["label"], "SELL PE spread")
+        self.assertEqual(signal["strategy"], "bull_put_spread")
+        self.assertEqual(hold_signal["status"], "active")
+        self.assertIn("still confirms", hold_signal["reason"])
+        self.assertEqual(monitoring_signal["status"], "active")
+        self.assertIn("cannot be assessed", monitoring_signal["reason"])
+        self.assertEqual(exit_signal["status"], "exit")
+        self.assertEqual(exit_signal["label"], "EXIT IF ENTERED")
 
 
 class LivePriceFeedTests(unittest.TestCase):

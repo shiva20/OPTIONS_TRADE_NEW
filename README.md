@@ -407,11 +407,27 @@ right-hand metrics panel: delta, gamma, theta, vega, India VIX, VWAP and a
 High-volume flag. With no open run the greeks are a preview of what the
 current settings would trade.
 
+An **Experimental chart cue** may show BUY CE, BUY PE, SELL CE or SELL PE
+defined-risk spread indications when the enabled completed-candle regime(s)
+confirm direction, option quotes are fresh and liquid, and candidate spread
+delta, gamma, theta and vega have the expected signs. Before an entry, it shows
+WAIT when data or conditions are insufficient or conflicting, or an open
+strategy is already running. After an entry cue, missing data keeps it
+conditional and pauses exit assessment; **EXIT IF ENTERED** appears if the
+enabled regime turns opposite, neutral, or no longer confirms the setup with
+sufficient completed data. Tracking is hypothetical
+and in memory only, resets on app restart, and does not know whether you
+entered or your fill price. Cues never place or modify orders and have not
+been validated against licensed historical option prices or out-of-sample
+results.
+
 Caveats: greeks are Black-Scholes estimates (implied volatility per leg from
-its last price, India VIX as fallback), not exchange values. Indices have no
-traded volume, so VWAP and the high-volume flag (`CUSTOM_HIGH_VOLUME_MULTIPLE`
-times the trailing average) use the nearest index future. The chart needs
-internet access to load the lightweight-charts library from unpkg.com.
+its last price, India VIX as fallback), not exchange values. Experimental
+cue Greeks use option bid/ask midpoints and Black-Scholes estimates. Indices
+have no traded volume, so VWAP and the high-volume flag
+(`CUSTOM_HIGH_VOLUME_MULTIPLE` times the trailing average) use the nearest
+index future. The chart needs internet access to load the lightweight-charts
+library from unpkg.com.
 
 The tab refreshes every 2 seconds. To stay inside Kite's REST rate limits,
 live prices (index, India VIX, option legs) stream from the position

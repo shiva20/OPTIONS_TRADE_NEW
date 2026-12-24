@@ -1,7 +1,7 @@
 """
 Read-only analytics behind the dashboard's "Custom strategies" tab: the index
-chart (candles, VWAP, volume), entry/exit markers, and the metrics shown in
-the side panel - theta, gamma, delta, India VIX, VWAP and high volume.
+chart (candles, VWAP, volume), experimental visual-only cues, entry/exit
+markers, and the side-panel market metrics.
 
 Notes on the numbers:
 - Indices carry no traded volume, so VWAP and the high-volume signal use the
@@ -12,12 +12,18 @@ Notes on the numbers:
   when that is impossible. They are not exchange-published values.
 """
 import datetime
+import math
 import statistics
 import threading
 import time
 
 import config
-from data_feed import get_lot_size, get_nearest_expiry, get_nearest_future, get_option_chain
+import custom_strategies
+import regime_classifier
+import risk_settings
+from data_feed import (
+    get_lot_size, get_nearest_expiry, get_nearest_future, get_option_chain,
+)
 from pricing import bs_greeks, implied_volatility
 
 INTERVAL_MINUTES = {"minute": 1, "3minute": 3, "5minute": 5, "15minute": 15}
@@ -29,7 +35,14 @@ MIN_VOLUME_HISTORY = 5
 # so later refreshes can read the monitor's WebSocket prices instead.
 _quote_meta = {}
 _candle_cache = {}  # (token, interval) -> (monotonic fetch time, candles)
+_daily_signal_cache = {}  # (index token, VIX token) -> (fetch time, histories)
+_signal_intraday_cache = {}  # index token -> (fetch time, 15-minute candles)
+_signal_cache = {}  # (underlying, regime source, interval) -> (time, signal)
+_active_signal_cues = {}  # underlying -> last visual cue, not a tracked trade
 _cache_lock = threading.Lock()
+SIGNAL_CACHE_SECONDS = 10
+SIGNAL_INTRADAY_CACHE_SECONDS = 30
+DAILY_SIGNAL_CACHE_SECONDS = 3600
 
 
 def fetch_candles(kite, token, interval, now):
@@ -220,6 +233,356 @@ def position_greeks(legs, prices, spot, expiry, vix, now):
     return {"net": net, "legs": rows}
 
 
+def _wait_signal(reason, cache_key=None):
+    signal = {"status": "wait", "label": "WAIT", "reason": reason}
+    if cache_key:
+        with _cache_lock:
+            _signal_cache[cache_key] = (time.monotonic(), signal)
+    return signal
+
+
+def _monitor_signal(active, reason, cache_key):
+    signal = {
+        **active,
+        "status": "active",
+        "label": f"HOLD {active['label']} — IF ENTERED",
+        "reason": reason,
+    }
+    with _cache_lock:
+        _signal_cache[cache_key] = (time.monotonic(), signal)
+    return signal
+
+
+def _unassessed_signal(active, reason, cache_key):
+    if active:
+        return _monitor_signal(
+            active,
+            f"{reason} Exit conditions cannot be assessed until data returns.",
+            cache_key,
+        )
+    return _wait_signal(reason, cache_key)
+
+
+def _exit_signal(underlying, active, reason, candle_ts, cache_key):
+    signal = {
+        **active,
+        "status": "exit",
+        "label": "EXIT IF ENTERED",
+        "reason": reason,
+        "candle_ts": candle_ts,
+    }
+    with _cache_lock:
+        _active_signal_cues.pop(underlying, None)
+        _signal_cache[cache_key] = (time.monotonic(), signal)
+    return signal
+
+
+def _daily_signal_history(kite, index_token, vix_token, now):
+    key = (index_token, vix_token)
+    with _cache_lock:
+        cached = _daily_signal_cache.get(key)
+        if cached and time.monotonic() - cached[0] < DAILY_SIGNAL_CACHE_SECONDS:
+            return cached[1]
+
+    start = now.date() - datetime.timedelta(
+        days=config.VIX_PERCENTILE_LOOKBACK_DAYS
+    )
+    end = now.date()
+    history = (
+        kite.historical_data(index_token, start, end, "day"),
+        kite.historical_data(vix_token, start, end, "day"),
+    )
+    with _cache_lock:
+        _daily_signal_cache[key] = (time.monotonic(), history)
+    return history
+
+
+def _signal_intraday_history(kite, index_token, now):
+    with _cache_lock:
+        cached = _signal_intraday_cache.get(index_token)
+        if cached and time.monotonic() - cached[0] < SIGNAL_INTRADAY_CACHE_SECONDS:
+            return cached[1]
+
+    start = now - datetime.timedelta(days=30)
+    candles = kite.historical_data(
+        index_token, start.replace(tzinfo=None), now.replace(tzinfo=None),
+        "15minute",
+    )
+    with _cache_lock:
+        _signal_intraday_cache[index_token] = (time.monotonic(), candles)
+    return candles
+
+
+def _greeks_match_signal(strategy, direction, greeks):
+    values = [greeks.get(name) for name in ("delta", "gamma", "theta", "vega")]
+    if any(value is None or not math.isfinite(value) for value in values):
+        return False
+    if (direction == "bullish" and greeks["delta"] <= 0) or (
+        direction == "bearish" and greeks["delta"] >= 0
+    ):
+        return False
+    if strategy in ("bull_call", "bear_put"):
+        return greeks["gamma"] > 0 and greeks["theta"] < 0 and greeks["vega"] > 0
+    return greeks["gamma"] < 0 and greeks["theta"] > 0 and greeks["vega"] < 0
+
+
+def _quote_is_fresh(quote, now):
+    timestamp = quote.get("timestamp")
+    if not isinstance(timestamp, datetime.datetime):
+        return False
+    if timestamp.tzinfo is None:
+        timestamp = timestamp.replace(tzinfo=config.MARKET_TIMEZONE)
+    age = (now.astimezone(config.MARKET_TIMEZONE) -
+           timestamp.astimezone(config.MARKET_TIMEZONE)).total_seconds()
+    return -5 <= age <= config.MAX_ENTRY_QUOTE_AGE_SECONDS
+
+
+def _signal_option_mid_price(quote, lot_size):
+    depth = quote.get("depth")
+    if not isinstance(depth, dict):
+        return None
+    buy = depth.get("buy") or []
+    sell = depth.get("sell") or []
+    if not buy or not sell:
+        return None
+    bid = buy[0].get("price")
+    ask = sell[0].get("price")
+    bid_qty = buy[0].get("quantity")
+    ask_qty = sell[0].get("quantity")
+    values = (bid, ask, bid_qty, ask_qty)
+    if any(
+        isinstance(value, bool) or not isinstance(value, (int, float))
+        or not math.isfinite(value)
+        for value in values
+    ):
+        return None
+    if bid <= 0 or ask < bid or ask_qty < lot_size or bid_qty < lot_size:
+        return None
+    if (ask - bid) / ask * 100 > config.MAX_BID_ASK_SPREAD_PCT:
+        return None
+    return (bid + ask) / 2
+
+
+def _experimental_signal(kite, underlying, spot, vix, now, open_run):
+    if open_run:
+        return _wait_signal("An open strategy is already running.")
+
+    source = risk_settings.get("ENTRY_REGIME_SOURCE")
+    intraday_minutes = int(risk_settings.get("INTRADAY_REGIME_MINUTES"))
+    cache_key = (underlying, source, intraday_minutes)
+    with _cache_lock:
+        active = _active_signal_cues.get(underlying)
+
+    if spot is None or vix is None:
+        return _unassessed_signal(
+            active, "Live index or India VIX quote is unavailable.", cache_key,
+        )
+    meta = config.UNDERLYINGS[underlying]
+    index_symbol = f"{meta['index_exchange']}:{meta['index_symbol']}"
+    index_token = (_quote_meta.get(index_symbol) or {}).get("instrument_token")
+    vix_token = (_quote_meta.get("NSE:INDIA VIX") or {}).get("instrument_token")
+    if not index_token or not vix_token:
+        return _unassessed_signal(
+            active, "Instrument history is unavailable.", cache_key,
+        )
+
+    with _cache_lock:
+        cached = _signal_cache.get(cache_key)
+        if cached:
+            cache_seconds = (
+                60 if cached[1]["status"] == "exit" else SIGNAL_CACHE_SECONDS
+            )
+            if time.monotonic() - cached[0] < cache_seconds:
+                return cached[1]
+
+    try:
+        index_daily, vix_daily = _daily_signal_history(
+            kite, index_token, vix_token, now,
+        )
+    except Exception as error:
+        return _unassessed_signal(
+            active, f"Daily history unavailable: {error}", cache_key,
+        )
+    vix_closes = [
+        float(candle["close"])
+        for candle in vix_daily
+        if _session_date(candle) < now.astimezone(config.MARKET_TIMEZONE).date()
+        and candle.get("close") is not None
+    ]
+    if len(vix_closes) < 100:
+        return _unassessed_signal(
+            active, "Not enough India VIX history to rank volatility.", cache_key,
+        )
+    vix_percentile = sum(close <= vix for close in vix_closes) / len(vix_closes) * 100
+    if vix_percentile >= config.IV_RANK_HIGH:
+        if active:
+            return _exit_signal(
+                underlying,
+                active,
+                "Volatility entered the high-VIX regime; the original directional setup is invalidated.",
+                None,
+                cache_key,
+            )
+        return _wait_signal(
+            "High VIX: the live entry logic uses its volatile-strategy gate, not a directional cue.",
+            cache_key,
+        )
+
+    daily_regime = None
+    daily_details = None
+    if source in ("daily", "both"):
+        daily_details = regime_classifier.completed_daily_regime_details(
+            index_daily, vix_percentile, now=now,
+        )
+        if daily_details["completed_candles"] < 50:
+            return _unassessed_signal(
+                active, daily_details["reason"], cache_key,
+            )
+        daily_regime = daily_details["regime"]
+
+    intraday_regime = None
+    intraday_adx = None
+    intraday_completed = []
+    if source in ("15minute", "both"):
+        try:
+            intraday_candles = _signal_intraday_history(kite, index_token, now)
+        except Exception as error:
+            return _unassessed_signal(
+                active, f"Intraday history unavailable: {error}", cache_key,
+            )
+        intraday_completed = regime_classifier.resample_intraday_candles(
+            intraday_candles, intraday_minutes, now=now,
+        )
+        if len(intraday_completed) < 52:
+            return _unassessed_signal(
+                active,
+                "Not enough completed intraday candles to assess the regime.",
+                cache_key,
+            )
+        intraday_regime = regime_classifier.classify_15minute_confirmation(
+            intraday_candles, now=now, minutes=intraday_minutes,
+        )
+        if source == "15minute" and intraday_regime is not None:
+            intraday_adx = regime_classifier.compute_adx(intraday_completed)
+
+    direction = regime_classifier.resolve_entry_regime(
+        daily_regime, intraday_regime, source,
+    )
+    regime_candle_ts = (
+        int(intraday_completed[-1]["date"].timestamp())
+        if intraday_completed else None
+    )
+    if active and direction != active["direction"]:
+        current = direction or "unconfirmed or conflicting"
+        return _exit_signal(
+            underlying,
+            active,
+            f"The enabled completed-candle regime is now {current}; the original {active['direction']} setup is invalidated.",
+            regime_candle_ts,
+            cache_key,
+        )
+    if direction is None:
+        return _wait_signal(
+            "Enabled completed-candle regimes are unavailable or not aligned.",
+            cache_key,
+        )
+    if direction == "neutral":
+        return _wait_signal(
+            "Neutral conditions do not produce a directional cue.", cache_key,
+        )
+    if active:
+        return _monitor_signal(
+            active,
+            f"The {direction} regime still confirms the original cue. Exit if the enabled regime no longer confirms {direction}.",
+            cache_key,
+        )
+
+    adx = daily_details["adx"] if source in ("daily", "both") else intraday_adx
+    if adx is None or not math.isfinite(float(adx)):
+        return _wait_signal("The selected regime's ADX is unavailable.", cache_key)
+    strategy = regime_classifier.select_directional_strategy(
+        direction, float(adx), vix_percentile,
+    )
+    spread_builders = {
+        "bullish": ("bull_put_spread", custom_strategies.build_bull_put_spread),
+        "bull_call": ("bull_call_spread", custom_strategies.build_bull_call_spread),
+        "bearish": ("bear_call_spread", custom_strategies.build_bear_call_spread),
+        "bear_put": ("bear_put_spread", custom_strategies.build_bear_put_spread),
+    }
+    if strategy not in spread_builders:
+        return _wait_signal(
+            "No defined-risk directional spread matches this regime.", cache_key,
+        )
+
+    strategy_name, build_spread = spread_builders[strategy]
+    expiry = get_nearest_expiry(kite, underlying)
+    chain = get_option_chain(kite, underlying, expiry)
+    lot_size = get_lot_size(kite, underlying)
+    plan = build_spread(spot, chain, lot_size)
+    legs = [{**leg, "qty": lot_size} for leg in plan["details"]["legs"]]
+    quote_keys = [
+        f"{meta['option_exchange']}:{leg['symbol']}" for leg in legs
+    ]
+    quotes = kite.quote(quote_keys)
+    prices = {}
+    for leg, key in zip(legs, quote_keys):
+        quote = quotes.get(key)
+        if not quote or not _quote_is_fresh(quote, now):
+            return _wait_signal(
+                "A candidate option quote is missing or stale.", cache_key,
+            )
+        mid_price = _signal_option_mid_price(quote, lot_size)
+        if mid_price is None:
+            return _wait_signal(
+                "A candidate option has no liquid two-sided market.", cache_key,
+            )
+        prices[leg["symbol"]] = mid_price
+    greeks = position_greeks(legs, prices, spot, expiry, vix, now)
+    if any(leg["iv_source"] != "implied" for leg in greeks["legs"]):
+        return _wait_signal(
+            "Candidate option prices do not support reliable implied volatility.",
+            cache_key,
+        )
+    if not _greeks_match_signal(strategy, direction, greeks["net"]):
+        return _wait_signal(
+            "Candidate spread Greeks do not match the intended risk profile.", cache_key,
+        )
+
+    action = {
+        "bullish": "SELL PE spread",
+        "bull_call": "BUY CE spread",
+        "bearish": "SELL CE spread",
+        "bear_put": "BUY PE spread",
+    }[strategy]
+    regime_basis = {
+        "daily": "Daily",
+        "15minute": f"{intraday_minutes}-minute",
+        "both": f"Daily and {intraday_minutes}-minute",
+    }[source]
+    signal = {
+        "status": "signal",
+        "label": action,
+        "entry_label": action,
+        "direction": direction,
+        "strategy": strategy_name,
+        "strikes": plan["details"]["strikes_label"],
+        "expiry": plan["details"]["expiry"],
+        "adx": float(adx),
+        "vix_percentile": vix_percentile,
+        "greeks": greeks["net"],
+        "candle_ts": regime_candle_ts,
+        "entry_candle_ts": regime_candle_ts,
+        "reason": (
+            f"{regime_basis} regime confirms {direction}; "
+            "current option midpoint-derived IV and Greek signs agree."
+        ),
+    }
+    with _cache_lock:
+        _active_signal_cues[underlying] = signal
+        _signal_cache[cache_key] = (time.monotonic(), signal)
+    return signal
+
+
 def _adjustment_markers(run, snap):
     """Markers for shifted legs still open in a managed run."""
     state = run.get("state") or {}
@@ -339,7 +702,7 @@ def build_view(kite, underlying, interval, open_run, runs, builder, lots, wing_p
     view = {
         "available": True, "underlying": underlying, "interval": interval,
         "candles": [], "markers": [], "levels": [], "errors": errors,
-        "volume_source": None,
+        "volume_source": None, "signal": _wait_signal("Waiting for market data."),
     }
 
     index_symbol = f"{meta['index_exchange']}:{meta['index_symbol']}"
@@ -416,6 +779,43 @@ def build_view(kite, underlying, interval, open_run, runs, builder, lots, wing_p
     view["levels"] = run_levels(open_run)
     view["vwap"] = vwap_signal(series, spot)
     view["high_volume"] = volume_signal(series)
+    try:
+        signal = _experimental_signal(kite, underlying, spot, vix, now, open_run)
+        view["signal"] = signal
+        if signal["status"] in ("signal", "active", "exit"):
+            marker_ts = (
+                signal.get("candle_ts")
+                if signal["status"] == "exit"
+                else signal.get("entry_candle_ts", signal.get("candle_ts"))
+            )
+            signal_candle = None
+            if marker_ts is not None:
+                signal_candle = next(
+                    (c for c in reversed(series) if c["ts"] <= marker_ts),
+                    None,
+                )
+                if signal_candle and marker_ts - signal_candle["ts"] > 15 * 60:
+                    signal_candle = None
+            elif signal["status"] == "exit":
+                signal_candle = next(
+                    (c for c in reversed(series) if not c["partial"]),
+                    None,
+                )
+            else:
+                signal_candle = series[0] if series else None
+            if signal_candle:
+                view["markers"].append({
+                    "kind": "exit" if signal["status"] == "exit" else "signal",
+                    "time": signal_candle["time"],
+                    "direction": signal["direction"],
+                    "text": (
+                        signal["label"] if signal["status"] == "exit"
+                        else signal.get("entry_label", signal["label"])
+                    ),
+                })
+    except Exception as error:
+        view["signal"] = _wait_signal("Signal data unavailable.")
+        errors.append(f"Experimental signal unavailable: {error}")
 
     view["greeks"] = {"available": False}
     if greek_legs and spot:
