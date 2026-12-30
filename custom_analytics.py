@@ -364,14 +364,14 @@ def _signal_option_mid_price(quote, lot_size):
 
 
 def _experimental_signal(kite, underlying, spot, vix, now, open_run):
-    if open_run:
-        return _wait_signal("An open strategy is already running.")
-
     source = risk_settings.get("ENTRY_REGIME_SOURCE")
     intraday_minutes = int(risk_settings.get("INTRADAY_REGIME_MINUTES"))
     cache_key = (underlying, source, intraday_minutes)
     with _cache_lock:
         active = _active_signal_cues.get(underlying)
+
+    if open_run and not active:
+        return _wait_signal("An open strategy is already running.")
 
     if spot is None or vix is None:
         return _unassessed_signal(

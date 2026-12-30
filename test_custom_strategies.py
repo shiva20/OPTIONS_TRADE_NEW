@@ -464,7 +464,7 @@ class ExperimentalSignalTests(unittest.TestCase):
             )
             custom_analytics._signal_cache.clear()
             exit_signal = custom_analytics._experimental_signal(
-                kite, "NIFTY", 25000, 10, now, None,
+                kite, "NIFTY", 25000, 10, now, {"id": "already-running"},
             )
 
         self.assertEqual(signal["status"], "signal")
