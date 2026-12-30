@@ -59,6 +59,17 @@ class StopRuleTests(unittest.TestCase):
         self.assertEqual(state["stopped_side"], "CE")
         self.assertEqual(state["phase"], "SINGLE_LEG")
 
+    def test_put_stop_trails_call_survivor_to_cost(self):
+        state = make_state(ce_price=80.0, pe_price=100.0)
+        hits = sa.find_stop_hits(state, {"L1": 70.0, "L2": 130.0})
+        self.assertEqual([leg["side"] for leg in hits], ["PE"])
+        self.assertIsNone(stop_leg(state, "PE", at(9, 40)))
+        ce = state["legs"][0]
+        self.assertEqual(ce["sl_price"], 80.0)
+        self.assertEqual(ce["sl_kind"], "cost")
+        self.assertEqual(state["stopped_side"], "PE")
+        self.assertEqual(state["phase"], "SINGLE_LEG")
+
     def test_stops_never_loosen(self):
         leg = make_state()["legs"][0]
         self.assertFalse(sa.trail_stop(leg, 200.0, "cost"))
