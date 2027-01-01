@@ -107,6 +107,10 @@ def new_state(entry_ts, entry_spot):
     return {
         "phase": "STRADDLE",
         "shift_count": 0,
+        "reentry_count": 0,
+        "reentry_pending": False,
+        "reentry_attempted": False,
+        "realized_pnl": 0.0,
         "stopped_side": None,
         "last_stop_ts": None,
         "halted": False,
@@ -145,6 +149,8 @@ def open_legs(state, side=None):
 def update_phase(state):
     if state["halted"] or state["finished"]:
         state["phase"] = "DONE"
+    elif state.get("reentry_pending"):
+        state["phase"] = "REENTRY_WAIT"
     elif any(leg["role"] == "shifted" for leg in state["legs"]):
         state["phase"] = "SHIFTED"
     elif len([leg for leg in open_legs(state) if leg["role"] == "initial"]) == 2:
@@ -186,8 +192,61 @@ def record_leg_exit(state, leg, exit_price, pnl, reason, ts):
     leg.update(
         status="CLOSED", closed_ts=ts, exit_price=exit_price, exit_reason=reason, pnl=pnl,
     )
+    if pnl is not None:
+        state["realized_pnl"] = state.get("realized_pnl", 0.0) + pnl
     add_event(state, ts, "leg-close", f"{reason.upper()} {leg['side']} {leg['strike']} @ {exit_price if exit_price is not None else '?'}")
     update_phase(state)
+
+
+def should_arm_reentry(state):
+    """Re-enter once only after the original, unshifted straddle stopped out."""
+    initial = [leg for leg in state["legs"] if leg["role"] == "initial"]
+    return (
+        not state["halted"]
+        and not state["reentry_count"]
+        and not state["reentry_attempted"]
+        and not state["shift_count"]
+        and len(initial) == 2
+        and all(
+            leg["status"] == "CLOSED"
+            and leg["exit_reason"] == "stop-loss"
+            and leg["pnl"] is not None
+            for leg in initial
+        )
+        and not open_legs(state)
+    )
+
+
+def reentry_stability(state, snap):
+    """Require a calm 15-minute window and containment in the last full range."""
+    previous = state["checkpoints"][-1]
+    spot = snap["spot"]
+    if previous["label"] != "entry" and previous["high"] > previous["low"]:
+        if (
+            not previous["low"] <= spot <= previous["high"]
+            or snap["low"] < previous["low"]
+            or snap["high"] > previous["high"]
+        ):
+            return False, "price left the previous checkpoint range"
+    if not snap["flat"]:
+        return False, "last 15 minutes are not flat"
+    vwap = snap.get("vwap")
+    if vwap is None:
+        return False, "VWAP is unavailable"
+    vwap_distance_pct = abs(spot - vwap) / previous["spot"] * 100
+    if vwap_distance_pct >= config.DYN_STRADDLE_RUNAWAY_PCT:
+        return False, "spot is too far from VWAP"
+    change_pct = abs((spot - previous["spot"]) / previous["spot"] * 100)
+    breakout = (
+        change_pct >= config.DYN_STRADDLE_RUNAWAY_PCT
+        and (
+            (spot > vwap and spot > previous["high"])
+            or (spot < vwap and spot < previous["low"])
+        )
+    )
+    if breakout:
+        return False, "spot is making a VWAP-confirmed runaway move"
+    return True, "market stabilized"
 
 
 def find_stop_hits(state, prices):
@@ -392,6 +451,7 @@ def build_summary(state, net_pnl_inr=None):
     return {
         "legs": rows,
         "shifts": state["shift_count"],
+        "reentries": state.get("reentry_count", 0),
         "halted": state["halted"],
         "net_points": points,
         "net_pnl_inr": net_pnl_inr if net_pnl_inr is not None else gross,
@@ -412,7 +472,7 @@ class StraddleEngine:
     CLOSE_FAILURES_BEFORE_EXIT = 3
 
     def __init__(self, kite, monitor, run_id, underlying, mode, qty, lot_size,
-                 expiry, chain, state, point_scale=1.0):
+                 expiry, chain, state, point_scale=1.0, run_stop_loss_rupees=None):
         self.kite = kite
         self.monitor = monitor
         self.run_id = run_id
@@ -423,6 +483,7 @@ class StraddleEngine:
         self.expiry = expiry
         self.state = state
         self.point_scale = point_scale
+        self.run_stop_loss_rupees = run_stop_loss_rupees
         self.meta = config.UNDERLYINGS[underlying]
         self.index_key = f"{self.meta['index_exchange']}:{self.meta['index_symbol']}"
         self.exchange = self.meta["option_exchange"]
@@ -496,9 +557,25 @@ class StraddleEngine:
                 self._persist()
 
             if not open_legs(self.state):
-                log_line(self.state, ts, "All legs are closed: strategy finished")
-                self._exit_all(ts, "all legs closed")
-                return False
+                if not self.state["reentry_pending"]:
+                    if should_arm_reentry(self.state):
+                        self.state["reentry_pending"] = True
+                        self.state["reentry_after_ts"] = ts
+                        self.monitor.set_strategy_reentry_waiting(self.run_id, True)
+                        log_line(
+                            self.state, ts,
+                            "Both original legs stopped; waiting for a stable checkpoint "
+                            "before the one allowed re-entry.",
+                        )
+                        send_alert(
+                            "Dynamic straddle is flat after both initial stops; waiting "
+                            "for a stable checkpoint before its single re-entry."
+                        )
+                        self._persist()
+                    else:
+                        log_line(self.state, ts, "All legs are closed: strategy finished")
+                        self._exit_all(ts, "all legs closed")
+                        return False
 
             self._run_due_checkpoints(now, ts)
             return not self.state["finished"]
@@ -550,6 +627,7 @@ class StraddleEngine:
         return True
 
     def _exit_all(self, ts, reason):
+        self.monitor.set_strategy_reentry_waiting(self.run_id, False)
         self.monitor.exit_strategy(self.run_id, reason)
         self._mark_finished(ts, reason)
 
@@ -573,6 +651,7 @@ class StraddleEngine:
             log_line(
                 self.state, ts,
                 f"Daily summary: {len(digest['legs'])} leg(s), {digest['shifts']} shift(s), "
+                f"{digest['reentries']} re-entry(s), "
                 f"net {digest['net_points']:+.2f} pts, INR {digest['net_pnl_inr']:+,.2f}",
             )
             for row in digest["legs"]:
@@ -640,8 +719,35 @@ class StraddleEngine:
     def _checkpoint(self, now, ts, checkpoint):
         label = label_of(checkpoint)
         state = self.state
+        if state["reentry_pending"] and (
+            checkpoint >= config.DYN_STRADDLE_GAMMA_CHECKPOINT
+            or now.time() > config.DYN_STRADDLE_LATEST_ENTRY
+        ):
+            log_line(state, ts, "Re-entry cancelled: too late for a fresh intraday position")
+            self._exit_all(ts, "re-entry-window-ended")
+            state["done_checkpoints"].append(label)
+            self._persist()
+            return
         snap = self._market_snapshot(now, ts, state["checkpoints"][-1]["ts"])
         snap["prices"] = dict(self._last_prices)
+        if state["reentry_pending"]:
+            if state["reentry_attempted"]:
+                log_line(state, ts, "Re-entry cancelled after an uncertain order attempt")
+                self._exit_all(ts, "re-entry-order-uncertain")
+            elif ts <= state.get("reentry_after_ts", 0):
+                log_line(state, ts, "Re-entry waiting for a full checkpoint after the stop")
+            else:
+                stable, reason = reentry_stability(state, snap)
+                log_line(state, ts, f"Re-entry check: {reason}")
+                if stable:
+                    self._enter_reentry(snap, now, ts)
+            state["checkpoints"].append({
+                "label": label, "ts": ts, "spot": snap["spot"], "high": snap["high"],
+                "low": snap["low"], "vwap": snap["vwap"], "decision": "re-entry check",
+            })
+            state["done_checkpoints"].append(label)
+            self._persist()
+            return
         actions, notes = plan_checkpoint(state, checkpoint, snap)
         log_line(state, ts, f"Checkpoint {label}: " + "; ".join(notes))
         for action in actions:
@@ -654,6 +760,94 @@ class StraddleEngine:
         })
         state["done_checkpoints"].append(label)
         self._persist()
+
+    def _enter_reentry(self, snap, now, ts):
+        state = self.state
+        if self.run_stop_loss_rupees is None:
+            self._cancel_reentry(ts, "run loss limit is unavailable")
+            return False
+        if state.get("realized_pnl") is None or state["realized_pnl"] <= -self.run_stop_loss_rupees:
+            self._cancel_reentry(ts, "the run loss limit has been reached")
+            return False
+        risk = self.monitor.risk_manager
+        if risk.kill_switch_active():
+            self._cancel_reentry(ts, "kill switch is active")
+            return False
+
+        strikes = sorted({
+            strike for strike, kind in self.instruments
+            if kind in ("CE", "PE")
+            and (strike, "CE") in self.instruments
+            and (strike, "PE") in self.instruments
+        })
+        if not strikes:
+            self._cancel_reentry(ts, "no matching call/put strikes are available")
+            return False
+        strike = atm_strike(snap["spot"], strikes, self.strike_step)
+        selected = [
+            self.instruments[(strike, side)] for side in ("CE", "PE")
+        ]
+        legs = [
+            {
+                "symbol": instrument["tradingsymbol"],
+                "side": "SELL",
+                "qty": self.qty,
+                "exchange": self.exchange,
+                "instrument_token": instrument["instrument_token"],
+            }
+            for instrument in selected
+        ]
+        if self.mode == "live" and not risk.check_margin(self.kite, legs):
+            self._cancel_reentry(ts, "insufficient margin")
+            return False
+
+        self.state["reentry_attempted"] = True
+        results = execute_legs(
+            self.kite, legs, self.underlying, f"custom:{STRATEGY_ID}", mode=self.mode,
+        )
+        if (
+            not results or len(results) != len(legs)
+            or not all(result.get("status") in ("live", "paper") for result in results)
+        ):
+            self._cancel_reentry(ts, "fresh straddle order did not fill completely")
+            return False
+        entries = self.monitor.add_strategy_legs(self.run_id, legs, results)
+        if not entries:
+            self._cancel_reentry(ts, "filled legs could not be attached to monitoring")
+            return False
+
+        prices = [entries[leg["instrument_token"]] for leg in legs]
+        for side, instrument, leg in zip(("CE", "PE"), selected, legs):
+            new_leg = add_leg(
+                state, side, strike, instrument["tradingsymbol"],
+                instrument["instrument_token"], self.qty,
+                entries[leg["instrument_token"]], "initial", ts,
+            )
+            self._last_prices[new_leg["id"]] = new_leg["entry_price"]
+        state["reentry_count"] = 1
+        state["reentry_pending"] = False
+        state["stopped_side"] = None
+        state["last_stop_ts"] = None
+        state["reentry_credit_rupees"] = sum(prices) * self.qty
+        self.monitor.set_strategy_reentry_waiting(self.run_id, False)
+        log_line(
+            state, ts,
+            f"Re-entry 1/1: sold fresh ATM {strike:g} straddle "
+            f"for {sum(prices):g} premium points; original run loss limit remains "
+            f"INR {self.run_stop_loss_rupees:,.2f}.",
+        )
+        send_alert(
+            f"Dynamic straddle re-entered once at ATM {strike:g}; "
+            f"cumulative run loss limit INR {self.run_stop_loss_rupees:,.2f}."
+        )
+        return True
+
+    def _cancel_reentry(self, ts, reason):
+        log_line(self.state, ts, f"Re-entry cancelled: {reason}")
+        send_alert(f"Dynamic straddle re-entry cancelled: {reason}; no new position opened.")
+        self.state["reentry_pending"] = False
+        self.monitor.set_strategy_reentry_waiting(self.run_id, False)
+        self._exit_all(ts, "re-entry-cancelled")
 
     def _execute(self, action, snap, now, ts):
         state = self.state
@@ -778,10 +972,10 @@ class StraddleEngine:
 
 
 def start_engine(kite, monitor, run_id, underlying, mode, qty, lot_size, expiry, chain, state,
-                 point_scale=1.0):
+                 point_scale=1.0, run_stop_loss_rupees=None):
     engine = StraddleEngine(
         kite, monitor, run_id, underlying, mode, qty, lot_size, expiry, chain, state,
-        point_scale=point_scale,
+        point_scale=point_scale, run_stop_loss_rupees=run_stop_loss_rupees,
     )
     engine.start()
     return engine

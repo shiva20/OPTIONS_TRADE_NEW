@@ -578,6 +578,7 @@ class PositionMonitor:
                     "pending": bool(strategy.get("exit_pending") or strategy_id in self.exits_in_progress),
                     "requires_broker_sync": bool(strategy.get("requires_broker_sync")),
                     "requires_operator_check": bool(strategy.get("requires_operator_check")),
+                    "realized_pnl": strategy.get("realized_pnl", 0.0),
                     "closed": False,
                 }
                 for strategy_id, strategy in self.strategies.items()
@@ -722,7 +723,8 @@ class PositionMonitor:
     def register_strategy_fill(self, underlying, legs, results, lot_size,
                                entry_time=None, strategy_id=None,
                                stop_loss_rupees=None, stop_loss_pct=None,
-                               on_close=None, mode=None, managed=False):
+                               on_close=None, mode=None, managed=False,
+                               reentry_waiting=False):
         """Register all confirmed legs as one strategy-level position.
 
         The optional keyword arguments are used by custom strategies: a fixed
@@ -816,6 +818,7 @@ class PositionMonitor:
                 "on_close": on_close,
                 "mode": mode,
                 "managed": managed,
+                "reentry_waiting": reentry_waiting,
             }
 
         # This can legitimately fail if fills are registered before the
@@ -1034,6 +1037,14 @@ class PositionMonitor:
         self._write_snapshot()
         return {token: price for token, (_, price) in entries.items()}
 
+    def set_strategy_reentry_waiting(self, strategy_id, waiting):
+        with self.lock:
+            strategy = self.strategies.get(strategy_id)
+            if strategy is None:
+                return False
+            strategy["reentry_waiting"] = bool(waiting)
+            return True
+
     def exit_strategy(self, strategy_id, reason):
         """Close everything left in a strategy (or finish it when nothing is
         left) with a recorded reason. Runs in the caller's thread."""
@@ -1168,7 +1179,11 @@ class PositionMonitor:
                     self.positions[token] = pos
             new_tokens = set(self.positions.keys())
             for strategy_id, strategy in list(self.strategies.items()):
-                if strategy_id in operator_locked or strategy_id in paper_strategy_ids:
+                if (
+                    strategy_id in operator_locked
+                    or strategy_id in paper_strategy_ids
+                    or strategy.get("reentry_waiting")
+                ):
                     continue
                 confirmed_closed = {
                     token

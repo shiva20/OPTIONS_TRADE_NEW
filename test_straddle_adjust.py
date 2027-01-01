@@ -188,6 +188,39 @@ class CheckpointRuleTests(unittest.TestCase):
         actions, _ = sa.plan_checkpoint(state, datetime.time(12, 15), snap(at(12, 15), 25000, 25000, prices))
         self.assertEqual(actions, [{"type": "trail", "leg": "L3", "sl": 100.0, "kind": "cost"}])
 
+<<<<<<< HEAD
+=======
+    def test_gamma_protection_closes_cheap_legs_and_tightens_the_rest(self):
+        state = make_state()
+        actions, _ = sa.plan_checkpoint(state, datetime.time(14, 15), snap(at(14, 15), 25000, 25000, {"L1": 21.0, "L2": 60.0}))
+        self.assertIn({"type": "close", "leg": "L1", "reason": "gamma-exit"}, actions)
+        self.assertIn({"type": "trail", "leg": "L2", "sl": 72.0, "kind": "gamma"}, [a for a in actions if a["type"] == "trail" and a["kind"] == "gamma"])
+
+    def test_reentry_stability_requires_flat_market_inside_previous_range(self):
+        state = make_state()
+        add_checkpoint(state, "10:15", at(10, 15), 25000, high=25100, low=24900)
+        stable = {
+            "spot": 25020, "vwap": 25000, "flat": True,
+            "high": 25050, "low": 24950,
+        }
+        self.assertEqual(sa.reentry_stability(state, stable), (True, "market stabilized"))
+        outside = {**stable, "high": 25120}
+        self.assertFalse(sa.reentry_stability(state, outside)[0])
+        not_flat = {**stable, "flat": False}
+        self.assertFalse(sa.reentry_stability(state, not_flat)[0])
+
+    def test_first_reentry_checkpoint_uses_flatness_and_vwap_without_prior_range(self):
+        state = make_state()
+        stable = {
+            "spot": 25000, "vwap": 25000, "flat": True,
+            "high": 25010, "low": 24990,
+        }
+        self.assertEqual(
+            sa.reentry_stability(state, stable),
+            (True, "market stabilized"),
+        )
+
+>>>>>>> origin/dev_branch
 
 class StrikePickingTests(unittest.TestCase):
     def candidates(self):
@@ -231,6 +264,7 @@ class FakeMonitor:
         }
         self.exiting = False
         self.exits = []
+        self.reentry_waiting = False
         self.risk_manager = Mock()
         self.risk_manager.kill_switch_active.return_value = False
 
@@ -244,16 +278,22 @@ class FakeMonitor:
 
     def add_strategy_legs(self, strategy_id, legs, results):
         out = {}
-        for leg in legs:
+        for leg, result in zip(legs, results):
+            entry_price = result.get("average_price") or 60.0
             self.legs[leg["instrument_token"]] = {
-                "symbol": leg["symbol"], "quantity": -leg["qty"], "entry_price": 60.0, "last_price": 60.0,
+                "symbol": leg["symbol"], "quantity": -leg["qty"],
+                "entry_price": entry_price, "last_price": entry_price,
             }
-            out[leg["instrument_token"]] = 60.0
+            out[leg["instrument_token"]] = entry_price
         return out
 
     def exit_strategy(self, strategy_id, reason):
         self.exits.append(reason)
         self.legs.clear()
+
+    def set_strategy_reentry_waiting(self, strategy_id, waiting):
+        self.reentry_waiting = waiting
+        return True
 
 
 class EngineTests(unittest.TestCase):
@@ -268,7 +308,7 @@ class EngineTests(unittest.TestCase):
         self.addCleanup(alert.stop)
         self.engine = sa.StraddleEngine(
             Mock(), self.monitor, "run1", "NIFTY", "paper", 75, 75,
-            datetime.date(2026, 1, 22), [], self.state,
+            datetime.date(2026, 1, 22), [], self.state, run_stop_loss_rupees=5000,
         )
 
     def test_sl_hit_exits_that_leg_and_trails_the_other(self):
@@ -367,6 +407,101 @@ class EngineTests(unittest.TestCase):
         self.monitor.legs.clear()
         self.assertFalse(self.engine.step(at(10, 0)))
         self.assertTrue(self.state["finished"])
+
+    def test_both_original_stopouts_wait_for_reentry_instead_of_ending(self):
+        self.monitor.legs[1]["last_price"] = 131.0
+        self.monitor.legs[2]["last_price"] = 131.0
+        self.assertTrue(self.engine.step(at(9, 41)))
+        self.assertEqual(self.state["reentry_pending"], True)
+        self.assertEqual(self.state["finished"], False)
+        self.assertEqual(self.monitor.reentry_waiting, True)
+        self.assertEqual(self.monitor.exits, [])
+
+    def test_stable_checkpoint_enters_one_fresh_atm_pair(self):
+        stop_leg(self.state, "CE", at(9, 40))
+        stop_leg(self.state, "PE", at(9, 41))
+        self.monitor.legs.clear()
+        self.state.update(reentry_pending=True, reentry_after_ts=at(9, 41).timestamp())
+        add_checkpoint(self.state, "10:15", at(10, 15), 25000, high=25100, low=24900)
+        self.engine.instruments = {
+            (25000, "CE"): {"strike": 25000, "instrument_type": "CE", "tradingsymbol": "NIFTY25000CE", "instrument_token": 3},
+            (25000, "PE"): {"strike": 25000, "instrument_type": "PE", "tradingsymbol": "NIFTY25000PE", "instrument_token": 4},
+        }
+        self.engine.strike_step = 50
+        market = {
+            "ts": at(11, 15).timestamp(), "spot": 25000, "vwap": 25000,
+            "high": 25050, "low": 24950, "flat": True,
+        }
+        with (
+            patch.object(self.engine, "_market_snapshot", return_value=market),
+            patch("straddle_adjust.execute_legs", return_value=[
+                {"status": "paper", "average_price": 60},
+                {"status": "paper", "average_price": 55},
+            ]) as execute,
+        ):
+            self.engine._checkpoint(at(11, 15), at(11, 15).timestamp(), datetime.time(11, 15))
+
+        self.assertEqual(execute.call_count, 1)
+        self.assertEqual(self.state["reentry_count"], 1)
+        self.assertFalse(self.state["reentry_pending"])
+        self.assertEqual(self.state["reentry_credit_rupees"], 8625)
+        self.assertEqual([leg["status"] for leg in sa.open_legs(self.state)], ["OPEN", "OPEN"])
+        self.assertFalse(self.monitor.reentry_waiting)
+        self.monitor.legs[3]["last_price"] = 131.0
+        self.monitor.legs[4]["last_price"] = 131.0
+        self.assertFalse(self.engine.step(at(12, 0)))
+        self.assertEqual(self.state["reentry_count"], 1)
+        self.assertEqual(self.monitor.exits, ["all legs closed"])
+
+    def test_reentry_is_blocked_when_original_run_loss_limit_is_used(self):
+        stop_leg(self.state, "CE", at(9, 40))
+        stop_leg(self.state, "PE", at(9, 41))
+        self.monitor.legs.clear()
+        self.state.update(
+            reentry_pending=True, reentry_after_ts=at(9, 41).timestamp(),
+            realized_pnl=-5000,
+        )
+        add_checkpoint(self.state, "10:15", at(10, 15), 25000, high=25100, low=24900)
+        self.engine.instruments = {
+            (25000, "CE"): {"strike": 25000, "instrument_type": "CE", "tradingsymbol": "NIFTY25000CE", "instrument_token": 3},
+            (25000, "PE"): {"strike": 25000, "instrument_type": "PE", "tradingsymbol": "NIFTY25000PE", "instrument_token": 4},
+        }
+        market = {
+            "ts": at(11, 15).timestamp(), "spot": 25000, "vwap": 25000,
+            "high": 25050, "low": 24950, "flat": True,
+        }
+        with (
+            patch.object(self.engine, "_market_snapshot", return_value=market),
+            patch("straddle_adjust.execute_legs") as execute,
+        ):
+            self.engine._checkpoint(at(11, 15), at(11, 15).timestamp(), datetime.time(11, 15))
+
+        execute.assert_not_called()
+        self.assertEqual(self.state["reentry_count"], 0)
+        self.assertTrue(self.state["finished"])
+        self.assertEqual(self.monitor.exits, ["re-entry-cancelled"])
+
+    def test_reentry_is_never_opened_at_the_gamma_checkpoint(self):
+        self.monitor.legs.clear()
+        self.state.update(reentry_pending=True, reentry_after_ts=at(9, 41).timestamp())
+        with patch.object(self.engine, "_market_snapshot") as market:
+            self.engine._checkpoint(
+                at(14, 15), at(14, 15).timestamp(), datetime.time(14, 15),
+            )
+        market.assert_not_called()
+        self.assertTrue(self.state["finished"])
+        self.assertEqual(self.monitor.exits, ["re-entry-window-ended"])
+
+    def test_delayed_checkpoint_cannot_reenter_after_latest_entry_time(self):
+        self.monitor.legs.clear()
+        self.state.update(reentry_pending=True, reentry_after_ts=at(9, 41).timestamp())
+        with patch.object(self.engine, "_market_snapshot") as market:
+            self.engine._checkpoint(
+                at(14, 5), at(14, 5).timestamp(), datetime.time(13, 15),
+            )
+        market.assert_not_called()
+        self.assertTrue(self.state["finished"])
+        self.assertEqual(self.monitor.exits, ["re-entry-window-ended"])
 
 
 class ManagedMonitorTests(unittest.TestCase):
