@@ -308,7 +308,11 @@ CUSTOM_STRATEGIES = {
             "leg is added (max 2 shifts). Gamma protection at 14:15, mandatory "
             "square-off at 15:15. Per-leg stops are managed by the bot; the "
             "stop % / rupee / width inputs do not apply. SENSEX shift distances "
-            "scale by the entry-time SENSEX/NIFTY spot ratio."
+            "scale by the entry-time SENSEX/NIFTY spot ratio. If both original "
+            "legs stop before any shift, one fresh ATM straddle may be opened "
+            "at a later checkpoint only after the market is flat, within the "
+            "prior checkpoint range (when available), near VWAP, and below the "
+            "original run loss limit."
         ),
         "builder": build_dynamic_straddle,
     },
@@ -426,6 +430,43 @@ def plan_debit_stop_loss(debit_per_unit, width_per_unit, qty, stop_loss_pct, sto
         "stop_loss_rupees": limits[basis],
         "stop_basis": basis,
     }
+
+
+def calculate_entry_cashflow(legs, results, quoted_prices):
+    """Return signed premium per unit and rupees using fills when available.
+
+    Positive cash flow is a credit collected; negative cash flow is a debit
+    paid. Quote prices are used only for results that omit a valid fill price.
+    """
+    if not legs or len(legs) != len(results):
+        raise CustomRunError("Cannot calculate entry cash flow without one result per leg.")
+    quantities = {leg.get("qty") for leg in legs}
+    if len(quantities) != 1:
+        raise CustomRunError("Custom strategy legs must have matching quantities.")
+    quantity = next(iter(quantities))
+    if not isinstance(quantity, int) or quantity <= 0:
+        raise CustomRunError("Custom strategy leg quantity is invalid.")
+
+    cashflow_rupees = 0.0
+    used_quote = False
+    for leg, result in zip(legs, results):
+        price = result.get("average_price")
+        if (
+            isinstance(price, bool) or not isinstance(price, (int, float))
+            or not math.isfinite(price) or price <= 0
+        ):
+            price = quoted_prices.get(leg["symbol"])
+            used_quote = True
+        if (
+            isinstance(price, bool) or not isinstance(price, (int, float))
+            or not math.isfinite(price) or price <= 0
+        ):
+            raise CustomRunError(f"No valid fill or quote price for {leg['symbol']}.")
+        side_sign = 1 if leg["side"] == "SELL" else -1
+        cashflow_rupees += side_sign * float(price) * quantity
+
+    source = "quote estimate" if used_quote else "fills"
+    return cashflow_rupees / quantity, cashflow_rupees, source
 
 
 def _opening_vix():
@@ -556,6 +597,47 @@ def _launch_locked(kite, monitor, params):
             "Order placement failed; any filled legs were unwound. Check the log and broker.", 502,
         )
 
+    credit_per_unit, credit_rupees, entry_premium_source = calculate_entry_cashflow(
+        legs, results, prices,
+    )
+    stop_loss_basis_source = "quote estimate"
+    try:
+        if managed and credit_per_unit > 0:
+            stop = {
+                "credit_rupees": credit_rupees,
+                "max_loss_rupees": None,
+                "stop_loss_rupees": (
+                    credit_rupees * config.DYN_STRADDLE_RUN_STOP_PCT_OF_CREDIT / 100
+                ),
+                "stop_basis": "run backstop",
+                "stop_summary": f"{config.DYN_STRADDLE_SL_PCT:g}% per leg",
+            }
+            stop_loss_basis_source = entry_premium_source
+        elif details.get("net_premium") == "debit" and credit_per_unit < 0:
+            stop = plan_debit_stop_loss(
+                -credit_per_unit, width, qty,
+                params["stop_loss_pct"], params["stop_loss_rupees"],
+            )
+            stop_loss_basis_source = entry_premium_source
+        elif details.get("net_premium") != "debit" and credit_per_unit > 0:
+            stop = plan_stop_loss(
+                credit_per_unit, width - credit_per_unit, qty,
+                params["stop_loss_pct"], params["stop_loss_rupees"],
+            )
+            stop_loss_basis_source = entry_premium_source
+        else:
+            logging.warning(
+                "Custom strategy %s fills changed the expected premium direction; "
+                "retaining the quote-based stop basis.",
+                params["strategy"],
+            )
+    except CustomRunError as error:
+        logging.warning(
+            "Could not recalculate custom strategy stop from fills; retaining "
+            "the quote-based stop basis: %s", error,
+        )
+    stop["credit_rupees"] = credit_rupees
+
     run = {
         "id": run_id,
         "strategy": params["strategy"],
@@ -569,6 +651,8 @@ def _launch_locked(kite, monitor, params):
         "qty": qty,
         "wing_points": params["wing_points"],
         "entry_credit_per_unit": credit_per_unit,
+        "entry_premium_source": entry_premium_source,
+        "stop_loss_basis_source": stop_loss_basis_source,
         "stop_loss_input_pct": params["stop_loss_pct"],
         "stop_loss_input_rupees": params["stop_loss_rupees"],
         **stop,
@@ -593,6 +677,7 @@ def _launch_locked(kite, monitor, params):
         on_close=on_close,
         mode=params["mode"],
         managed=managed,
+        reentry_waiting=managed,
     )
     if not registered:
         custom_runs.update_run(run_id, status="unmonitored")
@@ -637,5 +722,7 @@ def _start_straddle_engine(kite, monitor, run, legs, chain, expiry):
     custom_runs.update_run(run["id"], state=state)
     straddle_adjust.start_engine(
         kite, monitor, run["id"], run["underlying"], run["mode"], run["qty"],
-        run["lot_size"], expiry, chain, state, point_scale=run.get("point_scale", 1.0),
+        run["lot_size"], expiry, chain, state,
+        point_scale=run.get("point_scale", 1.0),
+        run_stop_loss_rupees=run["stop_loss_rupees"],
     )
