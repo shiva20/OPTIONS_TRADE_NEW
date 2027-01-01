@@ -188,6 +188,25 @@ class StrategyRiskTests(unittest.TestCase):
         self.risk.open_positions = 1
         self.risk.per_underlying_lots = {"NIFTY": 1}
 
+    def test_strategy_exit_state_exposes_accumulated_realized_pnl(self):
+        self.monitor.strategies["strategy-1"]["realized_pnl"] = 125.5
+        self.assertEqual(
+            self.monitor.strategy_exit_states()["strategy-1"]["realized_pnl"],
+            125.5,
+        )
+
+    def test_live_position_refresh_preserves_strategy_waiting_for_reentry(self):
+        self.monitor.strategies["strategy-1"].update(tokens=set(), reentry_waiting=True)
+        self.monitor.positions.clear()
+        self.monitor.subscribed_tokens.clear()
+        with (
+            patch("ws_monitor.config.MODE", "live"),
+            patch("ws_monitor.get_live_positions", return_value=[]),
+            patch.object(self.monitor, "_reconcile_broker_state"),
+        ):
+            self.monitor.refresh_positions()
+        self.assertIn("strategy-1", self.monitor.strategies)
+
     def test_metrics_are_aggregated_across_all_legs(self):
         unrealised, pnl_pct = self.monitor._strategy_metrics("strategy-1")
 

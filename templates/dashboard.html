@@ -228,6 +228,9 @@
   .custom-side { display: grid; gap: 16px; min-width: 0; }
   .custom-controls { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px 16px; }
   #customChart { width: 100%; height: 420px; }
+  .volume-legend { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 8px 14px 0; color: var(--muted); font-size: 11px; }
+  .volume-legend-item { display: inline-flex; gap: 6px; align-items: center; }
+  .volume-legend-swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
   .metric-grid { display: grid; grid-template-columns: 1fr 1fr; }
   .metric { padding: 11px 16px; border-bottom: 1px solid rgba(35,40,56,0.6); }
   .metric:nth-child(odd) { border-right: 1px solid rgba(35,40,56,0.6); }
@@ -381,6 +384,11 @@
         </div>
         <div class="panel-body free">
           <div id="customChart"></div>
+          <div class="volume-legend" aria-label="Volume bar legend">
+            <span class="volume-legend-item"><span class="volume-legend-swatch" style="background:#3ecf8e"></span>Buyers / up-candle volume</span>
+            <span class="volume-legend-item"><span class="volume-legend-swatch" style="background:#ef5f5f"></span>Sellers / down-candle volume</span>
+            <span>Brighter bars mark high volume. Direction is a candle-based proxy, not trade classification.</span>
+          </div>
           <div id="chartMsg" class="empty" hidden></div>
         </div>
       </section>
@@ -1163,7 +1171,9 @@ function renderChart(data) {
   vwapSeries.setData(candles.filter(c => c.vwap != null).map(c => ({time: c.time, value: c.vwap})));
   volumeSeries.setData(candles.map(c => ({
     time: c.time, value: c.volume || 0,
-    color: c.high_volume ? "rgba(232,169,68,0.9)" : "rgba(124,132,150,0.45)",
+    color: c.close >= c.open
+      ? (c.high_volume ? "rgba(62,207,142,0.92)" : "rgba(62,207,142,0.48)")
+      : (c.high_volume ? "rgba(239,95,95,0.92)" : "rgba(239,95,95,0.48)"),
   })));
   candleSeries.setMarkers((data.markers || []).map(m => m.kind === "entry"
     ? {time: m.time, position: "belowBar", shape: "arrowUp", color: "#5b8def", text: m.text}
@@ -1259,10 +1269,14 @@ function renderOpenRun(data, positions) {
   add("Entered", new Date(run.entry_ts * 1000).toLocaleTimeString());
   add("Spot at entry", fmtNum(run.spot_at_entry, 2));
   const isDebit = run.net_premium === "debit";
+  const entryWasDebit = Number(run.credit_rupees) < 0;
   const sa = run.managed ? (run.state || {}) : null;
   if (sa) {
-    add("Phase", `${sa.phase} - shifts ${sa.shift_count}/${CUSTOM_CONFIG.dynamic_max_shifts}${sa.halted ? " - HALTED" : ""}`);
-    add("Credit", fmtInr(run.credit_rupees));
+    add("Phase", `${sa.phase} - shifts ${sa.shift_count}/${CUSTOM_CONFIG.dynamic_max_shifts} - re-entry ${sa.reentry_count || 0}/1${sa.halted ? " - HALTED" : ""}`);
+    add(entryWasDebit ? "Entry debit" : "Entry credit", fmtAbsInr(run.credit_rupees));
+    if (run.entry_premium_source) add("Entry pricing", run.entry_premium_source);
+    if (run.stop_loss_basis_source) add("Stop pricing", run.stop_loss_basis_source);
+    if (sa.reentry_credit_rupees != null) add("Re-entry credit", fmtInr(sa.reentry_credit_rupees));
     add("Stop loss", `${run.stop_summary} (+ ${fmtInr(-run.stop_loss_rupees)} run backstop)`, "down");
     (sa.legs || []).forEach(leg => {
       const text = leg.status === "OPEN"
@@ -1276,16 +1290,24 @@ function renderOpenRun(data, positions) {
   if (!sa) {
   add(isDebit ? "Long strike" : "Short strike", String(run.atm_strike));
   add(isDebit ? "Short leg" : "Wings", run.wings_label || `-${run.put_wing_points} / +${run.call_wing_points}`);
-  add(isDebit ? "Debit paid" : "Credit", isDebit ? fmtAbsInr(run.credit_rupees) : fmtInr(run.credit_rupees));
+  add(entryWasDebit ? "Entry debit" : "Entry credit", fmtAbsInr(run.credit_rupees));
+  if (run.entry_premium_source) add("Entry pricing", run.entry_premium_source);
+  if (run.stop_loss_basis_source) add("Stop pricing", run.stop_loss_basis_source);
   add("Max loss", fmtInr(-run.max_loss_rupees));
   add("Stop loss", `${fmtInr(-run.stop_loss_rupees)} (${run.stop_basis})`, "down");
   }
   if (run.unrealised != null) add("Open P&L", fmtInr(run.unrealised), pnlClass(run.unrealised));
+  const realised = sa
+    ? (sa.legs || []).reduce((sum, leg) => sum + (leg.status === "CLOSED" && leg.pnl != null ? leg.pnl : 0), 0)
+    : Number((((positions || {}).strategy_states || {})[run.id] || {}).realized_pnl || 0);
   if (sa) {
-    const realised = (sa.legs || []).reduce((sum, leg) => sum + (leg.status === "CLOSED" && leg.pnl != null ? leg.pnl : 0), 0);
     add("Realised (closed legs)", fmtInr(realised), pnlClass(realised));
   }
   const state = ((positions || {}).strategy_states || {})[run.id];
+  if (state && run.unrealised != null) {
+    const total = run.unrealised + realized;
+    add("Total P&L", fmtInr(total), pnlClass(total));
+  }
   if (!positions || !positions.exit_controls_available) {
     setText("openRunMsg", "Exit unavailable: bot not live.");
   } else if (state && !state.closed) {
@@ -1303,20 +1325,31 @@ function renderRuns(runs, positions) {
   document.getElementById("runsEmpty").style.display = runs.length ? "none" : "block";
   const states = positions.strategy_states || {};
   const unrealisedByRun = {};
+  const unavailablePnlByRun = new Set();
   (positions.positions || []).forEach(p => {
-    if (p.strategy_id && p.unrealised != null) unrealisedByRun[p.strategy_id] = (unrealisedByRun[p.strategy_id] || 0) + p.unrealised;
+    if (!p.strategy_id) return;
+    if (p.unrealised == null) unavailablePnlByRun.add(p.strategy_id);
+    else unrealisedByRun[p.strategy_id] = (unrealisedByRun[p.strategy_id] || 0) + p.unrealised;
   });
   runs.forEach(run => {
     const row = mk("tr");
     const isOpen = run.status === "open" || run.status === "unmonitored";
-    const pnl = isOpen ? unrealisedByRun[run.id] : run.realized_pnl;
+    const realised = run.managed
+      ? (run.state?.legs || []).reduce(
+        (sum, leg) => sum + (leg.status === "CLOSED" && leg.pnl != null ? leg.pnl : 0), 0,
+      )
+      : Number(states[run.id]?.realized_pnl || 0);
+    const openPnl = unrealisedByRun[run.id] || 0;
+    const pnl = isOpen
+      ? (unavailablePnlByRun.has(run.id) ? null : openPnl + realised)
+      : run.realized_pnl;
     const status = isOpen ? run.status : `${run.status}${run.exit_reason ? " (" + run.exit_reason + ")" : ""}`;
     const cells = [
       [new Date(run.entry_ts * 1000).toLocaleString(), ""],
       [run.underlying, ""],
       [`${run.strategy} (${run.mode || "paper"})`, run.mode === "live" ? "down" : ""],
       [run.strikes_label || `${run.atm_strike - run.put_wing_points} / ${run.atm_strike} / ${run.atm_strike + run.call_wing_points}`, ""],
-      [run.net_premium === "debit" ? `${fmtAbsInr(run.credit_rupees)} debit` : fmtInr(run.credit_rupees), ""],
+      [`${fmtAbsInr(run.credit_rupees)} ${Number(run.credit_rupees) < 0 ? "debit" : "credit"}`, ""],
       [run.stop_summary || fmtInr(-run.stop_loss_rupees), "down"],
       [status, ""],
       [pnl != null ? fmtInr(pnl) : "-", pnlClass(pnl)],
@@ -1446,9 +1479,12 @@ async function refreshCustom() {
     const runs = (await runsRes.json()).runs || [];
     const positions = await posRes.json();
     if (data.open_run) {
-      data.open_run.unrealised = (positions.positions || [])
-        .filter(p => p.strategy_id === data.open_run.id && p.unrealised != null)
-        .reduce((sum, p) => sum + p.unrealised, 0);
+      const runPositions = (positions.positions || []).filter(
+        p => p.strategy_id === data.open_run.id
+      );
+      data.open_run.unrealised = runPositions.some(p => p.unrealised == null)
+        ? null
+        : runPositions.reduce((sum, p) => sum + p.unrealised, 0);
     }
     renderChart(data);
     renderExperimentalSignal(data);

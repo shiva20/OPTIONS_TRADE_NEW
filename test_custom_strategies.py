@@ -128,6 +128,48 @@ class BearPutSpreadTests(unittest.TestCase):
         self.assertEqual(levels, {"Long strike": 25050, "Short strike": 24800, "Break-even": 24990})
 
 
+class EntryCashflowTests(unittest.TestCase):
+    def test_credit_uses_signed_actual_fill_prices(self):
+        legs = [
+            {"symbol": "LONG", "side": "BUY", "qty": 50},
+            {"symbol": "SHORT", "side": "SELL", "qty": 50},
+        ]
+        results = [
+            {"average_price": 20},
+            {"average_price": 70},
+        ]
+        self.assertEqual(
+            custom_strategies.calculate_entry_cashflow(legs, results, {}),
+            (50.0, 2500.0, "fills"),
+        )
+
+    def test_debit_is_negative_and_missing_fill_uses_quote(self):
+        legs = [
+            {"symbol": "LONG", "side": "BUY", "qty": 25},
+            {"symbol": "SHORT", "side": "SELL", "qty": 25},
+        ]
+        results = [
+            {"average_price": 80},
+            {"average_price": None},
+        ]
+        self.assertEqual(
+            custom_strategies.calculate_entry_cashflow(
+                legs, results, {"SHORT": 30},
+            ),
+            (-50.0, -1250.0, "quote estimate"),
+        )
+
+    def test_rejects_mismatched_leg_quantities(self):
+        legs = [
+            {"symbol": "LONG", "side": "BUY", "qty": 25},
+            {"symbol": "SHORT", "side": "SELL", "qty": 50},
+        ]
+        with self.assertRaises(CustomRunError):
+            custom_strategies.calculate_entry_cashflow(
+                legs, [{"average_price": 80}, {"average_price": 30}], {},
+            )
+
+
 class BullCallSpreadTests(unittest.TestCase):
     def test_buys_atm_call_and_sells_the_further_otm_call(self):
         plan = custom_strategies.build_bull_call_spread(25030, chain(), 75)
