@@ -30,8 +30,7 @@ Rules (all tunables live in config.py as DYN_STRADDLE_*):
   ``shift_count`` counts shifted legs sold. At most DYN_STRADDLE_MAX_SHIFTS.
   A stop-out of a shifted leg once the shifts are used up closes everything
   and halts the strategy for the day.
-* 14:15 gamma protection: legs at or below the gamma LTP are closed, the rest
-  get SL = LTP + buffer. 15:15: square off everything.
+* 15:15: square off everything.
 
 Interpretations of ambiguous points in the brief (change them in config.py):
 * "Wait at least one hour after an SL" = DYN_STRADDLE_MIN_CHECKPOINTS_AFTER_SL
@@ -323,19 +322,6 @@ def plan_checkpoint(state, checkpoint_time, snap):
             notes.append(f"{leg['side']} {leg['strike']} decayed {config.DYN_STRADDLE_DECAY_TRAIL_PCT}%: SL to cost")
     actions.extend(shifts)
 
-    if checkpoint_time == config.DYN_STRADDLE_GAMMA_CHECKPOINT:
-        for leg in open_legs(state):
-            price = prices.get(leg["id"])
-            if leg["id"] in touched or price is None:
-                continue
-            if price <= config.DYN_STRADDLE_GAMMA_EXIT_LTP:
-                actions.append({"type": "close", "leg": leg["id"], "reason": "gamma-exit"})
-                notes.append(f"{leg['side']} {leg['strike']} at {price:g}: gamma exit")
-            else:
-                buffered = round_tick(price + config.DYN_STRADDLE_GAMMA_SL_BUFFER)
-                if buffered < leg["sl_price"]:
-                    actions.append({"type": "trail", "leg": leg["id"], "sl": buffered, "kind": "gamma"})
-                    notes.append(f"{leg['side']} {leg['strike']} at {price:g}: SL tightened to {buffered:g}")
     if not notes:
         notes.append("hold: no change")
     return actions, notes

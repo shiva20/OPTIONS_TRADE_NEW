@@ -373,8 +373,7 @@ monitor). Registered strategy:
   shift 2 sells a safe OTM CE; bearish case: roll the CE down and sell a wider
   PE); a *runaway* move only rolls the survivor closer and sells nothing on the
   stopped side. At most 2 shifted legs a day; if a shifted leg is then stopped
-  out everything is closed and the run halts. At 14:15 legs at or below Rs 22
-  are closed and the others get SL = LTP + 12; at 15:15 everything is squared
+  out everything is closed and the run halts. At 15:15 everything is squared
   off. Every checkpoint decision, shift and exit is logged in the Open run card
   and stored with the run (`state`), including a daily summary (entry/exit
   times, strikes, per-leg P&L, shifts, net points and INR). All parameters are

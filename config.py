@@ -171,7 +171,7 @@ CUSTOM_DEBIT_SPREAD_WING_WIDTH_PCT = 0.01  # debit spread: sell the further stri
 DYN_STRADDLE_LOT_SIZE = None                    # None = exchange lot size from the instrument list (75 for NIFTY at the time of writing)
 DYN_STRADDLE_STRIKE_STEP = 50                   # fallback if the option chain has fewer than 2 strikes
 DYN_STRADDLE_ENTRY_TIME = datetime.time(9, 20)  # earliest manual entry
-DYN_STRADDLE_LATEST_ENTRY = datetime.time(14, 0)  # leave time for gamma protection and mandatory square-off
+DYN_STRADDLE_LATEST_ENTRY = datetime.time(14, 0)  # leave time for the last checkpoint and mandatory square-off
 DYN_STRADDLE_CHECKPOINTS = (
     datetime.time(10, 15), datetime.time(11, 15), datetime.time(12, 15),
     datetime.time(13, 15), datetime.time(14, 15),
@@ -187,9 +187,6 @@ DYN_STRADDLE_RUNAWAY_PCT = 0.35                 # "runaway": spot moved this % (
 DYN_STRADDLE_FLAT_CANDLES = 3                   # momentum check looks at the last N candles (5-minute)
 DYN_STRADDLE_FLAT_MOMENTUM_PCT = 0.10           # ...net move at most this % of spot
 DYN_STRADDLE_FLAT_RANGE_PCT = 0.30              # ...and high-low range at most this % of spot
-DYN_STRADDLE_GAMMA_CHECKPOINT = datetime.time(14, 15)
-DYN_STRADDLE_GAMMA_EXIT_LTP = 22                # close a leg trading at or below this (Rs 20-25 band)
-DYN_STRADDLE_GAMMA_SL_BUFFER = 12               # other legs: SL = LTP + this (Rs 10-15 band)
 DYN_STRADDLE_RUN_STOP_PCT_OF_CREDIT = 60        # run-level backstop on realised + open loss, % of the opening credit
 # These are NIFTY point baselines; SENSEX scales them by the entry-spot ratio.
 # Placement of shifted legs: (min points from spot, max points from spot, target |delta| or None).

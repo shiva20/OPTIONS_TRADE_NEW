@@ -1,1 +1,1 @@
-{"mode": "paper", "opening_vix": 14.34, "current_vix": 13.42, "regimes": {}, "daily_pnl": 3883.195655081997, "open_positions": 0, "phase": "flat", "updated_at": "2026-12-18T15:23:47+05:30"}
+{"mode": "paper", "opening_vix": 13.38, "current_vix": 13.34, "regimes": {"NIFTY": "automatic entries paused (automatic entries are paused)", "SENSEX": "automatic entries paused (automatic entries are paused)"}, "daily_pnl": -3628.078860900001, "open_positions": 0, "phase": "automatic-entries-paused", "updated_at": "2027-01-01T14:26:43+05:30"}

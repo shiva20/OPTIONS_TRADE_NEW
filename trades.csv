@@ -1447,3 +1447,331 @@ timestamp,mode,underlying,regime,symbol,side,qty,status,order_id_or_error,price,
 2026-12-18T03:45:01,paper,NIFTY,custom:dynamic_straddle,NIFTY26D2225700PE,SELL,65,paper,,,
 2026-12-18T04:45:00,paper,NIFTY,risk-exit-ws,NIFTY26D2225700PE,BUY,65,paper,,58.6,1507.38
 2026-12-18T04:45:00,paper,SENSEX,risk-exit-ws,SENSEX26D2483500PE,BUY,20,paper,,311.15,5092.95
+2026-12-20T23:45:32,paper,SENSEX,custom:dynamic_straddle,SENSEX26D2483200CE,SELL,20,paper,,,
+2026-12-20T23:45:32,paper,SENSEX,custom:dynamic_straddle,SENSEX26D2483200PE,SELL,20,paper,,,
+2026-12-20T23:46:19,live,SENSEX,custom:dynamic_straddle,SENSEX26D2483200CE,SELL,20,error,Invalid tags: max allowed tag length is 20,,
+2026-12-20T23:46:38,live,SENSEX,custom:dynamic_straddle,SENSEX26D2483200CE,SELL,20,error,Invalid tags: max allowed tag length is 20,,
+2026-12-20T23:46:46,live,SENSEX,custom:dynamic_straddle,SENSEX26D2483200CE,SELL,20,error,Invalid tags: max allowed tag length is 20,,
+2026-12-20T23:48:22,live,SENSEX,custom:dynamic_straddle,SENSEX26D2483200CE,SELL,20,error,Invalid tags: max allowed tag length is 20,,
+2026-12-20T23:59:41,live,SENSEX,custom:dynamic_straddle,SENSEX26D2483200CE,SELL,20,live,261221190431410,,
+2026-12-20T23:59:41,live,SENSEX,custom:dynamic_straddle,SENSEX26D2483200PE,SELL,20,live,261221190431424,,
+2026-12-21T03:48:35,live,SENSEX,dyn-sl,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,405.0,
+2026-12-21T03:48:37,live,SENSEX,dyn-sl,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,406.15,
+2026-12-21T03:48:38,live,SENSEX,dyn-sl,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,406.45,
+2026-12-21T03:48:38,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,406.45,
+2026-12-21T03:48:38,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,483.2,
+2026-12-21T03:48:38,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,406.45,
+2026-12-21T03:48:38,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,483.2,
+2026-12-21T03:48:58,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,405.1,
+2026-12-21T03:48:58,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,484.6,
+2026-12-21T03:49:29,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,411.55,
+2026-12-21T03:49:29,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,480.4,
+2026-12-21T03:49:59,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,426.2,
+2026-12-21T03:49:59,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,468.4,
+2026-12-21T03:50:29,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,428.05,
+2026-12-21T03:50:29,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,465.2,
+2026-12-21T03:50:59,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,427.3,
+2026-12-21T03:50:59,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,463.5,
+2026-12-21T03:51:30,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,444.85,
+2026-12-21T03:51:30,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,449.15,
+2026-12-21T03:52:00,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,447.5,
+2026-12-21T03:52:00,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,446.75,
+2026-12-21T03:52:30,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,436.4,
+2026-12-21T03:52:30,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,454,
+2026-12-21T03:53:00,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,439.8,
+2026-12-21T03:53:01,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,452.95,
+2026-12-21T03:53:31,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,425.6,
+2026-12-21T03:53:31,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,463.95,
+2026-12-21T03:54:01,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,421.45,
+2026-12-21T03:54:01,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,471.75,
+2026-12-21T03:54:31,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,410.1,
+2026-12-21T03:54:31,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,476.65,
+2026-12-21T03:55:02,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,422.15,
+2026-12-21T03:55:02,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,465,
+2026-12-21T03:55:32,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,427.65,
+2026-12-21T03:55:32,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,464.35,
+2026-12-21T03:56:02,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,424.55,
+2026-12-21T03:56:02,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,464.45,
+2026-12-21T03:56:33,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,434.3,
+2026-12-21T03:56:33,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,456.2,
+2026-12-21T03:57:03,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,434.7,
+2026-12-21T03:57:03,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,455.9,
+2026-12-21T03:57:33,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,435,
+2026-12-21T03:57:33,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,457.2,
+2026-12-21T03:58:03,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,440.95,
+2026-12-21T03:58:03,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,448.85,
+2026-12-21T03:58:34,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,445.55,
+2026-12-21T03:58:34,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,449.6,
+2026-12-21T03:59:04,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,444.1,
+2026-12-21T03:59:04,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,446.75,
+2026-12-21T03:59:34,live,SENSEX,risk-exit-ws,SENSEX26D2483200PE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,436.25,
+2026-12-21T03:59:34,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,450.85,
+2026-12-21T04:00:05,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,451.9,
+2026-12-21T04:00:35,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,469.6,
+2026-12-21T04:01:05,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,475.8,
+2026-12-21T04:01:35,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,472.3,
+2026-12-21T04:02:06,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,476,
+2026-12-21T04:02:36,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,470.85,
+2026-12-21T04:03:06,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,468.6,
+2026-12-21T04:03:36,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,472.5,
+2026-12-21T04:04:07,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,475.9,
+2026-12-21T04:04:37,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,469.55,
+2026-12-21T04:05:07,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,470.9,
+2026-12-21T04:05:37,live,SENSEX,risk-exit-ws,SENSEX26D2483200CE,BUY,20,error,The instrument you are placing an order for has either expired or does not exist.,475.4,
+2026-12-21T23:40:11,live,NIFTY,custom:dynamic_straddle,NIFTY26D2225450CE,SELL,65,live,261222190380320,,
+2026-12-21T23:40:11,live,NIFTY,custom:dynamic_straddle,NIFTY26D2225450PE,SELL,65,live,261222190380326,,
+2026-12-22T00:18:44,live,NIFTY,dyn-sl,NIFTY26D2225450CE,BUY,65,live,261222190519132,61.05,-1043.25
+2026-12-22T00:40:03,live,NIFTY,dyn-sl,NIFTY26D2225450PE,BUY,65,live,261222190589684,52.75,-32.5
+2026-12-22T00:59:18,live,SENSEX,custom:dynamic_straddle,SENSEX26D2482600CE,SELL,20,live,261222190657199,,
+2026-12-22T00:59:18,live,SENSEX,custom:dynamic_straddle,SENSEX26D2482600PE,SELL,20,live,261222190657261,,
+2026-12-22T01:25:49,paper,NIFTY,custom:dynamic_straddle,NIFTY26D2225350CE,SELL,65,paper,,,
+2026-12-22T01:25:49,paper,NIFTY,custom:dynamic_straddle,NIFTY26D2225350PE,SELL,65,paper,,,
+2026-12-22T01:34:40,live,SENSEX,dyn-sl,SENSEX26D2482600PE,BUY,20,live,261222190769775,382.2,-1790.0
+2026-12-22T01:35:32,paper,NIFTY,dyn-sl,NIFTY26D2225350PE,BUY,65,paper,,31.5,-545.04
+2026-12-22T03:25:07,paper,NIFTY,dyn-sl,NIFTY26D2225350CE,BUY,65,paper,,50.35,-54.86
+2026-12-22T03:45:03,live,SENSEX,custom:dynamic_straddle,SENSEX26D2481800PE,SELL,20,live,261222191263209,,
+2026-12-22T04:01:19,live,SENSEX,dyn-sl,SENSEX26D2482600CE,BUY,20,live,261222191329551,481.65,-63.0
+2026-12-22T04:45:01,live,SENSEX,risk-exit-ws,SENSEX26D2481800PE,BUY,20,live,261222191518905,52,741.0
+2026-12-22T22:56:04,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25450CE,SELL,65,error,IP (117.202.149.170) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,,
+2026-12-22T23:03:07,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25400CE,SELL,65,live,261223190160400,,
+2026-12-22T23:03:07,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25400PE,SELL,65,live,261223190160410,,
+2026-12-22T23:56:34,live,NIFTY,dyn-sl,NIFTY26DEC25400PE,BUY,65,error,"HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)",173,
+2026-12-22T23:56:35,live,NIFTY,dyn-sl,NIFTY26DEC25400PE,BUY,65,error,"HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /orders/regular (Caused by NameResolutionError(""HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)""))",173,
+2026-12-22T23:56:36,live,NIFTY,dyn-sl,NIFTY26DEC25400PE,BUY,65,error,"HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /orders/regular (Caused by NameResolutionError(""HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)""))",173,
+2026-12-22T23:56:36,live,NIFTY,risk-exit-ws,NIFTY26DEC25400CE,BUY,65,error,"HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /orders/regular (Caused by NameResolutionError(""HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)""))",125.1,
+2026-12-22T23:56:36,live,NIFTY,risk-exit-ws,NIFTY26DEC25400PE,BUY,65,error,"HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /orders/regular (Caused by NameResolutionError(""HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)""))",173,
+2026-12-22T23:56:36,live,NIFTY,risk-exit-ws,NIFTY26DEC25400CE,BUY,65,error,"HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /orders/regular (Caused by NameResolutionError(""HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)""))",125.1,
+2026-12-22T23:56:36,live,NIFTY,risk-exit-ws,NIFTY26DEC25400PE,BUY,65,error,"HTTPSConnectionPool(host='api.kite.trade', port=443): Max retries exceeded with url: /orders/regular (Caused by NameResolutionError(""HTTPSConnection(host='api.kite.trade', port=443): Failed to resolve 'api.kite.trade' ([Errno 8] nodename nor servname provided, or not known)""))",173,
+2026-12-23T00:38:41,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25350CE,SELL,65,error,IP (117.202.37.114) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,,
+2026-12-23T00:40:57,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25350CE,SELL,65,live,261223190519526,,
+2026-12-23T00:40:57,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25350PE,SELL,65,live,261223190519533,,
+2026-12-23T02:13:01,live,NIFTY,dyn-sl,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,236.2,
+2026-12-23T02:13:02,live,NIFTY,dyn-sl,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,236.2,
+2026-12-23T02:13:03,live,NIFTY,dyn-sl,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,236.2,
+2026-12-23T02:13:03,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,236.2,
+2026-12-23T02:13:03,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,79.6,
+2026-12-23T02:13:03,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,236.2,
+2026-12-23T02:13:03,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,79.6,
+2026-12-23T02:13:30,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,230.45,
+2026-12-23T02:13:30,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,80.35,
+2026-12-23T02:14:00,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,228.05,
+2026-12-23T02:14:00,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,81.1,
+2026-12-23T02:14:30,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,226,
+2026-12-23T02:14:31,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,81.5,
+2026-12-23T02:15:01,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,219.1,
+2026-12-23T02:15:01,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,84.4,
+2026-12-23T02:15:31,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,221.55,
+2026-12-23T02:15:31,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,83.95,
+2026-12-23T02:16:02,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,220.2,
+2026-12-23T02:16:02,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,83.65,
+2026-12-23T02:16:32,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,218.45,
+2026-12-23T02:16:32,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,85,
+2026-12-23T02:17:02,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,219.2,
+2026-12-23T02:17:03,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,84.6,
+2026-12-23T02:17:33,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,218,
+2026-12-23T02:17:33,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,85.05,
+2026-12-23T02:18:03,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,213.45,
+2026-12-23T02:18:03,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,87.5,
+2026-12-23T02:18:34,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,216.15,
+2026-12-23T02:18:34,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,85.4,
+2026-12-23T02:19:04,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,222.1,
+2026-12-23T02:19:04,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,82.75,
+2026-12-23T02:19:35,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,219.5,
+2026-12-23T02:19:35,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,84.7,
+2026-12-23T02:20:05,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,220.85,
+2026-12-23T02:20:05,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,84.05,
+2026-12-23T02:20:35,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,215.6,
+2026-12-23T02:20:35,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,86.15,
+2026-12-23T02:21:06,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,219,
+2026-12-23T02:21:06,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,85,
+2026-12-23T02:21:36,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,218.4,
+2026-12-23T02:21:36,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,84.9,
+2026-12-23T02:22:06,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,218.15,
+2026-12-23T02:22:07,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,85,
+2026-12-23T02:22:37,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,219.55,
+2026-12-23T02:22:37,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,84.65,
+2026-12-23T02:23:07,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,221.65,
+2026-12-23T02:23:07,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,83.05,
+2026-12-23T02:23:38,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,219.2,
+2026-12-23T02:23:38,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,84.6,
+2026-12-23T02:24:08,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,221.85,
+2026-12-23T02:24:08,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,82.85,
+2026-12-23T02:24:38,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,219.05,
+2026-12-23T02:24:39,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,84.45,
+2026-12-23T02:25:09,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,219.65,
+2026-12-23T02:25:09,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,84.25,
+2026-12-23T02:25:39,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,222.8,
+2026-12-23T02:25:39,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,81.55,
+2026-12-23T02:26:10,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,223.5,
+2026-12-23T02:26:10,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,81.85,
+2026-12-23T02:26:40,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,225.35,
+2026-12-23T02:26:40,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,80,
+2026-12-23T02:27:10,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,227.1,
+2026-12-23T02:27:10,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,79.85,
+2026-12-23T02:27:41,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,223.1,
+2026-12-23T02:27:41,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,81.15,
+2026-12-23T02:28:11,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,220.35,
+2026-12-23T02:28:11,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,82.2,
+2026-12-23T02:28:41,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,219.1,
+2026-12-23T02:28:41,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,83.2,
+2026-12-23T02:29:12,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,221.65,
+2026-12-23T02:29:12,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,81.85,
+2026-12-23T02:30:41,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,226.35,
+2026-12-23T02:30:41,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,79.3,
+2026-12-23T02:31:51,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,225.7,
+2026-12-23T02:31:51,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,78.35,
+2026-12-23T02:32:21,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,221.7,
+2026-12-23T02:32:21,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,80.4,
+2026-12-23T02:34:54,live,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,230,
+2026-12-23T02:34:54,live,NIFTY,risk-exit-ws,NIFTY26DEC25350PE,BUY,65,error,IP (117.202.154.158) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,76.65,
+2026-12-23T03:37:35,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25700CE,BUY,65,paper,,,
+2026-12-23T03:37:35,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25200PE,BUY,65,paper,,,
+2026-12-23T03:37:35,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25450CE,SELL,65,paper,,,
+2026-12-23T03:37:36,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25450PE,SELL,65,paper,,,
+2026-12-23T03:37:47,paper,NIFTY,manualexit,NIFTY26DEC25450CE,BUY,65,paper,,141.25,-33.01
+2026-12-23T03:37:47,paper,NIFTY,manualexit,NIFTY26DEC25450PE,BUY,65,paper,,124.95,-49.99
+2026-12-23T03:37:47,paper,NIFTY,manualexit,NIFTY26DEC25700CE,SELL,65,paper,,46.45,-51.02
+2026-12-23T03:37:47,paper,NIFTY,manualexit,NIFTY26DEC25200PE,SELL,65,paper,,45.6,-50.89
+2026-12-23T23:26:56,live,SENSEX,custom:dynamic_straddle,SENSEX26D2482600CE,SELL,20,error,IP (103.174.161.153) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,,
+2026-12-23T23:27:26,live,SENSEX,custom:dynamic_straddle,SENSEX26D2482600CE,SELL,20,error,IP (103.174.161.153) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,,
+2026-12-23T23:29:14,live,SENSEX,custom:dynamic_straddle,SENSEX26D2482600CE,SELL,20,error,IP (103.174.161.153) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,,
+2026-12-23T23:30:24,live,SENSEX,custom:dynamic_straddle,SENSEX26D2482500CE,SELL,20,error,IP (103.174.161.153) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,,
+2026-12-24T01:25:54,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25550CE,BUY,65,paper,,,
+2026-12-24T01:25:55,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25050PE,BUY,65,paper,,,
+2026-12-24T01:25:55,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25300CE,SELL,65,paper,,,
+2026-12-24T01:25:55,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25300PE,SELL,65,paper,,,
+2026-12-24T01:26:06,paper,NIFTY,manualexit,NIFTY26DEC25300PE,BUY,65,paper,,91.15,-177.84
+2026-12-24T01:26:06,paper,NIFTY,manualexit,NIFTY26DEC25300CE,BUY,65,paper,,163.9,-7.26
+2026-12-24T01:26:06,paper,NIFTY,manualexit,NIFTY26DEC25550CE,SELL,65,paper,,55.5,-107.67
+2026-12-24T01:26:07,paper,NIFTY,manualexit,NIFTY26DEC25050PE,SELL,65,paper,,26.55,-15.47
+2026-12-24T01:26:25,paper,SENSEX,custom:dynamic_straddle,SENSEX26D2482300CE,SELL,20,paper,,,
+2026-12-24T01:26:26,paper,SENSEX,custom:dynamic_straddle,SENSEX26D2482300PE,SELL,20,paper,,,
+2026-12-24T01:37:01,paper,SENSEX,dyn-sl,SENSEX26D2482300CE,BUY,20,paper,,192.8,-951.26
+2026-12-24T01:43:06,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25350CE,SELL,65,paper,,,
+2026-12-24T01:43:06,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25350PE,SELL,65,paper,,,
+2026-12-24T01:51:56,paper,SENSEX,dyn-sl,SENSEX26D2482300PE,BUY,20,paper,,132.85,-60.22
+2026-12-24T02:19:40,paper,SENSEX,custom:dynamic_straddle,SENSEX26D2482300CE,SELL,20,paper,,,
+2026-12-24T02:19:40,paper,SENSEX,custom:dynamic_straddle,SENSEX26D2482300PE,SELL,20,paper,,,
+2026-12-24T02:21:00,paper,SENSEX,dyn-sl,SENSEX26D2482300PE,BUY,20,paper,,122.75,-636.67
+2026-12-24T02:28:59,paper,SENSEX,dyn-sl,SENSEX26D2482300CE,BUY,20,paper,,153.0,-112.03
+2026-12-24T03:09:50,paper,NIFTY,manualexit,NIFTY26DEC25350CE,BUY,65,paper,,106.6,1769.3
+2026-12-24T03:09:50,paper,NIFTY,manualexit,NIFTY26DEC25350PE,BUY,65,paper,,137.15,-1699.68
+2026-12-24T03:12:14,paper,SENSEX,custom:dynamic_straddle,SENSEX26D2482200CE,SELL,20,paper,,,
+2026-12-24T03:12:14,paper,SENSEX,custom:dynamic_straddle,SENSEX26D2482200PE,SELL,20,paper,,,
+2026-12-24T04:45:00,paper,SENSEX,risk-exit-ws,SENSEX26D2482200PE,BUY,20,paper,,39.2,1255.56
+2026-12-24T04:45:00,paper,SENSEX,risk-exit-ws,SENSEX26D2482200CE,BUY,20,paper,,5.65,1717.21
+2026-12-27T23:34:20,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25200CE,SELL,65,live,261228190311042,,
+2026-12-27T23:34:20,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25200PE,SELL,65,live,261228190311048,,
+2026-12-27T23:46:56,live,NIFTY,dyn-sl,NIFTY26DEC25200CE,BUY,65,live,261228190359193,122.1,-1862.25
+2026-12-28T00:04:22,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300CE,SELL,65,paper,,,
+2026-12-28T00:04:22,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300PE,SELL,65,paper,,,
+2026-12-28T00:06:39,paper,NIFTY,manualexit,NIFTY26DEC25300CE,BUY,65,paper,,114.1,178.72
+2026-12-28T00:06:39,paper,NIFTY,manualexit,NIFTY26DEC25300PE,BUY,65,paper,,59.3,-137.32
+2026-12-28T00:06:53,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300CE,SELL,65,live,261228190445915,,
+2026-12-28T00:06:53,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300PE,SELL,65,live,261228190445919,,
+2026-12-28T00:21:40,live,NIFTY,dyn-sl,NIFTY26DEC25300CE,BUY,65,live,261228190488744,148.8,-2301.0
+2026-12-28T01:31:37,live,NIFTY,dyn-sl,NIFTY26DEC25300PE,BUY,65,live,261228190655508,59.15,-26.0
+2026-12-28T02:20:44,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300CE,SELL,65,live,261228190776547,,
+2026-12-28T02:20:44,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300PE,SELL,65,live,261228190776553,,
+2026-12-28T02:36:16,live,NIFTY,dyn-sl,NIFTY26DEC25300CE,BUY,65,live,261228190802961,113.4,5648.5
+2026-12-28T02:51:58,live,NIFTY,dyn-sl,NIFTY26DEC25300PE,BUY,65,live,261228190836962,68.6,3783.0
+2026-12-28T03:02:57,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300CE,SELL,65,paper,,,
+2026-12-28T03:02:57,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300PE,SELL,65,paper,,,
+2026-12-28T03:10:21,paper,NIFTY,manualexit,NIFTY26DEC25300CE,BUY,65,error,"paper order book unavailable: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)",92.5,
+2026-12-28T03:10:21,paper,NIFTY,manualexit,NIFTY26DEC25300PE,BUY,65,paper,,66.15,-482.2
+2026-12-28T03:10:54,paper,NIFTY,manualexit,NIFTY26DEC25300CE,BUY,65,paper,,85.95,565.77
+2026-12-28T03:11:05,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25550CE,BUY,65,paper,,,
+2026-12-28T03:11:05,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25050PE,BUY,65,paper,,,
+2026-12-28T03:11:05,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25300CE,SELL,65,paper,,,
+2026-12-28T03:11:05,paper,NIFTY,custom:iron_butterfly,NIFTY26DEC25300PE,SELL,65,paper,,,
+2026-12-28T03:11:37,paper,NIFTY,manualexit,NIFTY26DEC25300PE,BUY,65,paper,,65.85,-31.27
+2026-12-28T03:11:37,paper,NIFTY,manualexit,NIFTY26DEC25300CE,BUY,65,paper,,87.0,-66.93
+2026-12-28T03:11:37,paper,NIFTY,manualexit,NIFTY26DEC25550CE,SELL,65,paper,,11.8,-55.5
+2026-12-28T03:11:37,paper,NIFTY,manualexit,NIFTY26DEC25050PE,SELL,65,paper,,11.65,-61.98
+2026-12-28T03:12:06,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300CE,SELL,65,paper,,,
+2026-12-28T03:12:06,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300PE,SELL,65,paper,,,
+2026-12-28T04:02:48,paper,NIFTY,dyn-sl,NIFTY26DEC25300CE,BUY,65,paper,,105.0,-1146.59
+2026-12-28T04:45:00,paper,NIFTY,risk-exit-ws,NIFTY26DEC25300PE,BUY,65,paper,,42.65,1399.51
+2026-12-28T22:53:38,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300CE,SELL,65,paper,,,
+2026-12-28T22:53:38,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300PE,SELL,65,paper,,,
+2026-12-28T22:55:04,paper,NIFTY,dyn-sl,NIFTY26DEC25300PE,BUY,65,paper,,57.4,-902.55
+2026-12-28T22:57:15,paper,NIFTY,dyn-sl,NIFTY26DEC25300CE,BUY,65,paper,,67.85,-51.04
+2026-12-28T23:02:30,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25350CE,SELL,65,paper,,,
+2026-12-28T23:02:30,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25350PE,SELL,65,paper,,,
+2026-12-28T23:44:28,paper,NIFTY,manualexit,NIFTY26DEC25350CE,BUY,65,error,"paper order book unavailable: HTTPSConnectionPool(host='api.kite.trade', port=443): Read timed out. (read timeout=7)",74.3,
+2026-12-28T23:44:28,paper,NIFTY,manualexit,NIFTY26DEC25350PE,BUY,65,paper,,36.35,450.05
+2026-12-28T23:44:34,paper,NIFTY,manualexit,NIFTY26DEC25350CE,BUY,65,paper,,59.6,501.66
+2026-12-29T00:27:26,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300CE,SELL,65,live,261229190509746,,
+2026-12-29T00:27:26,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25300PE,SELL,65,live,261229190509762,,
+2026-12-29T00:51:16,live,NIFTY,dyn-sl,NIFTY26DEC25300PE,BUY,65,live,261229190576660,43.55,-656.5
+2026-12-29T01:39:55,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25250CE,SELL,65,paper,,,
+2026-12-29T01:39:55,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25250PE,SELL,65,paper,,,
+2026-12-29T01:40:05,paper,NIFTY,custom:bear_call_spread,NIFTY26DEC25600CE,BUY,65,paper,,,
+2026-12-29T01:40:05,paper,NIFTY,custom:bear_call_spread,NIFTY26DEC25350CE,SELL,65,paper,,,
+2026-12-29T01:40:31,paper,NIFTY,risk-exit-ws,NIFTY26DEC25350CE,BUY,65,paper,,8.35,-87.4
+2026-12-29T01:40:31,paper,NIFTY,risk-exit-ws,NIFTY26DEC25600CE,SELL,65,paper,,1.5,-50.68
+2026-12-29T01:50:35,paper,NIFTY,dyn-sl,NIFTY26DEC25250PE,BUY,65,paper,,48.5,-761.72
+2026-12-29T01:56:51,paper,NIFTY,manualexit,NIFTY26DEC25250CE,BUY,65,paper,,20.35,825.52
+2026-12-29T01:57:23,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25200CE,SELL,65,paper,,,
+2026-12-29T01:57:23,paper,NIFTY,custom:dynamic_straddle,NIFTY26DEC25200PE,SELL,65,paper,,,
+2026-12-29T02:06:47,paper,NIFTY,dyn-sl,NIFTY26DEC25200CE,BUY,65,paper,,53.8,-898.76
+2026-12-29T02:29:57,paper,NIFTY,manualexit,NIFTY26DEC25200PE,BUY,65,error,"paper order book unavailable: ('Connection aborted.', ConnectionResetError(54, 'Connection reset by peer'))",30.1,
+2026-12-29T02:30:03,paper,NIFTY,manualexit,NIFTY26DEC25200PE,BUY,65,paper,,30.3,100.65
+2026-12-29T02:31:24,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25200CE,SELL,65,live,261229190877888,,
+2026-12-29T02:31:24,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25200PE,SELL,65,live,261229190877907,,
+2026-12-29T02:33:35,live,NIFTY,dyn-sl,NIFTY26DEC25200PE,BUY,65,live,261229190888466,40.85,-611.0
+2026-12-29T02:40:49,live,NIFTY,dyn-sl,NIFTY26DEC25200CE,BUY,65,live,261229190914289,37.35,-13.0
+2026-12-29T02:42:46,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25200CE,SELL,65,live,261229190920866,,
+2026-12-29T02:42:47,live,NIFTY,custom:dynamic_straddle,NIFTY26DEC25200PE,SELL,65,live,261229190920876,,
+2026-12-29T03:23:09,live,NIFTY,dyn-sl,NIFTY26DEC25200CE,BUY,65,live,261229191022901,45.8,1667.25
+2026-12-29T23:00:24,live,SENSEX,custom:iron_butterfly,SENSEX26DEC83500CE,BUY,20,error,IP (2409:40f0:4437:ef6a:fd15:f199:5645:a69d) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,,
+2026-12-29T23:57:41,live,SENSEX,custom:iron_butterfly,SENSEX26DEC83500CE,BUY,20,live,261230190371109,,
+2026-12-29T23:57:42,live,SENSEX,custom:iron_butterfly,SENSEX26DEC81900PE,BUY,20,live,261230190371114,,
+2026-12-29T23:57:43,live,SENSEX,custom:iron_butterfly,SENSEX26DEC82700CE,SELL,20,live,261230190371120,,
+2026-12-29T23:57:43,live,SENSEX,custom:iron_butterfly,SENSEX26DEC82700PE,SELL,20,live,261230190371184,,
+2026-12-29T23:58:32,live,SENSEX,manualexit,SENSEX26DEC82700PE,BUY,20,live,261230190373321,230.95,188.0
+2026-12-29T23:58:32,live,SENSEX,manualexit,SENSEX26DEC82700CE,BUY,20,live,261230190373328,305.7,-214.0
+2026-12-29T23:58:32,live,SENSEX,manualexit,SENSEX26DEC81900PE,SELL,20,live,261230190373331,43.8,-51.0
+2026-12-29T23:58:32,live,SENSEX,manualexit,SENSEX26DEC83500CE,SELL,20,live,261230190373334,45,39.0
+2026-12-29T23:58:51,live,SENSEX,custom:dynamic_straddle,SENSEX26DEC82700CE,SELL,20,live,261230190374253,,
+2026-12-29T23:58:51,live,SENSEX,custom:dynamic_straddle,SENSEX26DEC82700PE,SELL,20,live,261230190374259,,
+2026-12-30T00:09:14,live,SENSEX,dyn-sl,SENSEX26DEC82700PE,BUY,20,live,261230190409445,287.3,3497.0
+2026-12-30T00:51:33,live,SENSEX,manualexit,SENSEX26DEC82700CE,BUY,20,live,261230190558142,108,10022.0
+2026-12-30T00:52:20,paper,NIFTY,custom:iron_butterfly,NIFTY2710525500CE,BUY,65,paper,,,
+2026-12-30T00:52:20,paper,NIFTY,custom:iron_butterfly,NIFTY2710525000PE,BUY,65,paper,,,
+2026-12-30T00:52:20,paper,NIFTY,custom:iron_butterfly,NIFTY2710525250CE,SELL,65,paper,,,
+2026-12-30T00:52:20,paper,NIFTY,custom:iron_butterfly,NIFTY2710525250PE,SELL,65,paper,,,
+2026-12-30T00:52:32,paper,NIFTY,manualexit,NIFTY2710525250CE,BUY,65,paper,,187.75,-7.65
+2026-12-30T00:52:32,paper,NIFTY,manualexit,NIFTY2710525250PE,BUY,65,paper,,123.3,-192.47
+2026-12-30T00:52:32,paper,NIFTY,manualexit,NIFTY2710525500CE,SELL,65,paper,,75.4,-113.95
+2026-12-30T00:52:32,paper,NIFTY,manualexit,NIFTY2710525000PE,SELL,65,paper,,47.6,-12.17
+2026-12-30T00:53:29,live,SENSEX,custom:dynamic_straddle,SENSEX26DEC82200CE,SELL,20,live,261230190564203,,
+2026-12-30T00:53:30,live,SENSEX,custom:dynamic_straddle,SENSEX26DEC82200PE,SELL,20,live,261230190564209,,
+2026-12-30T01:04:14,paper,SENSEX,custom:bear_call_spread,SENSEX26DEC83400CE,BUY,20,paper,,,
+2026-12-30T01:04:14,paper,SENSEX,custom:bear_call_spread,SENSEX26DEC82600CE,SELL,20,paper,,,
+2026-12-30T01:11:42,paper,SENSEX,risk-exit-ws,SENSEX26DEC82600CE,BUY,20,paper,,157.75,-392.72
+2026-12-30T01:11:42,paper,SENSEX,risk-exit-ws,SENSEX26DEC83400CE,SELL,20,paper,,24.55,8.71
+2026-12-30T01:50:16,live,SENSEX,dyn-sl,SENSEX26DEC82200PE,BUY,20,live,261230190721820,338.75,-1639.0
+2026-12-30T03:26:07,paper,SENSEX,custom:dynamic_straddle,SENSEX26DEC81600CE,SELL,20,paper,,,
+2026-12-30T03:26:07,paper,SENSEX,custom:dynamic_straddle,SENSEX26DEC81600PE,SELL,20,paper,,,
+2026-12-30T03:42:15,paper,SENSEX,dyn-sl,SENSEX26DEC81600CE,BUY,20,paper,,361.25,-1763.39
+2026-12-30T03:48:11,paper,SENSEX,dyn-sl,SENSEX26DEC81600PE,BUY,20,paper,,209.25,1146.03
+2026-12-30T23:07:29,live,SENSEX,custom:dynamic_straddle,SENSEX26DEC81700CE,SELL,20,live,261231190188140,,
+2026-12-30T23:07:29,live,SENSEX,custom:dynamic_straddle,SENSEX26DEC81700PE,SELL,20,live,261231190188148,,
+2026-12-30T23:09:12,live,SENSEX,dyn-sl,SENSEX26DEC81700PE,BUY,20,live,261231190198476,264.4,-1204.0
+2026-12-30T23:11:46,live,SENSEX,dyn-sl,SENSEX26DEC81700CE,BUY,20,live,261231190212471,195.85,0.0
+2027-01-01T01:54:46,paper,SENSEX,custom:dynamic_straddle,SENSEX2710782300CE,SELL,25,paper,,,
+2027-01-01T01:54:46,paper,SENSEX,custom:dynamic_straddle,SENSEX2710782300PE,SELL,25,paper,,,
+2027-01-01T01:56:46,paper,SENSEX,custom:bull_put_spread,SENSEX2710781100PE,BUY,25,paper,,,
+2027-01-01T01:56:46,paper,SENSEX,custom:bull_put_spread,SENSEX2710781900PE,SELL,25,paper,,,
+2027-01-01T02:30:40,paper,SENSEX,manualexit,SENSEX2710782300PE,BUY,25,paper,,498.35,-504.28
+2027-01-01T02:30:40,paper,SENSEX,manualexit,SENSEX2710782300CE,BUY,25,paper,,536.1,774.79
+2027-01-01T02:32:19,live,SENSEX,custom:bull_put_spread,SENSEX2710781000PE,BUY,25,error,IP (117.202.36.103) is not allowed to place orders for this app. Update allowed IPs on the Kite developer console. Learn more - https://support.zerodha.com/category/trading-and-markets/general-kite/kite-api/articles/static-ip,,
+2027-01-01T02:37:00,paper,SENSEX,manualexit,SENSEX2710781900PE,BUY,25,paper,,336.65,-501.06
+2027-01-01T02:37:01,paper,SENSEX,manualexit,SENSEX2710781100PE,SELL,25,paper,,135.0,104.97
+2027-01-01T02:38:24,live,SENSEX,custom:bull_put_spread,SENSEX2710781000PE,BUY,25,live,270101190653194,,
+2027-01-01T02:38:25,live,SENSEX,custom:bull_put_spread,SENSEX2710781800PE,SELL,25,live,270101190653197,,
+2027-01-01T02:39:25,live,SENSEX,risk-exit-ws,SENSEX2710781800PE,BUY,25,live,270101190655035,289.7,136.25
+2027-01-01T02:41:27,live,SENSEX,custom:dynamic_straddle,SENSEX2710782300CE,SELL,25,live,270101190658371,,
+2027-01-01T02:41:27,live,SENSEX,custom:dynamic_straddle,SENSEX2710782300PE,SELL,25,live,270101190658374,,
+2027-01-01T03:19:41,live,SENSEX,dyn-sl,SENSEX2710782300PE,BUY,25,live,270101190743209,635.55,-3638.75

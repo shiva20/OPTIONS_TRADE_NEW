@@ -305,8 +305,8 @@ CUSTOM_STRATEGIES = {
             "30% hard SL per "
             "leg. A stopped leg trails the survivor to cost, then at the "
             "10:15-14:15 checkpoints the survivor is re-centred and a wider "
-            "leg is added (max 2 shifts). Gamma protection at 14:15, mandatory "
-            "square-off at 15:15. Per-leg stops are managed by the bot; the "
+            "leg is added (max 2 shifts). Mandatory square-off at 15:15. "
+            "Per-leg stops are managed by the bot; the "
             "stop % / rupee / width inputs do not apply. SENSEX shift distances "
             "scale by the entry-time SENSEX/NIFTY spot ratio."
         ),

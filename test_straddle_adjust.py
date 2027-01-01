@@ -188,12 +188,6 @@ class CheckpointRuleTests(unittest.TestCase):
         actions, _ = sa.plan_checkpoint(state, datetime.time(12, 15), snap(at(12, 15), 25000, 25000, prices))
         self.assertEqual(actions, [{"type": "trail", "leg": "L3", "sl": 100.0, "kind": "cost"}])
 
-    def test_gamma_protection_closes_cheap_legs_and_tightens_the_rest(self):
-        state = make_state()
-        actions, _ = sa.plan_checkpoint(state, datetime.time(14, 15), snap(at(14, 15), 25000, 25000, {"L1": 21.0, "L2": 60.0}))
-        self.assertIn({"type": "close", "leg": "L1", "reason": "gamma-exit"}, actions)
-        self.assertIn({"type": "trail", "leg": "L2", "sl": 72.0, "kind": "gamma"}, [a for a in actions if a["type"] == "trail" and a["kind"] == "gamma"])
-
 
 class StrikePickingTests(unittest.TestCase):
     def candidates(self):
