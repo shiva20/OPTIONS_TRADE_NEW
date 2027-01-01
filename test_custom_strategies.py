@@ -411,15 +411,7 @@ class ExperimentalSignalTests(unittest.TestCase):
         quote["depth"]["sell"][0].update(price=101, quantity=10)
         self.assertIsNone(custom_analytics._signal_option_mid_price(quote, 75))
 
-    def test_open_strategy_suppresses_new_entry_cue(self):
-        now = datetime.datetime(2026, 10, 6, 11, 0, tzinfo=IST)
-        signal = custom_analytics._experimental_signal(
-            Mock(), "NIFTY", 25000, 15, now, {"id": "already-running"},
-        )
-        self.assertEqual(signal["status"], "wait")
-        self.assertIn("already running", signal["reason"])
-
-    def test_cue_stays_monitored_until_confirmed_regime_reversal(self):
+    def test_daily_chart_cues_ignore_running_strategy(self):
         now = datetime.datetime(2026, 10, 6, 11, 0, tzinfo=IST)
         expiry = datetime.date(2026, 10, 8)
         index_symbol = "NSE:NIFTY 50"
@@ -494,7 +486,7 @@ class ExperimentalSignalTests(unittest.TestCase):
             }),
         ):
             signal = custom_analytics._experimental_signal(
-                kite, "NIFTY", 25000, 10, now, None,
+                kite, "NIFTY", 25000, 10, now, {"id": "already-running"},
             )
             custom_analytics._signal_cache.clear()
             hold_signal = custom_analytics._experimental_signal(
